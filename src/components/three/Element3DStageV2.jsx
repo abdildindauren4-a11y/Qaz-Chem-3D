@@ -445,10 +445,12 @@ export default function Element3DStageV2({ element, temperatureK = 298 }) {
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
     };
-    window.addEventListener("resize", onResize);
+    // Контейнер өлшемі өзгергенде (терезе немесе бүйір панель жиылғанда) сахнаны қайта өлшеу
+    const resizeObserver = new ResizeObserver(onResize);
+    resizeObserver.observe(container);
 
     return () => {
-      window.removeEventListener("resize", onResize);
+      resizeObserver.disconnect();
       cancelAnimationFrame(rafId);
       controls.dispose();
       renderer.dispose();

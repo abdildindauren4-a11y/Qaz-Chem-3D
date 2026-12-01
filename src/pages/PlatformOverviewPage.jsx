@@ -4,7 +4,6 @@ import {
   Atom,
   BookOpenCheck,
   Calculator,
-  Download,
   FlaskConical,
   Gamepad2,
   Orbit,
@@ -49,21 +48,16 @@ export default function PlatformOverviewPage({
               <FlaskConical size={18} />
               3D Зертхананы ашу
             </button>
-            <a
-              href="/QazChem_3D_Platform.zip"
-              download="QazChem_3D_Platform.zip"
-              className="btn-secondary"
-              style={{ textDecoration: "none" }}
-            >
-              <Download size={17} />
-              Сайттың ZIP файлын жүктеу (67.4 МБ)
-            </a>
+            <button type="button" className="btn-secondary" onClick={() => onNavigate("periodic")}>
+              <Atom size={17} />
+              Менделеев кестесі
+            </button>
           </div>
 
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))",
               gap: "14px",
               paddingTop: "18px",
               marginTop: "4px",
@@ -71,7 +65,7 @@ export default function PlatformOverviewPage({
             }}
           >
             <div>
-              <div className="chem-mono" style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--accent-primary)" }}>
+              <div className="chem-mono" style={{ fontSize: "1.3rem", fontWeight: 800, whiteSpace: "nowrap", color: "var(--accent-primary)" }}>
                 {lessonCount * 10} слайд
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--ink-muted)", fontWeight: 600 }}>
@@ -79,7 +73,7 @@ export default function PlatformOverviewPage({
               </div>
             </div>
             <div>
-              <div className="chem-mono" style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--accent-secondary)" }}>
+              <div className="chem-mono" style={{ fontSize: "1.3rem", fontWeight: 800, whiteSpace: "nowrap", color: "var(--accent-secondary)" }}>
                 5 формат
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--ink-muted)", fontWeight: 600 }}>
@@ -87,7 +81,7 @@ export default function PlatformOverviewPage({
               </div>
             </div>
             <div>
-              <div className="chem-mono" style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--accent-amber)" }}>
+              <div className="chem-mono" style={{ fontSize: "1.3rem", fontWeight: 800, whiteSpace: "nowrap", color: "var(--accent-amber)" }}>
                 {reactionCount}
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--ink-muted)", fontWeight: 600 }}>
@@ -95,7 +89,7 @@ export default function PlatformOverviewPage({
               </div>
             </div>
             <div>
-              <div className="chem-mono" style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--accent-emerald)" }}>
+              <div className="chem-mono" style={{ fontSize: "1.3rem", fontWeight: 800, whiteSpace: "nowrap", color: "var(--accent-emerald)" }}>
                 {elementCount}
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--ink-muted)", fontWeight: 600 }}>

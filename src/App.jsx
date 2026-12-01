@@ -3,13 +3,16 @@ import {
   Atom,
   BookOpenCheck,
   Calculator,
-  Download,
   FlaskConical,
   Gamepad2,
   Home,
+  Menu,
   Moon,
   Orbit,
+  PanelLeftClose,
+  PanelLeftOpen,
   Sun,
+  X,
   Zap,
 } from "lucide-react";
 
@@ -59,15 +62,44 @@ import {
   saveProgressState,
 } from "./engines/gameSoundEngine.js";
 
-/* 6 Clean, Unmistakable Top-Level Destinations (Never wraps onto 2 rows on desktop) */
-const NAV_ROUTES = [
-  { id: "overview", label: "Басты бет", icon: Home },
-  { id: "curriculum", label: "Сабақтар 7–11", icon: BookOpenCheck },
-  { id: "games", label: "Тақта ойындары", icon: Gamepad2 },
-  { id: "lab", label: "3D Зертхана", icon: FlaskConical },
-  { id: "periodic", label: "Менделеев 118", icon: Atom },
-  { id: "reference", label: "Кесте & Есеп", icon: Calculator },
+/* Бүйір панель навигациясы: бөлімдер мағынасы бойынша топтастырылған */
+const NAV_GROUPS = [
+  {
+    title: null,
+    items: [{ id: "overview", label: "Басты бет", icon: Home }],
+  },
+  {
+    title: "Оқу",
+    items: [
+      { id: "curriculum", label: "Сабақтар 7–11", icon: BookOpenCheck },
+      { id: "games", label: "Тақта ойындары", icon: Gamepad2 },
+    ],
+  },
+  {
+    title: "Зертхана",
+    items: [
+      { id: "lab", label: "3D Зертхана", icon: FlaskConical },
+      { id: "molecules", label: "Молекулалар", icon: Orbit },
+    ],
+  },
+  {
+    title: "Анықтамалық",
+    items: [
+      { id: "periodic", label: "Менделеев 118", icon: Atom },
+      { id: "reference", label: "Кесте & Есеп", icon: Calculator },
+    ],
+  },
 ];
+
+const SIDEBAR_KEY = "qazchem.sidebarCollapsed";
+
+function readCollapsed() {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export default function App() {
   const [route, setRoute] = useState("overview");
@@ -78,6 +110,8 @@ export default function App() {
   const [curriculumGradeJump, setCurriculumGradeJump] = useState("8");
   const [curriculumTabJump, setCurriculumTabJump] = useState("curriculum");
   const [progress, setProgress] = useState(() => loadProgressState());
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(readCollapsed);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -87,7 +121,30 @@ export default function App() {
     saveProgressState(progress);
   }, [progress]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_KEY, sidebarCollapsed ? "1" : "0");
+    } catch {
+      /* localStorage қолжетімсіз болса — елемейміз */
+    }
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") setMobileNavOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileNavOpen]);
+
+  const activeNavId = route === "lab" && labSubMode === "molecules" ? "molecules" : route;
+  const totalLessons = FULL_LESSONS_7_TO_11.length;
+  const doneLessons = progress.completedLessons.length;
+  const donePct = totalLessons ? Math.round((doneLessons / totalLessons) * 100) : 0;
+
   const handleNavigate = (nextRoute) => {
+    setMobileNavOpen(false);
     if (nextRoute === "molecules") {
       setLabSubMode("molecules");
       setRoute("lab");
@@ -145,9 +202,9 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
-      <header className="top-header">
-        <div className="top-header-inner">
+    <div className={`app-shell ${sidebarCollapsed ? "is-collapsed" : ""} ${mobileNavOpen ? "is-nav-open" : ""}`}>
+      <aside className="side-nav" aria-label="Негізгі бөлімдер">
+        <div className="side-nav-head">
           <button
             type="button"
             className="brand-cluster"
@@ -155,186 +212,208 @@ export default function App() {
             aria-label="QazChem 3D басты бетке өту"
           >
             <LottieBadge src="/lottie/orbital_spin.json" size={32} />
-            <div style={{ textAlign: "left" }}>
+            <div className="brand-text">
               <div className="brand-title">QazChem 3D</div>
               <div className="brand-subtitle">Цифрлық химия платформасы</div>
             </div>
           </button>
+          <button
+            type="button"
+            className="btn-icon side-nav-close"
+            onClick={() => setMobileNavOpen(false)}
+            aria-label="Мәзірді жабу"
+          >
+            <X size={18} />
+          </button>
+        </div>
 
-          <nav className="main-nav" aria-label="Негізгі бөлімдер">
-            {NAV_ROUTES.map((item) => {
-              const Icon = item.icon;
-              const active = route === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`nav-tab ${active ? "is-active" : ""}`}
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => handleNavigate(item.id)}
-                >
-                  <Icon size={16} />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
+        <nav className="side-nav-body">
+          {NAV_GROUPS.map((group, gi) => (
+            <div className="side-nav-group" key={group.title || gi}>
+              {group.title && <div className="side-nav-group-title">{group.title}</div>}
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = activeNavId === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`side-nav-item ${active ? "is-active" : ""}`}
+                    aria-current={active ? "page" : undefined}
+                    title={sidebarCollapsed ? item.label : undefined}
+                    onClick={() => handleNavigate(item.id)}
+                  >
+                    <Icon size={18} />
+                    <span className="side-nav-label">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
 
-          <div className="header-actions">
-            <a
-              href="/QazChem_3D_Platform.zip"
-              download="QazChem_3D_Platform.zip"
-              className="btn-secondary"
-              style={{ padding: "6px 11px", fontSize: "0.8rem", textDecoration: "none" }}
-              title="Толық сайт жобасын ZIP архив ретінде жүктеп алу (67.4 МБ)"
-            >
-              <Download size={14} />
-              <span>ZIP</span>
-            </a>
-            <span className="tag-badge amber chem-mono" title="Оқушы жинаған білім тәжірибесі (XP)">
-              <Zap size={13} /> {progress.xp} XP
-            </span>
+        <div className="side-nav-foot">
+          <div className="progress-card" title="Оқушы жинаған білім тәжірибесі (XP)">
+            <div className="progress-card-row">
+              <span className="progress-xp chem-mono">
+                <Zap size={14} /> {progress.xp} XP
+              </span>
+              <span className="progress-card-meta side-nav-label">
+                {doneLessons}/{totalLessons} сабақ
+              </span>
+            </div>
+            <div className="progress-bar side-nav-label" aria-hidden="true">
+              <span style={{ width: `${donePct}%` }} />
+            </div>
+          </div>
+
+          <div className="side-nav-tools">
             <button
               type="button"
-              className="btn-icon"
+              className="side-nav-item"
               onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-              title={theme === "dark" ? "Күндізгі жарық режимге ауысу" : "Түнгі қараңғы режимге ауысу"}
-              aria-label={theme === "dark" ? "Күндізгі режим" : "Түнгі режим"}
+              title={theme === "dark" ? "Күндізгі режим" : "Түнгі режим"}
             >
-              {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+              <span className="side-nav-label">{theme === "dark" ? "Күндізгі режим" : "Түнгі режим"}</span>
+            </button>
+            <button
+              type="button"
+              className="side-nav-item side-nav-collapse"
+              onClick={() => setSidebarCollapsed((c) => !c)}
+              title={sidebarCollapsed ? "Панельді ашу" : "Панельді жию"}
+              aria-label={sidebarCollapsed ? "Панельді ашу" : "Панельді жию"}
+            >
+              {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+              <span className="side-nav-label">Панельді жию</span>
             </button>
           </div>
         </div>
-      </header>
+      </aside>
 
-      <main className="page-container">
-        {route === "overview" && (
-          <PlatformOverviewPage
-            onNavigate={handleNavigate}
-            onOpenGrade={handleOpenGrade}
-            gradePathways={GRADE_PATHWAYS}
-            elementCount={ELEMENTS_118.length}
-            reactionCount={CHEMICAL_REACTIONS_DB.length}
-            moleculeCount={MOLECULES_3D_CATALOG.length}
-            lessonCount={FULL_LESSONS_7_TO_11.length}
-            quizCount={UNT_OLYMPIAD_BANK.length}
-          />
-        )}
+      <div className="side-nav-backdrop" onClick={() => setMobileNavOpen(false)} aria-hidden="true" />
 
-        {route === "periodic" && (
-          <PeriodicEncyclopediaPage
-            elements={ELEMENTS_118}
-            isotopesByZ={ISOTOPES_BY_Z}
-            spectraByZ={NIST_SPECTRA_BY_Z}
-            literatureSources={LITERATURE_SOURCES}
-          />
-        )}
+      <div className="app-main">
+        <header className="mobile-topbar">
+          <button
+            type="button"
+            className="btn-icon"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Мәзірді ашу"
+            aria-expanded={mobileNavOpen}
+          >
+            <Menu size={20} />
+          </button>
+          <span className="brand-title">QazChem 3D</span>
+          <span className="tag-badge amber chem-mono">
+            <Zap size={13} /> {progress.xp}
+          </span>
+        </header>
 
-        {route === "lab" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
-              <div className="seg-track" role="tablist" aria-label="3D Зертхана бөлімдері">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={labSubMode === "room"}
-                  className={`seg-btn ${labSubMode === "room" ? "is-active" : ""}`}
-                  onClick={() => setLabSubMode("room")}
-                >
-                  <FlaskConical size={16} />
-                  3D Зертхана залы ({CHEMICAL_REACTIONS_DB.length} реакция)
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={labSubMode === "molecules"}
-                  className={`seg-btn ${labSubMode === "molecules" ? "is-active" : ""}`}
-                  onClick={() => setLabSubMode("molecules")}
-                >
-                  <Orbit size={16} />
-                  3D Молекулалар & Кристалдар ({MOLECULES_3D_CATALOG.length})
-                </button>
-              </div>
+        <main className="page-container">
+          {route === "overview" && (
+            <PlatformOverviewPage
+              onNavigate={handleNavigate}
+              onOpenGrade={handleOpenGrade}
+              gradePathways={GRADE_PATHWAYS}
+              elementCount={ELEMENTS_118.length}
+              reactionCount={CHEMICAL_REACTIONS_DB.length}
+              moleculeCount={MOLECULES_3D_CATALOG.length}
+              lessonCount={FULL_LESSONS_7_TO_11.length}
+              quizCount={UNT_OLYMPIAD_BANK.length}
+            />
+          )}
+
+          {route === "periodic" && (
+            <PeriodicEncyclopediaPage
+              elements={ELEMENTS_118}
+              isotopesByZ={ISOTOPES_BY_Z}
+              spectraByZ={NIST_SPECTRA_BY_Z}
+              literatureSources={LITERATURE_SOURCES}
+            />
+          )}
+
+          {route === "lab" && (
+            <>
+              {labSubMode === "room" ? (
+                <VirtualLabRoomPage
+                  key={labProtocolJumpId || "default-lab"}
+                  reagents={LAB_REAGENTS}
+                  reactionsDb={CHEMICAL_REACTIONS_DB}
+                  resolveMixture={resolveReagentMixture}
+                  guidedExperiments={GUIDED_EXPERIMENTS_3D}
+                  titrationSystems={TITRATION_SYSTEMS}
+                  computeTitration={computeTitrationCurve}
+                  galvanicCells={GALVANIC_CELLS_DB}
+                  computeNernst={computeNernstPotential}
+                  initialProtocolId={labProtocolJumpId}
+                />
+              ) : (
+                <div>
+                  <header className="section-mast">
+                    <div>
+                      <h1>3D Молекулалар мен Кристалдық Торлар Студиясы</h1>
+                      <p>
+                        NIST CCCBDB және рентгендік кристаллография деректері бойынша Å дәлдігімен құрылған {MOLECULES_3D_CATALOG.length} кеңістіктік модель.
+                      </p>
+                    </div>
+                    <span className="tag-badge teal chem-mono">
+                      CPK · Қаңқалық · Диполь δ+δ−
+                    </span>
+                  </header>
+                  <Molecule3DStudio molecules={MOLECULES_3D_CATALOG} />
+                </div>
+              )}
+            </>
+          )}
+
+          {route === "curriculum" && (
+            <CurriculumAndOlympiadPage
+              key={`${curriculumGradeJump}-${curriculumTabJump}`}
+              curriculumModules={FULL_LESSONS_7_TO_11}
+              gradePathways={GRADE_PATHWAYS}
+              quizBank={UNT_OLYMPIAD_BANK}
+              literatureSources={LITERATURE_SOURCES}
+              initialGrade={curriculumGradeJump}
+              initialTab={curriculumTabJump}
+              completedLessons={progress.completedLessons}
+              onToggleCompleteLesson={handleToggleCompleteLesson}
+              onOpenLabProtocol={handleOpenLabProtocol}
+              onOpenLessonGame={handleOpenLessonGame}
+            />
+          )}
+
+          {route === "games" && (
+            <SmartboardGameArenaPage
+              key={gameLessonJumpId || "default-arena"}
+              lessons={FULL_LESSONS_7_TO_11}
+              jeopardyByGrade={JEOPARDY_BOARDS_BY_GRADE}
+              initialLessonId={gameLessonJumpId}
+              onEarnXp={handleEarnXp}
+            />
+          )}
+
+          {route === "reference" && (
+            <ReferenceAndCalculatorsPage
+              elementsBySymbol={ELEMENTS_BY_SYMBOL}
+              solubilityTable={SOLUBILITY_TABLE}
+              electrochemSeries={ELECTROCHEMICAL_SERIES}
+              indicators={ACID_BASE_INDICATORS}
+            />
+          )}
+        </main>
+
+        <footer className="site-footer">
+          <div className="site-footer-inner">
+            <div>
+              <strong style={{ color: "var(--ink-primary)" }}>QazChem 3D</strong> — 7–11 сынып оқушылары мен мұғалімдеріне арналған цифрлық 3D химия платформасы.
             </div>
-
-            {labSubMode === "room" ? (
-              <VirtualLabRoomPage
-                key={labProtocolJumpId || "default-lab"}
-                reagents={LAB_REAGENTS}
-                reactionsDb={CHEMICAL_REACTIONS_DB}
-                resolveMixture={resolveReagentMixture}
-                guidedExperiments={GUIDED_EXPERIMENTS_3D}
-                titrationSystems={TITRATION_SYSTEMS}
-                computeTitration={computeTitrationCurve}
-                galvanicCells={GALVANIC_CELLS_DB}
-                computeNernst={computeNernstPotential}
-                initialProtocolId={labProtocolJumpId}
-              />
-            ) : (
-              <div>
-                <header className="section-mast">
-                  <div>
-                    <h1>3D Молекулалар мен Кристалдық Торлар Студиясы</h1>
-                    <p>
-                      NIST CCCBDB және рентгендік кристаллография деректері бойынша Å дәлдігімен құрылған {MOLECULES_3D_CATALOG.length} кеңістіктік модель.
-                    </p>
-                  </div>
-                  <span className="tag-badge teal chem-mono">
-                    CPK · Қаңқалық · Диполь δ+δ−
-                  </span>
-                </header>
-                <Molecule3DStudio molecules={MOLECULES_3D_CATALOG} />
-              </div>
-            )}
+            <div className="chem-mono" style={{ fontSize: "0.78rem" }}>
+              IUPAC 2021 · NIST ASD · CODATA 2022 · ҚР ОАМ № 130 ҚМЖ ({LITERATURE_SOURCES.length} ғылыми дереккөз)
+            </div>
           </div>
-        )}
-
-        {route === "curriculum" && (
-          <CurriculumAndOlympiadPage
-            key={`${curriculumGradeJump}-${curriculumTabJump}`}
-            curriculumModules={FULL_LESSONS_7_TO_11}
-            gradePathways={GRADE_PATHWAYS}
-            quizBank={UNT_OLYMPIAD_BANK}
-            literatureSources={LITERATURE_SOURCES}
-            initialGrade={curriculumGradeJump}
-            initialTab={curriculumTabJump}
-            completedLessons={progress.completedLessons}
-            onToggleCompleteLesson={handleToggleCompleteLesson}
-            onOpenLabProtocol={handleOpenLabProtocol}
-            onOpenLessonGame={handleOpenLessonGame}
-          />
-        )}
-
-        {route === "games" && (
-          <SmartboardGameArenaPage
-            key={gameLessonJumpId || "default-arena"}
-            lessons={FULL_LESSONS_7_TO_11}
-            jeopardyByGrade={JEOPARDY_BOARDS_BY_GRADE}
-            initialLessonId={gameLessonJumpId}
-            onEarnXp={handleEarnXp}
-          />
-        )}
-
-        {route === "reference" && (
-          <ReferenceAndCalculatorsPage
-            elementsBySymbol={ELEMENTS_BY_SYMBOL}
-            solubilityTable={SOLUBILITY_TABLE}
-            electrochemSeries={ELECTROCHEMICAL_SERIES}
-            indicators={ACID_BASE_INDICATORS}
-          />
-        )}
-      </main>
-
-      <footer className="site-footer">
-        <div className="site-footer-inner">
-          <div>
-            <strong style={{ color: "var(--ink-primary)" }}>QazChem 3D</strong> — 7–11 сынып оқушылары мен мұғалімдеріне арналған цифрлық 3D химия платформасы.
-          </div>
-          <div className="chem-mono" style={{ fontSize: "0.78rem" }}>
-            IUPAC 2021 · NIST ASD · CODATA 2022 · ҚР ОАМ № 130 ҚМЖ ({LITERATURE_SOURCES.length} ғылыми дереккөз)
-          </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
     </div>
   );
 }
