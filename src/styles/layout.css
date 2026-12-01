@@ -986,3 +986,172 @@
     left: 0;
   }
 }
+
+/* ---------- 3D зертхана: жұмыс режимдері, нұсқау, тірі жазулар ---------- */
+.lab-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+}
+
+.lab-mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-input);
+  color: var(--ink-secondary);
+  text-align: left;
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.lab-mode-btn svg {
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+
+.lab-mode-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.lab-mode-btn.is-active {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-primary-soft);
+  color: var(--accent-primary);
+}
+
+.lab-mode-btn.is-active svg {
+  color: var(--accent-primary);
+}
+
+.lab-mode-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.lab-mode-sub {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  line-height: 1.25;
+}
+
+.lab-howto {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--accent-secondary-soft);
+  border: 1px solid var(--border-subtle);
+}
+
+.lab-howto-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--accent-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.lab-howto ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  line-height: 1.4;
+}
+
+.lab-hud-chip {
+  background-color: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.lab-hud-caption {
+  background-color: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 7px 13px;
+  max-width: min(560px, 100%);
+  color: #f8fafc;
+  transition: border-color var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out);
+}
+
+.lab-hud-caption.is-live {
+  border-color: #2dd4bf;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.25);
+}
+
+.lab-hud-caption-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 0.83rem;
+}
+
+.lab-hud-caption-text {
+  font-size: 0.8rem;
+  color: rgba(226, 232, 240, 0.92);
+  margin-top: 2px;
+}
+
+.lab-hud-caption.is-live .lab-hud-caption-text {
+  color: #5eead4;
+  font-weight: 600;
+}
+
+.lab-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #f43f5e;
+  animation: labLivePulse 1s ease-in-out infinite;
+}
+
+@keyframes labLivePulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Құралдың үстіндегі цифрлық көрсеткіш (pH-метр, вольтметр, плита) */
+.lab-readout {
+  position: absolute;
+  z-index: 9;
+  transform: translate(-50%, -100%);
+  padding: 3px 9px;
+  border-radius: 6px;
+  background-color: #052e2b;
+  border: 1px solid #2dd4bf;
+  color: #5eead4;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.lab-readout.is-hot {
+  background-color: #3b0a0a;
+  border-color: #f87171;
+  color: #fca5a5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-live-dot {
+    animation: none;
+  }
+}

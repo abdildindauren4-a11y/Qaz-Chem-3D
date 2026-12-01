@@ -3,101 +3,78 @@ import * as THREE from "three";
 import { createSafeRenderer } from "./safeRenderer.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { LAB_STATIONS } from "./labStations.js";
 
-export const LAB_STATIONS = [
-  {
-    id: "overview",
-    short_kk: "Жалпы зал",
-    title_kk: "Толық 3D Химия Зертханасы",
-    desc_kk: "Тінтуірмен еркін айналдырып қараңыз немесе жұмыс орнын таңдаңыз.",
-    camPos: [-2.65, 2.42, 4.05],
-    target: [0.15, 1.15, -0.45],
-    pinPos: null,
-  },
-  {
-    id: "Station_FumeHood",
-    short_kk: "Тартпа шкаф",
-    title_kk: "Тартпа шкаф (Реакция және тұнба)",
-    desc_kk: "Қышқылдар, сілтілер мен газдар бөлінетін реакциялар жүргізіледі.",
-    camPos: [2.12, 1.54, -0.52],
-    target: [2.18, 1.12, -2.42],
-    pinPos: [2.18, 1.58, -2.35],
-    anchorMesh: "Active_ReactionFlask",
-  },
-  {
-    id: "Station_Titration",
-    short_kk: "Титрлеу",
-    title_kk: "Қышқылдық-негіздік титрлеу",
-    desc_kk: "50 мл бюретка және pH-метр арқылы эквиваленттік нүктені анықтау.",
-    camPos: [-1.18, 1.38, 1.62],
-    target: [-1.16, 1.14, 0.48],
-    pinPos: [-1.22, 1.68, 0.48],
-    anchorMesh: "Active_TitrationFlask",
-  },
-  {
-    id: "Station_FlameBunsen",
-    short_kk: "Жалын",
-    title_kk: "Бунзен жанарғысы (Жалын сынағы)",
-    desc_kk: "Катиондардың (Li⁺, Na⁺, K⁺, Ca²⁺, Ba²⁺, Cu²⁺) жалын түсін сынау.",
-    camPos: [-0.38, 1.36, 1.58],
-    target: [-0.38, 1.16, 0.50],
-    pinPos: [-0.42, 1.58, 0.50],
-    anchorMesh: "Active_FlorenceFlask",
-  },
-  {
-    id: "Station_Analytical",
-    short_kk: "Таразы",
-    title_kk: "Аналитикалық таразы (0.0001 г)",
-    desc_kk: "Қатты реактив массасын дәл өлшеп, стандартты ерітінді дайындау.",
-    camPos: [0.42, 1.32, 1.52],
-    target: [0.42, 1.08, 0.44],
-    pinPos: [0.28, 1.54, 0.44],
-    anchorMesh: "Apparatus_BalanceGlassChamber",
-  },
-  {
-    id: "Station_Electrochem",
-    short_kk: "Гальваника",
-    title_kk: "Даниэль-Якоби гальваникалық элементі",
-    desc_kk: "Жартылай ұяшықтар, тұзды көпірше және Нернст ЭҚК вольтметрі.",
-    camPos: [0.88, 1.28, 1.44],
-    target: [0.86, 1.02, 0.52],
-    pinPos: [0.96, 1.22, 0.52],
-    anchorMesh: "Galvanic_SaltBridge",
-  },
-  {
-    id: "Station_Distillation",
-    short_kk: "Дистилляция",
-    title_kk: "Либих айдау қондырғысы",
-    desc_kk: "Сұйық қоспаларды буландыру және конденсациялау қондырғысы.",
-    camPos: [-2.55, 1.46, -0.92],
-    target: [-2.62, 1.14, -2.42],
-    pinPos: [-2.62, 1.48, -2.42],
-    anchorMesh: "Dist_CondenserOuter",
-  },
-];
+/* ------------------------------------------------------------------------------------------------
+ * 3D зертхана сахнасы — «тірі» күй.
+ *
+ * Сахна бірден секірмейді: ата-компоненттен келген `labVisualState` — тек МАҚСАТ. Әр кадрда түстер,
+ * сұйықтық деңгейлері, жалын т.б. сол мақсатқа біртіндеп жақындайды. Оған қоса:
+ *   • `pourEvent` (id өзгергенде) — реакция колбасына реактивтерді кезекпен құю → араластыру →
+ *     тұнбаның түбіне түсуі / газ бөлінуі анимациясы, астында қазақша түсіндірме жазуы;
+ *   • бюретка деңгейі төмендесе — шүмек ашылып, сонша тамшы колбаға тамады;
+ *   • pH-метр, вольтметр, плита үстінде нақты уақыттағы көрсеткіштер (HTML белгі ретінде).
+ * ------------------------------------------------------------------------------------------------ */
+
+const LERP_SPEED = 3.2; // түс/деңгей жақындау жылдамдығы (1/с)
+
+// Модельдегі нақты уақытта өзгеретін объектілер
+const M = {
+  reactionLiquid: "Active_ReactionLiquid",
+  reactionFlask: "Active_ReactionFlask",
+  beakerLiquid: "Active_BeakerLiquid",
+  hotplateTop: "Apparatus_HotplateTop",
+  hotplateDisplay: "Hotplate_Display",
+  buretteLiquid: "Active_BuretteLiquid",
+  stopcock: "Burette_Stopcock",
+  titrationLiquid: "Active_TitrationLiquid",
+  phScreen: "Apparatus_PhMeterScreen",
+  flameOuter: "Active_BunsenFlameOuter",
+  flameInner: "Active_BunsenFlameInner",
+  voltLcd: "Galvanic_VoltmeterLCD",
+  electrolytes: ["Galvanic_Electrolyte_0", "Galvanic_Electrolyte_1"],
+  distBoiling: "Dist_BoilingLiquid",
+  distillate: "Dist_Distillate",
+  tubes: [0, 1, 2, 3, 4, 5].map((i) => `TestTube_Liquid_${i}`),
+};
+
+const tmpColor = new THREE.Color();
+const blendColors = (hexes) => {
+  const list = hexes.filter(Boolean);
+  if (!list.length) return new THREE.Color("#e0f2fe");
+  const c = new THREE.Color(0, 0, 0);
+  list.forEach((h) => c.add(tmpColor.set(h)));
+  return c.multiplyScalar(1 / list.length);
+};
+// Сұйықтық бетінің колба түбінен биіктігі (деңгей 0–1 бойынша)
+const levelScale = (level) => 0.2 + level * 1.05;
 
 export default function LabRoom3DStage({
   activeStation = "overview",
   onSelectStation,
   labVisualState,
+  pourEvent = null,
+  onPourDone,
+  caption = "",
   showLabels = true,
   compactHud = false,
 }) {
   const containerRef = useRef(null);
-  const sceneRefs = useRef({
-    camera: null,
-    controls: null,
-    meshes: {},
-    precipitateGroup: null,
-    bubbleGroup: null,
-    flameLight: null,
-    flight: null,
-  });
+  const live = useRef(null); // three.js объектілері мен анимация күйі
+  const targetRef = useRef({}); // labVisualState-тен алынған мақсаттар
+  const selectRef = useRef(onSelectStation);
+  const pourDoneRef = useRef(onPourDone);
+  useEffect(() => {
+    selectRef.current = onSelectStation;
+    pourDoneRef.current = onPourDone;
+  }, [onSelectStation, onPourDone]);
 
   const [loadStatus, setLoadStatus] = useState("loading");
   const [pinCoords, setPinCoords] = useState([]);
+  const [readoutCoords, setReadoutCoords] = useState({});
+  const [liveCaption, setLiveCaption] = useState("");
 
-  // Initialize Three.js WebGL scene & load Blender MCP chemlab_room.glb
+  /* ---------------- Сахнаны бір рет құру ---------------- */
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return undefined;
@@ -131,267 +108,457 @@ export default function LabRoom3DStage({
     controls.maxDistance = 9.5;
     controls.maxPolarAngle = Math.PI * 0.49;
 
-    // Realistic Laboratory Illumination
-    const hemi = new THREE.HemisphereLight(0xf1f5f9, 0x334155, 1.35);
-    scene.add(hemi);
-
+    // Жарық
+    scene.add(new THREE.HemisphereLight(0xf1f5f9, 0x334155, 1.35));
     const overheadDir = new THREE.DirectionalLight(0xffffff, 1.85);
     overheadDir.position.set(1.5, 4.8, 3.2);
     overheadDir.castShadow = true;
     overheadDir.shadow.mapSize.set(1024, 1024);
     scene.add(overheadDir);
-
     const windowFill = new THREE.DirectionalLight(0xbae6fd, 1.15);
     windowFill.position.set(-5.0, 2.6, 0.5);
     scene.add(windowFill);
-
     const hoodLight = new THREE.PointLight(0xe0f2fe, 1.6, 3.5);
     hoodLight.position.set(2.35, 2.25, -2.38);
     scene.add(hoodLight);
-
-    const flameLight = new THREE.PointLight(0x38bdf8, 1.8, 1.8);
-    flameLight.position.set(-0.38, 1.14, 0.50);
+    const flameLight = new THREE.PointLight(0x38bdf8, 0, 1.8);
+    flameLight.position.set(-0.38, 1.14, 0.5);
     scene.add(flameLight);
 
-    // Dynamic Particle Groups for Chemical Reactions inside Fume Hood & Burette
+    // Тұнба түйіршіктері (реакция колбасының ішінде)
     const precipitateGroup = new THREE.Group();
     precipitateGroup.position.set(1.92, 1.032, -2.42);
+    precipitateGroup.visible = false;
     scene.add(precipitateGroup);
-
-    const bubbleGroup = new THREE.Group();
-    bubbleGroup.position.set(1.92, 1.04, -2.42);
-    scene.add(bubbleGroup);
-
-    // Pre-create 90 precipitate crystal grains & 75 effervescent gas bubbles
-    const pGeo = new THREE.DodecahedronGeometry(0.0045, 0);
     const pMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-    for (let i = 0; i < 90; i++) {
+    const pGeo = new THREE.DodecahedronGeometry(0.0045, 0);
+    for (let i = 0; i < 110; i++) {
       const m = new THREE.Mesh(pGeo, pMat);
       const r = Math.sqrt(Math.random()) * 0.056;
       const a = Math.random() * Math.PI * 2;
-      m.position.set(Math.cos(a) * r, Math.random() * 0.016, Math.sin(a) * r);
-      m.userData = { baseY: m.position.y, phase: Math.random() * Math.PI * 2 };
+      const restY = Math.random() * 0.014;
+      m.position.set(Math.cos(a) * r, restY, Math.sin(a) * r);
+      m.userData = { restY, phase: Math.random() * Math.PI * 2, delay: Math.random() * 0.9, fallStart: null };
       precipitateGroup.add(m);
     }
-    precipitateGroup.visible = false;
 
+    // Газ көпіршіктері
+    const bubbleGroup = new THREE.Group();
+    bubbleGroup.position.set(1.92, 1.04, -2.42);
+    bubbleGroup.visible = false;
+    scene.add(bubbleGroup);
+    const bMat = new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.72, roughness: 0.1 });
     const bGeo = new THREE.SphereGeometry(0.0048, 10, 10);
-    const bMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe2e8f0,
-      transparent: true,
-      opacity: 0.72,
-      roughness: 0.1,
-    });
     for (let i = 0; i < 75; i++) {
       const m = new THREE.Mesh(bGeo, bMat);
       const r = Math.sqrt(Math.random()) * 0.048;
       const a = Math.random() * Math.PI * 2;
-      m.position.set(Math.cos(a) * r, Math.random() * 0.24, Math.sin(a) * r);
+      m.position.set(Math.cos(a) * r, Math.random() * 0.2, Math.sin(a) * r);
       m.userData = { speed: 0.06 + Math.random() * 0.09, radius: r, angle: a };
       bubbleGroup.add(m);
     }
-    bubbleGroup.visible = false;
 
-    sceneRefs.current = {
+    // Құю ағыны
+    const streamMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.85 });
+    const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0032, 1, 10, 1, true), streamMat);
+    stream.visible = false;
+    scene.add(stream);
+
+    // Бюретка тамшылары
+    const dropMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.9 });
+    const dropGeo = new THREE.SphereGeometry(0.0034, 10, 10);
+    const drops = [];
+    for (let i = 0; i < 14; i++) {
+      const d = new THREE.Mesh(dropGeo, dropMat);
+      d.visible = false;
+      d.userData = { vy: 0 };
+      scene.add(d);
+      drops.push(d);
+    }
+
+    const L = {
       camera,
       controls,
       meshes: {},
+      base: {},
       precipitateGroup,
-      precipitateMat: pMat,
+      pMat,
       bubbleGroup,
-      bubbleMat: bMat,
-      flameLight,
+      bMat,
+      stream,
+      streamMat,
+      drops,
+      dropMat,
       flight: null,
+      time: 0, // анимация уақыты (с)
+      cur: { reactionLevel: 0.75, burette: 1, flame: 0, heat: 0, distill: 0, flare: 0 },
+      colors: {},
+      tubeShown: [],
+      pendingDrops: 0,
+      dropTimer: 0,
+      lastBurette: null,
+      pour: null,
+      anchors: {},
+      setCaption: setLiveCaption,
+      onPourDone: () => pourDoneRef.current && pourDoneRef.current(),
     };
+    live.current = L;
 
-    // Load Blender MCP authored chemlab_room.glb
-    const loader = new GLTFLoader();
-    loader.load(
+    // GLB модельді жүктеу (Blender-де жасалған chemlab_room.glb)
+    new GLTFLoader().load(
       "/models/chemlab_room.glb",
       (gltf) => {
         const model = gltf.scene;
         const meshMap = {};
         model.traverse((child) => {
-          if (child.isMesh) {
-            child.castShadow = true;
-            child.receiveShadow = true;
-            meshMap[child.name] = child;
-            // Ensure glass meshes render cleanly with transparency
-            if (
-              child.name.includes("Glass") ||
-              child.name.includes("Flask") ||
-              child.name.includes("Beaker") ||
-              child.name.includes("Burette") ||
-              child.name.includes("Sash") ||
-              child.name.includes("CondenserOuter")
-            ) {
-              if (!child.name.includes("Liquid")) {
-                child.material = child.material.clone();
-                child.material.transparent = true;
-                child.material.opacity = 0.30;
-                child.material.depthWrite = false;
-                child.material.roughness = 0.06;
-              }
-            }
-            if (child.name.includes("Liquid") || child.name.includes("Flame")) {
-              child.material = child.material.clone();
-              child.material.transparent = true;
-            }
+          if (!child.isMesh) return;
+          child.castShadow = true;
+          child.receiveShadow = true;
+          meshMap[child.name] = child;
+          const nm = child.name;
+          const isGlass = /Glass|Flask|Beaker|Burette|Sash|CondenserOuter/.test(nm) && !/Liquid/.test(nm);
+          if (isGlass) {
+            child.material = child.material.clone();
+            child.material.transparent = true;
+            child.material.opacity = 0.3;
+            child.material.depthWrite = false;
+            child.material.roughness = 0.06;
+          }
+          // Түсі өзгеретін объектілерге жеке материал керек
+          if (/Liquid|Flame|Electrolyte|Distillate|HotplateTop|LCD/.test(nm)) {
+            child.material = child.material.clone();
+            if (/Liquid|Flame|Electrolyte|Distillate/.test(nm)) child.material.transparent = true;
           }
         });
         scene.add(model);
-        sceneRefs.current.meshes = meshMap;
+        model.updateMatrixWorld(true);
+        L.meshes = meshMap;
 
-        // Align dynamic reaction particle origins directly to Active_ReactionFlask world position
-        if (meshMap.Active_ReactionFlask) {
-          const wp = new THREE.Vector3();
-          meshMap.Active_ReactionFlask.getWorldPosition(wp);
-          precipitateGroup.position.set(wp.x, wp.y + 0.008, wp.z);
-          bubbleGroup.position.set(wp.x, wp.y + 0.015, wp.z);
+        // Бастапқы өлшем мен орындарды сақтаймыз (деңгейді осыған қатысты өзгертеміз)
+        Object.values(meshMap).forEach((m) => {
+          L.base[m.name] = { pos: m.position.clone(), scale: m.scale.clone() };
+        });
+
+        const box = (name) => (meshMap[name] ? new THREE.Box3().setFromObject(meshMap[name]) : null);
+        const rl = box(M.reactionLiquid);
+        const rf = box(M.reactionFlask);
+        const sc = box(M.stopcock);
+        const tl = box(M.titrationLiquid);
+        if (rl) {
+          const c = rl.getCenter(new THREE.Vector3());
+          L.anchors.reactionBottom = rl.min.y;
+          L.anchors.reactionHeight = rl.max.y - rl.min.y;
+          L.anchors.reactionCenter = c;
+          precipitateGroup.position.set(c.x, rl.min.y + 0.004, c.z);
+          bubbleGroup.position.set(c.x, rl.min.y + 0.01, c.z);
         }
+        if (rf) L.anchors.flaskTop = rf.max.y;
+        if (sc) L.anchors.buretteTip = new THREE.Vector3((sc.min.x + sc.max.x) / 2, sc.min.y - 0.012, (sc.min.z + sc.max.z) / 2);
+        if (tl) L.anchors.titrationSurface = tl.max.y;
+
+        // Көрсеткіштер орны (pH-метр, вольтметр, плита)
+        const above = (name, dy) => {
+          const b = box(name);
+          return b ? b.getCenter(new THREE.Vector3()).add(new THREE.Vector3(0, dy, 0)) : null;
+        };
+        L.anchors.readouts = {
+          ph: above(M.phScreen, 0.05),
+          voltage: above(M.voltLcd, 0.06),
+          heat: above(M.hotplateDisplay, 0.03),
+        };
+
+        // Бастапқы түстерді ағымдағы мән ретінде аламыз
+        const colorOf = (name) => (meshMap[name] ? meshMap[name].material.color.clone() : new THREE.Color("#e0f2fe"));
+        L.colors = {
+          reaction: colorOf(M.reactionLiquid),
+          titration: colorOf(M.titrationLiquid),
+          burette: colorOf(M.buretteLiquid),
+          beaker: colorOf(M.beakerLiquid),
+          flame: colorOf(M.flameOuter),
+          distill: colorOf(M.distBoiling),
+          electrolytes: M.electrolytes.map(colorOf),
+          tubes: M.tubes.map(colorOf),
+        };
+        L.tubeShown = M.tubes.map(() => 1);
+
         setLoadStatus("ready");
       },
       undefined,
-      () => {
-        setLoadStatus("error");
-      }
+      () => setLoadStatus("error")
     );
 
-    // Raycasting click on 3D objects to jump directly to station
+    // 3D объектіні басу → сол жұмыс орнына өту
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    let pointerDownPos = { x: 0, y: 0 };
-
+    let downPos = { x: 0, y: 0 };
     const onPointerDown = (e) => {
-      pointerDownPos = { x: e.clientX, y: e.clientY };
+      downPos = { x: e.clientX, y: e.clientY };
     };
+    const STATION_BY_NAME = [
+      [/FH_|Reaction|TestTube|Hotplate|Active_Beaker/, "Station_FumeHood"],
+      [/Titration|Burette|PhMeter/, "Station_Titration"],
+      [/Bunsen|Tripod|Florence/, "Station_FlameBunsen"],
+      [/Balance|Volumetric/, "Station_Analytical"],
+      [/Galvanic|Electrode/, "Station_Electrochem"],
+      [/Dist_/, "Station_Distillation"],
+    ];
     const onPointerUp = (e) => {
-      if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 5) return;
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(scene.children, true);
-      for (const hit of hits) {
+      for (const hit of raycaster.intersectObjects(scene.children, true)) {
         const nm = hit.object?.name || "";
-        if (nm.includes("FH_") || nm.includes("Reaction") || nm.includes("TestTube") || nm.includes("Hotplate")) {
-          onSelectStation && onSelectStation("Station_FumeHood");
-          break;
-        }
-        if (nm.includes("Titration") || nm.includes("Burette") || nm.includes("PhMeter")) {
-          onSelectStation && onSelectStation("Station_Titration");
-          break;
-        }
-        if (nm.includes("Bunsen") || nm.includes("Tripod") || nm.includes("Florence")) {
-          onSelectStation && onSelectStation("Station_FlameBunsen");
-          break;
-        }
-        if (nm.includes("Balance") || nm.includes("Volumetric")) {
-          onSelectStation && onSelectStation("Station_Analytical");
-          break;
-        }
-        if (nm.includes("Galvanic") || nm.includes("Electrode")) {
-          onSelectStation && onSelectStation("Station_Electrochem");
-          break;
-        }
-        if (nm.includes("Dist_")) {
-          onSelectStation && onSelectStation("Station_Distillation");
+        const found = STATION_BY_NAME.find(([re]) => re.test(nm));
+        if (found) {
+          if (selectRef.current) selectRef.current(found[1]);
           break;
         }
       }
     };
-
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
 
+    /* ---------------- Анимация циклі ---------------- */
     let rafId = 0;
-    let frameCounter = 0;
-    const clock = new THREE.Clock();
+    let frame = 0;
+    let lastNow = performance.now();
+    const v3 = new THREE.Vector3();
 
-    const animate = () => {
-      const dt = Math.min(0.05, clock.getDelta());
-      const elapsed = clock.elapsedTime;
+    const animate = (now) => {
+      // Баяу құрылғыда (ескі тақта) кадр сирек келеді — уақыт созылып кетпесін деп 0.2 с-қа дейін рұқсат
+      const dt = Math.min(0.2, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+      L.time += dt;
+      const t = L.time;
+      const k = 1 - Math.exp(-dt * LERP_SPEED);
+      const T = targetRef.current;
+      const meshes = L.meshes;
 
-      // Smooth Camera Flight Interpolation
-      const fl = sceneRefs.current.flight;
+      // Камераның жұмыс орнына ұшуы
+      const fl = L.flight;
       if (fl) {
         fl.progress = Math.min(1, fl.progress + dt * 1.85);
         const ease = 1 - Math.pow(1 - fl.progress, 3);
         camera.position.lerpVectors(fl.startPos, fl.endPos, ease);
         controls.target.lerpVectors(fl.startTarget, fl.endTarget, ease);
-        if (fl.progress >= 1) {
-          sceneRefs.current.flight = null;
+        if (fl.progress >= 1) L.flight = null;
+      }
+
+      if (L.colors.reaction) {
+        updatePour(L, dt);
+
+        // Реакция колбасы: құю жүріп жатпаса — мақсатқа жақындаймыз
+        const rLiq = meshes[M.reactionLiquid];
+        if (rLiq) {
+          if (!L.pour) {
+            if (T.reactionColor) L.colors.reaction.lerp(tmpColor.set(T.reactionColor), k);
+            if (typeof T.reactionLevel === "number") L.cur.reactionLevel += (T.reactionLevel - L.cur.reactionLevel) * k;
+          }
+          rLiq.material.color.copy(L.colors.reaction);
+          if (rLiq.material.emissive) rLiq.material.emissive.copy(L.colors.reaction).multiplyScalar(0.22);
+          rLiq.material.opacity = 0.84;
+          rLiq.scale.y = L.base[M.reactionLiquid].scale.y * levelScale(L.cur.reactionLevel);
         }
-      }
 
-      // Animate Bunsen Flame Flicker
-      const meshes = sceneRefs.current.meshes;
-      if (meshes.Active_BunsenFlameOuter) {
-        const s = 1 + Math.sin(elapsed * 19.0) * 0.055 + Math.cos(elapsed * 13.0) * 0.035;
-        meshes.Active_BunsenFlameOuter.scale.set(1, s, 1);
-      }
-      if (meshes.Active_BunsenFlameInner) {
-        const s2 = 1 + Math.cos(elapsed * 23.0) * 0.06;
-        meshes.Active_BunsenFlameInner.scale.set(1, s2, 1);
-      }
-
-      // Animate Rising Effervescent Gas Bubbles
-      if (bubbleGroup.visible) {
-        for (const b of bubbleGroup.children) {
-          b.position.y += b.userData.speed * dt * 1.6;
-          b.position.x = Math.cos(b.userData.angle + elapsed * 3.0) * b.userData.radius;
-          if (b.position.y > 0.24) {
-            b.position.y = 0.01;
+        // Тұнба: пайда болғанда сұйықтық бетінен түбіне біртіндеп түседі
+        const pg = L.precipitateGroup;
+        if (!L.pour) {
+          const want = Boolean(T.precipitate?.present);
+          if (want && !pg.visible) startPrecipitate(L, T.precipitate.color_hex);
+          if (!want) pg.visible = false;
+          else if (T.precipitate.color_hex) L.pMat.color.lerp(tmpColor.set(T.precipitate.color_hex), k);
+        }
+        if (pg.visible) {
+          const surface = (L.anchors.reactionHeight || 0.09) * levelScale(L.cur.reactionLevel);
+          for (const p of pg.children) {
+            const u = p.userData;
+            if (u.fallStart != null) {
+              const prog = Math.min(1, Math.max(0, t - u.fallStart - u.delay) / 1.4);
+              p.position.y = surface + (u.restY - surface) * (1 - Math.pow(1 - prog, 2));
+              if (prog >= 1) u.fallStart = null;
+            }
+            p.rotation.y = t * 0.4 + u.phase;
           }
         }
-      }
 
-      // Subtle Precipitate Settling Shimmer
-      if (precipitateGroup.visible) {
-        for (const p of precipitateGroup.children) {
-          p.rotation.y = elapsed * 0.4 + p.userData.phase;
+        // Газ көпіршіктері (немесе қатты қыздырғанда қайнау)
+        const bg = L.bubbleGroup;
+        bg.visible = L.pour ? L.pour.gasOn : Boolean(T.gas?.present) || (T.hotplateC || 0) >= 90;
+        if (!L.pour && T.gas?.color_hex) L.bMat.color.lerp(tmpColor.set(T.gas.color_hex), k);
+        if (bg.visible) {
+          for (const b of bg.children) {
+            b.position.y += b.userData.speed * dt * 1.6;
+            b.position.x = Math.cos(b.userData.angle + t * 3.0) * b.userData.radius;
+            if (b.position.y > 0.2) b.position.y = 0.01;
+          }
         }
+
+        // Плита қызуы
+        L.cur.heat += ((T.hotplateC || 0) - L.cur.heat) * k;
+        const hp = meshes[M.hotplateTop];
+        if (hp && hp.material.emissive) {
+          hp.material.emissive.setRGB(1, 0.18, 0.05).multiplyScalar(Math.min(1, L.cur.heat / 120) * 0.9);
+        }
+
+        // Скруббер стақаны
+        const bk = meshes[M.beakerLiquid];
+        if (bk && T.beakerColor) {
+          L.colors.beaker.lerp(tmpColor.set(T.beakerColor), k);
+          bk.material.color.copy(L.colors.beaker);
+        }
+
+        // Сынауық сөресі (таңдалған реактивтер)
+        if (Array.isArray(T.tubeColors)) {
+          M.tubes.forEach((name, i) => {
+            const tube = meshes[name];
+            if (!tube) return;
+            const c = T.tubeColors[i];
+            L.tubeShown[i] += ((c ? 1 : 0) - L.tubeShown[i]) * Math.min(1, k * 1.5);
+            if (c) L.colors.tubes[i].lerp(tmpColor.set(c), k);
+            tube.material.color.copy(L.colors.tubes[i]);
+            tube.material.opacity = 0.88;
+            tube.visible = L.tubeShown[i] > 0.03;
+            const b = L.base[name];
+            tube.scale.y = b.scale.y * Math.max(0.03, L.tubeShown[i]);
+            tube.position.y = b.pos.y - 0.044 * (1 - L.tubeShown[i]); // түбінен толады
+          });
+        }
+
+        // Бюретка: деңгей түскенде тамшылар тамады
+        const bur = meshes[M.buretteLiquid];
+        if (bur && typeof T.buretteRemainingRatio === "number") {
+          const goal = Math.max(0.04, Math.min(1, T.buretteRemainingRatio));
+          if (L.lastBurette != null && goal < L.lastBurette - 0.0005) {
+            const ml = (L.lastBurette - goal) * 50;
+            L.pendingDrops = Math.min(14, L.pendingDrops + Math.max(1, Math.round(ml / 0.25)));
+          }
+          L.lastBurette = goal;
+          L.cur.burette += (goal - L.cur.burette) * k;
+          const b = L.base[M.buretteLiquid];
+          bur.scale.y = b.scale.y * L.cur.burette;
+          bur.position.y = b.pos.y - 0.21 * (1 - L.cur.burette); // жоғарыдан азаяды
+          if (T.buretteColor) L.colors.burette.lerp(tmpColor.set(T.buretteColor), k);
+          bur.material.color.copy(L.colors.burette);
+          L.dropMat.color.copy(L.colors.burette);
+        }
+        updateDrops(L, dt);
+        const sc = meshes[M.stopcock];
+        if (sc) {
+          const open = L.pendingDrops > 0 || L.drops.some((d) => d.visible);
+          sc.rotation.y += ((open ? Math.PI / 2 : 0) - sc.rotation.y) * Math.min(1, dt * 8);
+        }
+
+        // Титрлеу колбасы: тамшылар түскен сайын түсі біртіндеп өзгереді
+        const tLiq = meshes[M.titrationLiquid];
+        if (tLiq && T.titrationColor) {
+          L.colors.titration.lerp(tmpColor.set(T.titrationColor), k * 0.7);
+          tLiq.material.color.copy(L.colors.titration);
+          if (tLiq.material.emissive) tLiq.material.emissive.copy(L.colors.titration).multiplyScalar(0.2);
+        }
+
+        // Бунзен жалыны
+        const flameOn = T.flameOn !== false && Boolean(T.flameColor);
+        L.cur.flame += ((flameOn ? 1 : 0) - L.cur.flame) * Math.min(1, k * 1.6);
+        L.cur.flare = Math.max(0, L.cur.flare - dt * 1.4);
+        if (T.flameColor) L.colors.flame.lerp(tmpColor.set(T.flameColor), Math.min(1, k * 1.4));
+        const flick = 1 + Math.sin(t * 19) * 0.055 + Math.cos(t * 13) * 0.035;
+        const fs = Math.max(0.001, L.cur.flame) * (1 + L.cur.flare * 0.6);
+        const fo = meshes[M.flameOuter];
+        const fi = meshes[M.flameInner];
+        if (fo) {
+          fo.visible = L.cur.flame > 0.02;
+          fo.scale.set(fs, fs * flick, fs);
+          fo.material.color.copy(L.colors.flame);
+          if (fo.material.emissive) fo.material.emissive.copy(L.colors.flame);
+        }
+        if (fi) {
+          fi.visible = L.cur.flame > 0.02;
+          fi.scale.set(fs, fs * (1 + Math.cos(t * 23) * 0.06), fs);
+        }
+        flameLight.color.copy(L.colors.flame);
+        flameLight.intensity = 2.8 * L.cur.flame * (1 + L.cur.flare);
+
+        // Гальваникалық элемент: ерітінді түстері, вольтметр жарығы
+        if (Array.isArray(T.galvanicColors)) {
+          M.electrolytes.forEach((name, i) => {
+            const m = meshes[name];
+            if (!m || !T.galvanicColors[i]) return;
+            L.colors.electrolytes[i].lerp(tmpColor.set(T.galvanicColors[i]), k);
+            m.material.color.copy(L.colors.electrolytes[i]);
+            m.material.opacity = 0.8;
+          });
+        }
+        const vl = meshes[M.voltLcd];
+        if (vl && vl.material.emissive) {
+          const on = typeof T.voltage === "number";
+          vl.material.emissive.setRGB(0.2, 1, 0.55).multiplyScalar(on ? 0.9 + Math.sin(t * 3) * 0.08 : 0.05);
+        }
+
+        // Айдау қондырғысы
+        L.cur.distill += ((T.distillActive ? 1 : 0) - L.cur.distill) * k * 0.5;
+        const db = meshes[M.distBoiling];
+        if (db) {
+          if (T.distillColor) {
+            L.colors.distill.lerp(tmpColor.set(T.distillColor), k);
+            db.material.color.copy(L.colors.distill);
+          }
+          db.scale.y = L.base[M.distBoiling].scale.y * (1 + Math.sin(t * 22) * 0.04 * L.cur.distill);
+        }
+        const dd = meshes[M.distillate];
+        if (dd) dd.scale.y = L.base[M.distillate].scale.y * (0.25 + 0.75 * L.cur.distill);
       }
 
       controls.update();
       renderer.render(scene, camera);
 
-      // Update projected 2D screen coordinates for floating Kazakh station badges every 3 frames
-      frameCounter += 1;
-      if (frameCounter % 3 === 0 && container) {
+      // 3D белгілер мен көрсеткіштердің экрандағы орны (әр 3 кадр сайын)
+      frame += 1;
+      if (frame % 3 === 0) {
         const cw = container.clientWidth || width;
         const ch = container.clientHeight || height;
-        const projected = [];
+        const project = (x, y, z) => {
+          v3.set(x, y, z).project(camera);
+          if (v3.z >= 1 || v3.x < -0.98 || v3.x > 0.98 || v3.y < -0.95 || v3.y > 0.95) return null;
+          return { x: (v3.x * 0.5 + 0.5) * cw, y: (-v3.y * 0.5 + 0.5) * ch };
+        };
+        const pins = [];
         for (const st of LAB_STATIONS) {
           if (!st.pinPos) continue;
-          const v = new THREE.Vector3(st.pinPos[0], st.pinPos[1], st.pinPos[2]);
-          v.project(camera);
-          if (v.z < 1.0 && v.x >= -0.98 && v.x <= 0.98 && v.y >= -0.95 && v.y <= 0.95) {
-            projected.push({
-              id: st.id,
-              label: st.short_kk,
-              x: (v.x * 0.5 + 0.5) * cw,
-              y: (-v.y * 0.5 + 0.5) * ch,
-            });
-          }
+          const pos = project(st.pinPos[0], st.pinPos[1], st.pinPos[2]);
+          if (pos) pins.push({ id: st.id, label: st.short_kk, ...pos });
         }
-        setPinCoords(projected);
+        const r = L.anchors.readouts;
+        // көрсеткішті құралға жақын тұрғанда ғана шығарамыз
+        const near = (p, d) => p && camera.position.distanceTo(p) < d;
+        const readouts = r
+          ? {
+              ph: near(r.ph, 2.6) ? project(r.ph.x, r.ph.y, r.ph.z) : null,
+              voltage: near(r.voltage, 2.6) ? project(r.voltage.x, r.voltage.y, r.voltage.z) : null,
+              heat: near(r.heat, 3.2) ? project(r.heat.x, r.heat.y, r.heat.z) : null,
+            }
+          : {};
+        // Камера қозғалмаса, React-ті қайта сызбаймыз (әлсіз тақталарда маңызды)
+        const key = JSON.stringify([pins, readouts], (k, v) => (typeof v === "number" ? Math.round(v) : v));
+        if (key !== L.overlayKey) {
+          L.overlayKey = key;
+          setPinCoords(pins);
+          setReadoutCoords(readouts);
+        }
       }
 
       rafId = requestAnimationFrame(animate);
     };
     rafId = requestAnimationFrame(animate);
 
-    const onResize = () => {
-      if (!container) return;
+    const resizeObserver = new ResizeObserver(() => {
       const nw = container.clientWidth || 880;
       const nh = container.clientHeight || 580;
       camera.aspect = nw / nh;
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
-    };
-    // Контейнер өлшемі өзгергенде (терезе немесе бүйір панель жиылғанда) сахнаны қайта өлшеу
-    const resizeObserver = new ResizeObserver(onResize);
+    });
     resizeObserver.observe(container);
 
     return () => {
@@ -401,110 +568,73 @@ export default function LabRoom3DStage({
       cancelAnimationFrame(rafId);
       controls.dispose();
       renderer.dispose();
+      live.current = null;
     };
   }, []);
 
-  // Trigger smooth camera flight whenever activeStation changes
+  /* ---------------- Жұмыс орны ауысса — камера ұшады ---------------- */
   useEffect(() => {
-    const { camera, controls } = sceneRefs.current;
-    if (!camera || !controls) return;
+    const L = live.current;
+    if (!L) return;
+    // Құю жүріп жатқанда басқа жұмыс орнына ауысса — анимацияны бірден аяқтаймыз
+    if (L.pour && activeStation !== "Station_FumeHood") finishPour(L);
     const station = LAB_STATIONS.find((s) => s.id === activeStation) || LAB_STATIONS[0];
-    sceneRefs.current.flight = {
+    L.flight = {
       progress: 0,
-      startPos: camera.position.clone(),
+      startPos: L.camera.position.clone(),
       endPos: new THREE.Vector3(...station.camPos),
-      startTarget: controls.target.clone(),
+      startTarget: L.controls.target.clone(),
       endTarget: new THREE.Vector3(...station.target),
     };
   }, [activeStation]);
 
-  // Apply dynamic chemical state (solution colors, precipitates, gas bubbles, titration level, flame test color)
+  /* ---------------- Мақсатты күй ---------------- */
   useEffect(() => {
-    const {
-      meshes,
-      precipitateGroup,
-      precipitateMat,
-      bubbleGroup,
-      bubbleMat,
-      flameLight,
-    } = sceneRefs.current;
-    if (!meshes || Object.keys(meshes).length === 0 || !labVisualState) return;
+    const L = live.current;
+    const prevFlame = targetRef.current.flameColor;
+    targetRef.current = labVisualState || {};
+    // жалын түсі ауысқанда (жаңа тұз енгізілгенде) жалын бір сәт лап етеді
+    if (L && labVisualState?.flameColor && prevFlame && prevFlame !== labVisualState.flameColor) L.cur.flare = 1;
+  }, [labVisualState]);
 
-    if (labVisualState.reactionColor && meshes.Active_ReactionLiquid) {
-      const col = new THREE.Color(labVisualState.reactionColor);
-      meshes.Active_ReactionLiquid.material.color.copy(col);
-      if (meshes.Active_ReactionLiquid.material.emissive) {
-        meshes.Active_ReactionLiquid.material.emissive.copy(col).multiplyScalar(0.25);
-      }
-      meshes.Active_ReactionLiquid.material.opacity = 0.84;
-    }
-
-    if (precipitateGroup && precipitateMat) {
-      const hasPrecip = Boolean(labVisualState.precipitate?.present);
-      precipitateGroup.visible = hasPrecip;
-      if (hasPrecip && labVisualState.precipitate.color_hex) {
-        precipitateMat.color.set(labVisualState.precipitate.color_hex);
-      }
-    }
-
-    if (bubbleGroup && bubbleMat) {
-      const hasGas = Boolean(labVisualState.gas?.present);
-      bubbleGroup.visible = hasGas;
-      if (hasGas && labVisualState.gas.color_hex) {
-        bubbleMat.color.set(labVisualState.gas.color_hex);
-      }
-    }
-
-    if (labVisualState.titrationColor && meshes.Active_TitrationLiquid) {
-      const tCol = new THREE.Color(labVisualState.titrationColor);
-      meshes.Active_TitrationLiquid.material.color.copy(tCol);
-      if (meshes.Active_TitrationLiquid.material.emissive) {
-        meshes.Active_TitrationLiquid.material.emissive.copy(tCol).multiplyScalar(0.2);
-      }
-    }
-
-    if (typeof labVisualState.buretteRemainingRatio === "number" && meshes.Active_BuretteLiquid) {
-      const ratio = Math.max(0.08, Math.min(1.0, labVisualState.buretteRemainingRatio));
-      meshes.Active_BuretteLiquid.scale.y = ratio;
-    }
-
-    if (labVisualState.flameColor && meshes.Active_BunsenFlameOuter) {
-      const fCol = new THREE.Color(labVisualState.flameColor);
-      meshes.Active_BunsenFlameOuter.material.color.copy(fCol);
-      if (meshes.Active_BunsenFlameOuter.material.emissive) {
-        meshes.Active_BunsenFlameOuter.material.emissive.copy(fCol);
-      }
-      if (flameLight) {
-        flameLight.color.copy(fCol);
-        flameLight.intensity = 2.8;
-      }
-    }
-  }, [labVisualState, loadStatus]);
+  /* ---------------- Құю оқиғасы ---------------- */
+  const pourId = pourEvent?.id;
+  useEffect(() => {
+    const L = live.current;
+    if (!L || !pourEvent || !L.colors.reaction) return;
+    const pours = pourEvent.pours || [];
+    const phases = pours.map((p) => ({ type: "pour", color: p.color, label: p.label, dur: 1.15 }));
+    phases.push({ type: "mix", label: pourEvent.mixLabel || "Ерітінділер араласуда…", dur: 0.9 });
+    phases.push({ type: "result", label: pourEvent.resultLabel || "Реакция аяқталды", dur: 2.6 });
+    L.pour = {
+      phases,
+      idx: -1,
+      t: 0,
+      phase: null,
+      poured: [],
+      startLevel: 0.12,
+      levelStep: (0.8 - 0.12) / Math.max(1, pours.length),
+      final: pourEvent,
+      gasOn: false,
+    };
+    L.precipitateGroup.visible = false;
+    L.cur.reactionLevel = 0.12;
+    L.colors.reaction.set("#e0f2fe");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pourId]);
 
   const currentStationObj = LAB_STATIONS.find((s) => s.id === activeStation) || LAB_STATIONS[0];
+  const shownCaption = liveCaption || caption;
+  const vs = labVisualState || {};
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
       <div className="stage-3d-frame" style={compactHud ? { height: "450px" } : undefined}>
-        {/* Top Station Camera Flight Bar */}
         <div className="stage-hud-top">
           {compactHud ? (
-            <span
-              style={{
-                backgroundColor: "rgba(15, 23, 42, 0.72)",
-                backdropFilter: "blur(8px)",
-                color: "#f8fafc",
-                padding: "5px 12px",
-                borderRadius: "999px",
-                fontSize: "0.78rem",
-                fontWeight: 600,
-                border: "1px solid rgba(255,255,255,0.16)",
-              }}
-            >
-              ● Интерактивті 3D Зертхана · Тінтуірмен айналдырыңыз
-            </span>
+            <span className="lab-hud-chip">● Интерактивті 3D Зертхана · Тінтуірмен айналдырыңыз</span>
           ) : (
-            <div className="station-pill-bar" role="navigation" aria-label="Зертхана станциялары">
+            <div className="station-pill-bar" role="navigation" aria-label="Зертхана жұмыс орындары">
               {LAB_STATIONS.map((st) => (
                 <button
                   key={st.id}
@@ -519,10 +649,8 @@ export default function LabRoom3DStage({
           )}
         </div>
 
-        {/* WebGL Mount */}
         <div ref={containerRef} style={{ width: "100%", height: "100%" }} />
 
-        {/* Projected 3D Kazakh Apparatus Pins */}
         {showLabels &&
           !compactHud &&
           loadStatus === "ready" &&
@@ -538,27 +666,34 @@ export default function LabRoom3DStage({
             </button>
           ))}
 
-        {/* Bottom Contextual Strip */}
-        <div className="stage-hud-bottom">
-          <div
-            style={{
-              backgroundColor: "rgba(15, 23, 42, 0.76)",
-              backdropFilter: "blur(10px)",
-              border: "1px solid rgba(255, 255, 255, 0.16)",
-              borderRadius: "12px",
-              padding: "7px 13px",
-              maxWidth: compactHud ? "100%" : "490px",
-              color: "#f8fafc",
-            }}
-          >
-            <div style={{ fontWeight: 700, fontSize: "0.83rem" }}>
-              {currentStationObj.title_kk}
-            </div>
-            {!compactHud && (
-              <div style={{ fontSize: "0.75rem", color: "rgba(226, 232, 240, 0.85)", marginTop: "1px" }}>
-                {currentStationObj.desc_kk}
+        {/* Құралдардың нақты уақыттағы көрсеткіштері */}
+        {!compactHud && loadStatus === "ready" && (
+          <>
+            {readoutCoords.ph && typeof vs.phValue === "number" && (
+              <div className="lab-readout" style={{ left: readoutCoords.ph.x, top: readoutCoords.ph.y }}>
+                pH {vs.phValue.toFixed(2)}
               </div>
             )}
+            {readoutCoords.voltage && typeof vs.voltage === "number" && (
+              <div className="lab-readout" style={{ left: readoutCoords.voltage.x, top: readoutCoords.voltage.y }}>
+                {vs.voltage.toFixed(3)} В
+              </div>
+            )}
+            {readoutCoords.heat && (vs.hotplateC || 0) > 0 && (
+              <div className="lab-readout is-hot" style={{ left: readoutCoords.heat.x, top: readoutCoords.heat.y }}>
+                {Math.round(vs.hotplateC)} °C
+              </div>
+            )}
+          </>
+        )}
+
+        <div className="stage-hud-bottom">
+          <div className={`lab-hud-caption ${liveCaption ? "is-live" : ""}`} aria-live="polite">
+            <div className="lab-hud-caption-title">
+              {liveCaption && <span className="lab-live-dot" aria-hidden="true" />}
+              {currentStationObj.title_kk}
+            </div>
+            {!compactHud && <div className="lab-hud-caption-text">{shownCaption || currentStationObj.desc_kk}</div>}
           </div>
 
           {compactHud && (
@@ -575,4 +710,106 @@ export default function LabRoom3DStage({
       </div>
     </div>
   );
+}
+
+/* ---------------- Көмекші анимациялар ---------------- */
+
+function startPrecipitate(L, colorHex) {
+  const pg = L.precipitateGroup;
+  pg.visible = true;
+  if (colorHex) L.pMat.color.set(colorHex);
+  pg.children.forEach((p) => {
+    p.userData.fallStart = L.time;
+  });
+}
+
+/* Құю уақыт сызбасы: құю (әр реактив) → араластыру → нәтиже (тұнба түседі, газ бөлінеді) */
+function updatePour(L, dt) {
+  const P = L.pour;
+  if (!P) {
+    L.stream.visible = false;
+    return;
+  }
+  P.t += dt;
+  if (P.idx === -1 || P.t >= P.phase.dur) {
+    if (P.phase?.type === "pour") P.poured.push(P.phase.color);
+    P.idx += 1;
+    P.t = 0;
+    if (P.idx >= P.phases.length) {
+      finishPour(L);
+      return;
+    }
+    P.phase = P.phases[P.idx];
+    L.setCaption(P.phase.label || "");
+    if (P.phase.type === "result") {
+      const f = P.final;
+      if (f.precipitate?.present) startPrecipitate(L, f.precipitate.color_hex);
+      P.gasOn = Boolean(f.gas?.present);
+      if (f.gas?.color_hex) L.bMat.color.set(f.gas.color_hex);
+    }
+  }
+
+  const ph = P.phase;
+  const k = Math.min(1, dt * 3.5);
+  const a = L.anchors;
+  if (ph.type === "pour") {
+    const levelGoal = P.startLevel + P.levelStep * (P.poured.length + Math.min(1, P.t / ph.dur));
+    L.cur.reactionLevel += (levelGoal - L.cur.reactionLevel) * k;
+    L.colors.reaction.lerp(blendColors([...P.poured, ph.color]), k * 0.8);
+    // ағын: колбаның үстінен сұйықтық бетіне дейін
+    if (a.reactionCenter) {
+      const surface = a.reactionBottom + (a.reactionHeight || 0.09) * levelScale(L.cur.reactionLevel);
+      const top = (a.flaskTop || surface + 0.2) + 0.16;
+      const fade = Math.min(1, P.t / 0.15) * Math.min(1, Math.max(0, ph.dur - P.t) / 0.15);
+      L.stream.visible = fade > 0.05;
+      L.stream.scale.set(Math.max(0.05, fade), top - surface, Math.max(0.05, fade));
+      L.stream.position.set(a.reactionCenter.x, (top + surface) / 2, a.reactionCenter.z);
+      L.streamMat.color.set(ph.color || "#e0f2fe");
+    }
+  } else {
+    L.stream.visible = false;
+    if (ph.type === "mix") {
+      const liq = L.meshes[M.reactionLiquid];
+      if (liq) liq.rotation.y += dt * 4; // араластыру
+    }
+    if (P.final.finalColor) L.colors.reaction.lerp(tmpColor.set(P.final.finalColor), k * (ph.type === "mix" ? 0.7 : 1));
+  }
+}
+
+/* Құюды аяқтау: соңғы күйді бекітіп, ата-компонентке хабарлау */
+function finishPour(L) {
+  const P = L.pour;
+  if (!P) return;
+  const f = P.final;
+  L.pour = null;
+  L.stream.visible = false;
+  L.setCaption("");
+  if (f.finalColor) L.colors.reaction.set(f.finalColor);
+  L.cur.reactionLevel = 0.75;
+  if (f.precipitate?.present && !L.precipitateGroup.visible) startPrecipitate(L, f.precipitate.color_hex);
+  L.onPourDone();
+}
+
+/* Бюретка тамшылары: шүмектен колбаға дейін еркін құлайды */
+function updateDrops(L, dt) {
+  const a = L.anchors;
+  if (!a.buretteTip) return;
+  L.dropTimer -= dt;
+  if (L.pendingDrops > 0 && L.dropTimer <= 0) {
+    const d = L.drops.find((x) => !x.visible);
+    if (d) {
+      d.visible = true;
+      d.position.copy(a.buretteTip);
+      d.userData.vy = 0;
+      L.pendingDrops -= 1;
+      L.dropTimer = 0.14;
+    }
+  }
+  const floor = a.titrationSurface ?? a.buretteTip.y - 0.12;
+  for (const d of L.drops) {
+    if (!d.visible) continue;
+    d.userData.vy -= 3.2 * dt;
+    d.position.y += d.userData.vy * dt;
+    if (d.position.y <= floor) d.visible = false;
+  }
 }
