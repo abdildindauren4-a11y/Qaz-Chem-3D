@@ -31,3 +31,19 @@ npm run dev
 # 3. Хостингке (Vercel / Netlify / Nginx) дайын өндірістік жинақ жасау
 npm run build
 ```
+
+---
+
+## Ескі браузерлерде жұмыс істеуі
+
+Мектептегі интерактивті тақталарда көбіне ескі Android WebView, ал телефондарда ескі iOS Safari болады. Сайт **Chrome 73+, Safari 13+, Firefox 68+, Edge 79+** браузерлерінде ашылады (тәсіл GeoHis 3D Globus жобасынан алынды):
+
+| Қайда | Не істейді |
+|---|---|
+| `vite.config.js` → `build.target` | Кодты ES2019 синтаксисіне түрлендіреді (`?.`, `??`, класс өрістері жоқ) |
+| `index.html` ішіндегі скрипт | Жоқ функцияларды толтырады: `Array.at`, `replaceAll`, `structuredClone`, `ResizeObserver`, `WeakRef` (three.js үшін), Pointer Events т.б. |
+| `index.html` → `#boot` | Сайт 15 секундта ашылмаса, себебін (браузер нұсқасы, WebGL2, бірінші қате) көрсетеді |
+| `src/components/three/safeRenderer.js` | WebGL2 жоқ құрылғыда 3D орнына түсіндірме шығады, беттің қалғаны жұмыс істейді |
+| `src/components/common/AppErrorBoundary.jsx` | Бір бөлімдегі қате бүкіл сайтты ақ бетке айналдырмайды |
+
+Ескерту: регулярлық өрнектерде `(?<=…)` / `(?<!…)` (lookbehind) қолданбаңыз — Safari 16.4-тен ескі нұсқалар оны түсінбей, бүкіл сайтты тоқтатады.

@@ -24,6 +24,7 @@ import CurriculumAndOlympiadPage from "./pages/CurriculumAndOlympiadPage.jsx";
 import SmartboardGameArenaPage from "./pages/SmartboardGameArenaPage.jsx";
 import Molecule3DStudio from "./components/three/Molecule3DStudio.jsx";
 import LottieBadge from "./components/common/LottieBadge.jsx";
+import AppErrorBoundary from "./components/common/AppErrorBoundary.jsx";
 
 import {
   ELEMENTS_118,
@@ -116,6 +117,13 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
+
+  // Сайт іске қосылды — index.html-дегі «QazChem 3D жүктелуде…» экранын алып тастаймыз
+  useEffect(() => {
+    const boot = document.getElementById("boot");
+    if (boot) boot.remove();
+    window.__qazchemStarted = true;
+  }, []);
 
   useEffect(() => {
     saveProgressState(progress);
@@ -311,96 +319,98 @@ export default function App() {
         </header>
 
         <main className="page-container">
-          {route === "overview" && (
-            <PlatformOverviewPage
-              onNavigate={handleNavigate}
-              onOpenGrade={handleOpenGrade}
-              gradePathways={GRADE_PATHWAYS}
-              elementCount={ELEMENTS_118.length}
-              reactionCount={CHEMICAL_REACTIONS_DB.length}
-              moleculeCount={MOLECULES_3D_CATALOG.length}
-              lessonCount={FULL_LESSONS_7_TO_11.length}
-              quizCount={UNT_OLYMPIAD_BANK.length}
-            />
-          )}
+          <AppErrorBoundary key={`${route}-${labSubMode}`}>
+            {route === "overview" && (
+              <PlatformOverviewPage
+                onNavigate={handleNavigate}
+                onOpenGrade={handleOpenGrade}
+                gradePathways={GRADE_PATHWAYS}
+                elementCount={ELEMENTS_118.length}
+                reactionCount={CHEMICAL_REACTIONS_DB.length}
+                moleculeCount={MOLECULES_3D_CATALOG.length}
+                lessonCount={FULL_LESSONS_7_TO_11.length}
+                quizCount={UNT_OLYMPIAD_BANK.length}
+              />
+            )}
 
-          {route === "periodic" && (
-            <PeriodicEncyclopediaPage
-              elements={ELEMENTS_118}
-              isotopesByZ={ISOTOPES_BY_Z}
-              spectraByZ={NIST_SPECTRA_BY_Z}
-              literatureSources={LITERATURE_SOURCES}
-            />
-          )}
+            {route === "periodic" && (
+              <PeriodicEncyclopediaPage
+                elements={ELEMENTS_118}
+                isotopesByZ={ISOTOPES_BY_Z}
+                spectraByZ={NIST_SPECTRA_BY_Z}
+                literatureSources={LITERATURE_SOURCES}
+              />
+            )}
 
-          {route === "lab" && (
-            <>
-              {labSubMode === "room" ? (
-                <VirtualLabRoomPage
-                  key={labProtocolJumpId || "default-lab"}
-                  reagents={LAB_REAGENTS}
-                  reactionsDb={CHEMICAL_REACTIONS_DB}
-                  resolveMixture={resolveReagentMixture}
-                  guidedExperiments={GUIDED_EXPERIMENTS_3D}
-                  titrationSystems={TITRATION_SYSTEMS}
-                  computeTitration={computeTitrationCurve}
-                  galvanicCells={GALVANIC_CELLS_DB}
-                  computeNernst={computeNernstPotential}
-                  initialProtocolId={labProtocolJumpId}
-                />
-              ) : (
-                <div>
-                  <header className="section-mast">
-                    <div>
-                      <h1>3D Молекулалар мен Кристалдық Торлар Студиясы</h1>
-                      <p>
-                        NIST CCCBDB және рентгендік кристаллография деректері бойынша Å дәлдігімен құрылған {MOLECULES_3D_CATALOG.length} кеңістіктік модель.
-                      </p>
-                    </div>
-                    <span className="tag-badge teal chem-mono">
-                      CPK · Қаңқалық · Диполь δ+δ−
-                    </span>
-                  </header>
-                  <Molecule3DStudio molecules={MOLECULES_3D_CATALOG} />
-                </div>
-              )}
-            </>
-          )}
+            {route === "lab" && (
+              <>
+                {labSubMode === "room" ? (
+                  <VirtualLabRoomPage
+                    key={labProtocolJumpId || "default-lab"}
+                    reagents={LAB_REAGENTS}
+                    reactionsDb={CHEMICAL_REACTIONS_DB}
+                    resolveMixture={resolveReagentMixture}
+                    guidedExperiments={GUIDED_EXPERIMENTS_3D}
+                    titrationSystems={TITRATION_SYSTEMS}
+                    computeTitration={computeTitrationCurve}
+                    galvanicCells={GALVANIC_CELLS_DB}
+                    computeNernst={computeNernstPotential}
+                    initialProtocolId={labProtocolJumpId}
+                  />
+                ) : (
+                  <div>
+                    <header className="section-mast">
+                      <div>
+                        <h1>3D Молекулалар мен Кристалдық Торлар Студиясы</h1>
+                        <p>
+                          NIST CCCBDB және рентгендік кристаллография деректері бойынша Å дәлдігімен құрылған {MOLECULES_3D_CATALOG.length} кеңістіктік модель.
+                        </p>
+                      </div>
+                      <span className="tag-badge teal chem-mono">
+                        CPK · Қаңқалық · Диполь δ+δ−
+                      </span>
+                    </header>
+                    <Molecule3DStudio molecules={MOLECULES_3D_CATALOG} />
+                  </div>
+                )}
+              </>
+            )}
 
-          {route === "curriculum" && (
-            <CurriculumAndOlympiadPage
-              key={`${curriculumGradeJump}-${curriculumTabJump}`}
-              curriculumModules={FULL_LESSONS_7_TO_11}
-              gradePathways={GRADE_PATHWAYS}
-              quizBank={UNT_OLYMPIAD_BANK}
-              literatureSources={LITERATURE_SOURCES}
-              initialGrade={curriculumGradeJump}
-              initialTab={curriculumTabJump}
-              completedLessons={progress.completedLessons}
-              onToggleCompleteLesson={handleToggleCompleteLesson}
-              onOpenLabProtocol={handleOpenLabProtocol}
-              onOpenLessonGame={handleOpenLessonGame}
-            />
-          )}
+            {route === "curriculum" && (
+              <CurriculumAndOlympiadPage
+                key={`${curriculumGradeJump}-${curriculumTabJump}`}
+                curriculumModules={FULL_LESSONS_7_TO_11}
+                gradePathways={GRADE_PATHWAYS}
+                quizBank={UNT_OLYMPIAD_BANK}
+                literatureSources={LITERATURE_SOURCES}
+                initialGrade={curriculumGradeJump}
+                initialTab={curriculumTabJump}
+                completedLessons={progress.completedLessons}
+                onToggleCompleteLesson={handleToggleCompleteLesson}
+                onOpenLabProtocol={handleOpenLabProtocol}
+                onOpenLessonGame={handleOpenLessonGame}
+              />
+            )}
 
-          {route === "games" && (
-            <SmartboardGameArenaPage
-              key={gameLessonJumpId || "default-arena"}
-              lessons={FULL_LESSONS_7_TO_11}
-              jeopardyByGrade={JEOPARDY_BOARDS_BY_GRADE}
-              initialLessonId={gameLessonJumpId}
-              onEarnXp={handleEarnXp}
-            />
-          )}
+            {route === "games" && (
+              <SmartboardGameArenaPage
+                key={gameLessonJumpId || "default-arena"}
+                lessons={FULL_LESSONS_7_TO_11}
+                jeopardyByGrade={JEOPARDY_BOARDS_BY_GRADE}
+                initialLessonId={gameLessonJumpId}
+                onEarnXp={handleEarnXp}
+              />
+            )}
 
-          {route === "reference" && (
-            <ReferenceAndCalculatorsPage
-              elementsBySymbol={ELEMENTS_BY_SYMBOL}
-              solubilityTable={SOLUBILITY_TABLE}
-              electrochemSeries={ELECTROCHEMICAL_SERIES}
-              indicators={ACID_BASE_INDICATORS}
-            />
-          )}
+            {route === "reference" && (
+              <ReferenceAndCalculatorsPage
+                elementsBySymbol={ELEMENTS_BY_SYMBOL}
+                solubilityTable={SOLUBILITY_TABLE}
+                electrochemSeries={ELECTROCHEMICAL_SERIES}
+                indicators={ACID_BASE_INDICATORS}
+              />
+            )}
+          </AppErrorBoundary>
         </main>
 
         <footer className="site-footer">

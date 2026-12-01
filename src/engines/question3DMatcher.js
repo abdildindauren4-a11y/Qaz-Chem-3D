@@ -63,7 +63,10 @@ NAME_INDEX.forEach((entry, i) => {
   entry.rank = i;
 });
 
-const FORMULA_TOKEN_RE = /(?<![A-Za-zΔΣ])[A-Z][A-Za-z0-9₀-₉()[\]]*/g;
+/* Ескерту: ескі Safari (< 16.4) «(?<!…)» lookbehind өрнегін түсінбейді — ол бүкіл сайтты тоқтатады.
+   Сондықтан алдыңғы әріпті төменде қолмен тексереміз. */
+const FORMULA_TOKEN_RE = /[A-Z][A-Za-z0-9₀-₉()[\]]*/g;
+const TOKEN_GLUE_RE = /[A-Za-zΔΣ]/;
 const CYR_LETTER = "а-яёәіңғүұқөһ";
 /* Сөз басынан басталып, артынан ең көбі 6 жалғау әрпі келуі керек: «азоттың» ✓, «фенолфталеин» ✗ */
 const wordRe = (w) => new RegExp(`(^|[^${CYR_LETTER}])${w}[${CYR_LETTER}]{0,6}(?![${CYR_LETTER}])`, "i");
@@ -112,6 +115,8 @@ export function findQuestion3D(text) {
   const hits = [];
 
   for (const m of src.matchAll(FORMULA_TOKEN_RE)) {
+    // сөздің ортасынан басталған таңбаны (мыс. «pH» ішіндегі «H», «ΔH») өткізіп жібереміз
+    if (m.index > 0 && TOKEN_GLUE_RE.test(src[m.index - 1])) continue;
     const end = m.index + m[0].length;
     const res = matchFormulaToken(m[0], src.slice(Math.max(0, m.index - 4), m.index), src.slice(end, end + 2));
     if (res) hits.push({ ...res, pos: m.index, kind: "formula" });

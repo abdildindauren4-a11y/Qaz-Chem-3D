@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { createSafeRenderer } from "./safeRenderer.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 import { CPK_COLORS, COVALENT_RADII_ANG } from "./atomStyle.js";
@@ -79,7 +80,8 @@ export default function Molecule3DStudio({ molecules = [] }) {
     scene.background = new THREE.Color(0x090e15);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 120);
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = createSafeRenderer(container, { antialias: true });
+    if (!renderer) return undefined; // WebGL2 жоқ — орнына түсіндірме көрсетілді
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;

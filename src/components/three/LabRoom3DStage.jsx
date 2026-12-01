@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { createSafeRenderer } from "./safeRenderer.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
@@ -111,7 +112,8 @@ export default function LabRoom3DStage({
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.08, 60);
     camera.position.set(-2.65, 2.42, 4.05);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    const renderer = createSafeRenderer(container, { antialias: true, powerPreference: "high-performance" });
+    if (!renderer) return undefined; // WebGL2 жоқ — орнына түсіндірме көрсетілді
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;

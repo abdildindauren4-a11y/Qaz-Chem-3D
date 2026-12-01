@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { createSafeRenderer } from "./safeRenderer.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Box } from "lucide-react";
 
@@ -131,7 +132,8 @@ export default function Game3DVisual({ questionText, answerText, revealed = fals
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, width / h, 0.1, 200);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createSafeRenderer(container, { antialias: true, alpha: true });
+    if (!renderer) return undefined; // WebGL2 жоқ — орнына түсіндірме көрсетілді
     renderer.setSize(width, h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
