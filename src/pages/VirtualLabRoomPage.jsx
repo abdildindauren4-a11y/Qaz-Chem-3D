@@ -272,6 +272,7 @@ export default function VirtualLabRoomPage({
       hotplateC: heatEnabled ? 92 : 0,
       titrationColor: currentTitrationPoint.color_hex || "#f8fafc",
       buretteRemainingRatio: Math.max(0.04, 1 - addedTitrantMl / 50.0),
+      buretteColor: "#eef6fb", // титрант (HCl/NaOH) түссіз; хаттама KMnO₄ болса өзі ауыстырады
       phValue: currentTitrationPoint.ph,
       flameOn: workbenchTab === "flame" && burnerOn,
       burnerOn: workbenchTab === "flame" && burnerOn,

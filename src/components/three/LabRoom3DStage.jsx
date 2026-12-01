@@ -4,6 +4,7 @@ import { createSafeRenderer } from "./safeRenderer.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { LAB_STATIONS } from "./labStations.js";
+import { applyLabUpgrades, drawLiveDisplay, makeLiveDisplay } from "./labUpgrades.js";
 import {
   connectionDragEnd,
   connectionDragMove,
@@ -265,7 +266,12 @@ export default function LabRoom3DStage({
     // GLB модельді жүктеу (Blender-де жасалған chemlab_room.glb)
     new GLTFLoader().load(
       "/models/chemlab_room.glb",
-      (gltf) => {
+      // алдымен сапалы Blender құралдарын ескілердің орнына қоямыз (атаулары сақталады), содан кейін бәрін баптаймыз
+      (gltf) =>
+        applyLabUpgrades(gltf.scene)
+          .catch(() => [])
+          .then(() => {
+        if (live.current !== L) return; // сахна жабылып қалған
         const model = gltf.scene;
         const meshMap = {};
         model.traverse((child) => {
@@ -274,7 +280,8 @@ export default function LabRoom3DStage({
           child.receiveShadow = true;
           meshMap[child.name] = child;
           const nm = child.name;
-          const isGlass = /Glass|Flask|Beaker|Burette|Sash|CondenserOuter/.test(nm) && !/Liquid/.test(nm);
+          // жаңа (сапалы) модельдердің шынысы labUpgrades-та бапталған
+          const isGlass = !child.userData.upgraded && /Glass|Flask|Beaker|Burette|Sash|CondenserOuter/.test(nm) && !/Liquid/.test(nm);
           if (isGlass) {
             child.material = child.material.clone();
             child.material.transparent = true;
@@ -309,7 +316,9 @@ export default function LabRoom3DStage({
 
         // Бастапқы өлшем мен орындарды сақтаймыз (деңгейді осыған қатысты өзгертеміз)
         Object.values(meshMap).forEach((m) => {
-          L.base[m.name] = { pos: m.position.clone(), scale: m.scale.clone() };
+          if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+          // lb — геометрияның төменгі шегі (жергілікті): деңгей өзгергенде сұйықтық түбі орнында қалсын
+          L.base[m.name] = { pos: m.position.clone(), scale: m.scale.clone(), lb: m.geometry.boundingBox.min.y };
         });
 
         const box = (name) => (meshMap[name] ? new THREE.Box3().setFromObject(meshMap[name]) : null);
@@ -356,9 +365,24 @@ export default function LabRoom3DStage({
         };
         L.tubeShown = M.tubes.map(() => 1);
         initConnections(L, scene);
+        // жаңа Бунзен жалынының жарқылы (Blender-де 4–8.5) бөлмеде түсті аппақ етіп «күйдіреді»
+        [M.flameOuter, M.flameInner].forEach((n, i) => {
+          const fm = meshMap[n];
+          if (fm?.userData.upgraded && fm.material) {
+            fm.material.emissiveIntensity = i === 0 ? 1.4 : 1.9;
+            fm.material.opacity = i === 0 ? 0.7 : 0.85;
+            fm.material.color.setRGB(0, 0, 0); // түсі тек жарқылдан — бөлме жарығымен ағармайды
+            fm.userData.emissiveOnly = true;
+          }
+        });
+        // құралдардың өз экраны нақты мәнді көрсетеді (жаңа модельдерде)
+        L.lcd = {
+          voltage: meshMap[M.voltLcd]?.userData.upgraded ? makeLiveDisplay(meshMap[M.voltLcd], "V") : null,
+          ph: meshMap[M.phScreen]?.userData.upgraded ? makeLiveDisplay(meshMap[M.phScreen], "pH") : null,
+        };
 
         setLoadStatus("ready");
-      },
+          }),
       undefined,
       () => setLoadStatus("error")
     );
@@ -407,8 +431,7 @@ export default function LabRoom3DStage({
         if (v.z > 1) return 1e9;
         return Math.hypot(rectDown.left + (v.x * 0.5 + 0.5) * rectDown.width - e.clientX, rectDown.top + (-v.y * 0.5 + 0.5) * rectDown.height - e.clientY);
       };
-      const cd = connectionDragStart(L, nm, e.pointerId) || connectionPickNear(L, targetRef.current, distDown, e.pointerId);
-      if (cd) {
+      const startConnection = (cd) => {
         const through = connectionPlanePoint(L, cd);
         const facing = camera.getWorldDirection(new THREE.Vector3()).negate();
         facing.y = 0;
@@ -419,33 +442,66 @@ export default function LabRoom3DStage({
         L.drag = cd;
         controls.enabled = false;
         capturePointer(e);
-        return;
-      }
-      if (!MR.manualMode) return;
-
-      const tubeMatch = nm.match(/^TestTube_(?:Glass|Liquid)_(\d)$/);
-      if (tubeMatch) {
-        const i = Number(tubeMatch[1]);
+      };
+      const startTube = (i) => {
         const tb = L.tubes[i];
-        if (tb && L.tubeShown[i] > 0.5) {
-          L.returning = L.returning.filter((r) => r.tube !== tb);
-          // Сынауық камераға қараған тік жазықтықта, колбаның тереңдігінде жылжиды: экранда колбаның
-          // суретіне апарса — 3D-де де дәл колбаның үстіне келеді (көлденең жазықтықта ол алдына түсетін)
-          const c = L.anchors.reactionCenter || tb.home;
-          const facing = camera.getWorldDirection(new THREE.Vector3()).negate();
-          facing.y = 0;
-          facing.normalize();
-          dragPlane.setFromNormalAndCoplanarPoint(facing, new THREE.Vector3(c.x, (L.anchors.flaskTop || 1.25) + 0.085, c.z));
-          L.drag = { type: "tube", i, tube: tb, id: e.pointerId, target: tb.pivot.position.clone(), notified: false };
-          controls.enabled = false;
-          capturePointer(e);
-        }
-        return;
-      }
-      if (/Active_ReactionFlask|Active_ReactionLiquid/.test(nm)) {
-        L.drag = { type: "flask", id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ldx: 0 };
+        L.returning = L.returning.filter((r) => r.tube !== tb);
+        // Сынауық камераға қараған тік жазықтықта, колбаның тереңдігінде жылжиды: экранда колбаның
+        // суретіне апарса — 3D-де де дәл колбаның үстіне келеді (көлденең жазықтықта ол алдына түсетін)
+        const c = L.anchors.reactionCenter || tb.home;
+        const facing = camera.getWorldDirection(new THREE.Vector3()).negate();
+        facing.y = 0;
+        facing.normalize();
+        dragPlane.setFromNormalAndCoplanarPoint(facing, new THREE.Vector3(c.x, (L.anchors.flaskTop || 1.25) + 0.085, c.z));
+        L.drag = { type: "tube", i, tube: tb, id: e.pointerId, target: tb.pivot.position.clone(), notified: false };
         controls.enabled = false;
         capturePointer(e);
+      };
+      const grabbableTube = (i) => L.tubes[i] && L.tubeShown[i] > 0.5;
+
+      // 1) дәл тиген жалғау нүктесі (тығын, электрод, сфералық колба)
+      const exact = connectionDragStart(L, nm, e.pointerId);
+      if (exact) return startConnection(exact);
+
+      // тығынға/электродқа өте жақын (≈22 px) басылса — колба емес, жалғау ұсталады
+      const veryNear = connectionPickNear(L, targetRef.current, (p) => distDown(p) * 2, e.pointerId);
+      if (veryNear) return startConnection(veryNear);
+
+      if (MR.manualMode) {
+        // 2) дәл тиген сынауық немесе колба (колбаның кез келген бөлігі: шкала, магнит)
+        const tubeMatch = nm.match(/^TestTube_(?:Glass|Liquid)_(\d)$/);
+        if (tubeMatch && grabbableTube(Number(tubeMatch[1]))) return startTube(Number(tubeMatch[1]));
+        if (/Active_ReactionFlask|Active_ReactionLiquid|^Reaction_/.test(nm)) {
+          L.drag = { type: "flask", id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ldx: 0 };
+          controls.enabled = false;
+          capturePointer(e);
+          return;
+        }
+      }
+
+      // 3) экранда жақын тұрған жалғау нүктесі (саусақ үшін)
+      const near = connectionPickNear(L, targetRef.current, distDown, e.pointerId);
+      if (near) return startConnection(near);
+
+      // 4) қолмен режимде — экранда ең жақын сынауық (сынауықтар бір-біріне жақын, саусақ ұяшыққа тиіп кетеді)
+      if (MR.manualMode) {
+        let best = -1;
+        let bestD = 45;
+        L.tubes.forEach((tb, i) => {
+          if (!grabbableTube(i)) return;
+          const p0 = tb.pivot.position;
+          // сынауықтың аузы, ортасы және төменгі жағы — қайсысына жақын болса да ұстаймыз
+          const d = Math.min(
+            distDown(p0.clone().add(new THREE.Vector3(0, TUBE_MOUTH, 0))),
+            distDown(p0.clone()),
+            distDown(p0.clone().add(new THREE.Vector3(0, -0.05, 0)))
+          );
+          if (d < bestD) {
+            bestD = d;
+            best = i;
+          }
+        });
+        if (best >= 0) startTube(best);
       }
     };
 
@@ -580,7 +636,10 @@ export default function LabRoom3DStage({
           rLiq.material.color.copy(L.colors.reaction);
           if (rLiq.material.emissive) rLiq.material.emissive.copy(L.colors.reaction).multiplyScalar(0.22);
           rLiq.material.opacity = 0.84;
-          rLiq.scale.y = L.base[M.reactionLiquid].scale.y * levelScale(L.cur.reactionLevel);
+          const rb = L.base[M.reactionLiquid];
+          const ls = levelScale(L.cur.reactionLevel);
+          rLiq.scale.y = rb.scale.y * ls;
+          rLiq.position.y = rb.pos.y + rb.lb * rb.scale.y * (1 - ls);
           rLiq.visible = L.cur.reactionLevel > 0.02;
         }
 
@@ -666,7 +725,7 @@ export default function LabRoom3DStage({
             tube.visible = amount > 0.03;
             const b = L.base[name];
             tube.scale.y = b.scale.y * Math.max(0.03, amount);
-            tube.position.y = b.pos.y - 0.044 * (1 - amount); // түбінен толады, үстінен азаяды
+            tube.position.y = b.pos.y + b.lb * b.scale.y * (1 - amount); // түбінен толады, үстінен азаяды
           });
         }
 
@@ -682,7 +741,7 @@ export default function LabRoom3DStage({
           L.cur.burette += (goal - L.cur.burette) * k;
           const b = L.base[M.buretteLiquid];
           bur.scale.y = b.scale.y * L.cur.burette;
-          bur.position.y = b.pos.y - 0.21 * (1 - L.cur.burette); // жоғарыдан азаяды
+          bur.position.y = b.pos.y + b.lb * b.scale.y * (1 - L.cur.burette); // жоғарыдан азаяды (түбі орнында)
           if (T.buretteColor) L.colors.burette.lerp(tmpColor.set(T.buretteColor), k);
           bur.material.color.copy(L.colors.burette);
           L.dropMat.color.copy(L.colors.burette);
@@ -711,15 +770,17 @@ export default function LabRoom3DStage({
         const fs = Math.max(0.001, L.cur.flame) * (1 + L.cur.flare * 0.6);
         const fo = meshes[M.flameOuter];
         const fi = meshes[M.flameInner];
-        if (fo) {
+        const fob = L.base[M.flameOuter]?.scale;
+        const fib = L.base[M.flameInner]?.scale;
+        if (fo && fob) {
           fo.visible = L.cur.flame > 0.02;
-          fo.scale.set(fs, fs * flick, fs);
-          fo.material.color.copy(L.colors.flame);
+          fo.scale.set(fob.x * fs, fob.y * fs * flick, fob.z * fs);
+          if (!fo.userData.emissiveOnly) fo.material.color.copy(L.colors.flame);
           if (fo.material.emissive) fo.material.emissive.copy(L.colors.flame);
         }
-        if (fi) {
+        if (fi && fib) {
           fi.visible = L.cur.flame > 0.02;
-          fi.scale.set(fs, fs * (1 + Math.cos(t * 23) * 0.06), fs);
+          fi.scale.set(fib.x * fs, fib.y * fs * (1 + Math.cos(t * 23) * 0.06), fib.z * fs);
         }
         flameLight.color.copy(L.colors.flame);
         flameLight.intensity = 2.8 * L.cur.flame * (1 + L.cur.flare);
@@ -734,10 +795,15 @@ export default function LabRoom3DStage({
             m.material.opacity = 0.8;
           });
         }
+        if (L.lcd) {
+          drawLiveDisplay(L.lcd.voltage, typeof T.voltage === "number" ? `${T.voltage >= 0 ? "+" : ""}${T.voltage.toFixed(3)}` : "-.---", "DC VOLT");
+          drawLiveDisplay(L.lcd.ph, typeof T.phValue === "number" ? T.phValue.toFixed(2) : "--.--", "25.0 °C · ATC");
+        }
         const vl = meshes[M.voltLcd];
         if (vl && vl.material.emissive) {
           const on = typeof T.voltage === "number";
-          vl.material.emissive.setRGB(0.2, 1, 0.55).multiplyScalar(on ? 0.9 + Math.sin(t * 3) * 0.08 : 0.05);
+          if (L.lcd?.voltage) vl.material.emissive.setScalar(on ? 1 : 0.15);
+          else vl.material.emissive.setRGB(0.2, 1, 0.55).multiplyScalar(on ? 0.9 + Math.sin(t * 3) * 0.08 : 0.05);
         }
 
         // Айдау қондырғысы
@@ -751,7 +817,12 @@ export default function LabRoom3DStage({
           db.scale.y = L.base[M.distBoiling].scale.y * (1 + Math.sin(t * 22) * 0.04 * L.cur.distill);
         }
         const dd = meshes[M.distillate];
-        if (dd) dd.scale.y = L.base[M.distillate].scale.y * (0.25 + 0.75 * L.cur.distill);
+        if (dd) {
+          const db2 = L.base[M.distillate];
+          const f = 0.25 + 0.75 * L.cur.distill;
+          dd.scale.y = db2.scale.y * f;
+          dd.position.y = db2.pos.y + db2.lb * db2.scale.y * (1 - f);
+        }
       }
 
       controls.update();
@@ -837,8 +908,14 @@ export default function LabRoom3DStage({
             if (pos) grabs.push({ id: `tube-${i}`, kind: "tube", label: (targetRef.current.tubeInfo || [])[i]?.formula || "", x: pos.x, y: pos.y - (i % 2) * 24 });
           });
           const c = L.anchors.reactionCenter;
-          const pos = project(c.x, (L.anchors.flaskTop || c.y + 0.2) + 0.05, c.z);
-          if (pos) grabs.push({ id: "flask", kind: L.cur.reactionLevel > 0.05 ? "flask" : "target", ...pos });
+          if (L.cur.reactionLevel > 0.05) {
+            // «шайқа» — колбаның бүйірінде (үстінде газ түтігінің тығыны тұр)
+            const pos = project(c.x - 0.11, (L.anchors.reactionBottom || c.y) + 0.07, c.z);
+            if (pos) grabs.push({ id: "flask", kind: "flask", ...pos });
+          } else {
+            const pos = project(c.x, (L.anchors.flaskTop || c.y + 0.2) + 0.05, c.z);
+            if (pos) grabs.push({ id: "flask", kind: "target", ...pos });
+          }
         }
         // Камера қозғалмаса, React-ті қайта сызбаймыз (әлсіз тақталарда маңызды)
         const key = JSON.stringify([pins, readouts, grabs], (k, v) => (typeof v === "number" ? Math.round(v) : v));
@@ -1262,7 +1339,8 @@ function updateManual(L, dt, T) {
     // саусақ (сынауық аузы) колбаның аузына жақын болса құяды
     const mouthX = D.target.x - TUBE_MOUTH * Math.sin(POUR_TILT);
     const dz = D.target.z - a.reactionCenter.z;
-    const above = D.target.y > (a.flaskTop || 1.25) - 0.03; // колбаның аузынан жоғары
+    // колбаның үстінде немесе оның суретінің үстінде (түбінен жоғары) — құяды
+    const above = D.target.y > (a.reactionBottom || 1.02) + 0.02;
     const near = above && Math.min(Math.hypot(mouthX - a.reactionCenter.x, dz), Math.hypot(D.target.x - a.reactionCenter.x, dz)) < 0.12;
     // колбаға жақын келгенде сынауық өзі колбаның аузына «тартылады»
     const goal = near ? pourPos : D.target;

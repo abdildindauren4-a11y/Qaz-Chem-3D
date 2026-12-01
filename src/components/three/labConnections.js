@@ -144,8 +144,11 @@ export function initConnections(L, scene) {
   const sb = M.Galvanic_SaltBridge;
   if (sb) {
     C.base.saltBridge = sb.position.clone();
-    sb.material = sb.material.clone();
-    sb.material.transparent = true;
+    sb.traverse((m) => {
+      if (!m.material) return;
+      m.material = m.material.clone();
+      m.material.transparent = true;
+    });
     C.bridgeLift = 0;
   }
 }
@@ -169,8 +172,10 @@ export function connectionPickNear(L, T, screenDist, pointerId) {
   if (!C) return null;
   const cands = [];
   if (T.gasTubeAvailable && C.anchors.gasFrom) cands.push(["Conn_GasStopper", C.anchors.gasFrom, 45]);
-  if (C.anchors.zn) cands.push(["Electrode_Zinc", C.anchors.zn, 45]);
-  if (C.anchors.cu) cands.push(["Electrode_Copper", C.anchors.cu, 45]);
+  // жалғанып қойған сым қайта ұсталмасын (оны түртіп ажыратады)
+  const wires = T.galvanicWires || {};
+  if (C.anchors.zn && !wires.zn) cands.push(["Electrode_Zinc", C.anchors.zn, 45]);
+  if (C.anchors.cu && !wires.cu) cands.push(["Electrode_Copper", C.anchors.cu, 45]);
   let best = null;
   for (const [name, p, r] of cands) {
     const d = screenDist(p);
@@ -274,7 +279,12 @@ export function updateConnections(L, dt, T, t) {
     const want = T.saltBridge !== false ? 0 : 1;
     C.bridgeLift += (want - C.bridgeLift) * Math.min(1, dt * 6);
     sb.position.y = C.base.saltBridge.y + C.bridgeLift * 0.16;
-    sb.material.opacity = 1 - C.bridgeLift * 0.75;
+    // көпір (шыны + ішіндегі агар) алынғанда мөлдірленеді
+    sb.traverse((m) => {
+      if (!m.material) return;
+      if (m.userData.baseOpacity == null) m.userData.baseOpacity = m.material.opacity;
+      m.material.opacity = m.userData.baseOpacity * (1 - C.bridgeLift * 0.75);
+    });
   }
   if (C.wireZn) {
     const w = T.galvanicWires || {};

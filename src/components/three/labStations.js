@@ -35,7 +35,8 @@ export const LAB_STATIONS = [
     short_kk: "Жалын",
     title_kk: "Бунзен жанарғысы (Жалын сынағы)",
     desc_kk: "Катиондардың (Li⁺, Na⁺, K⁺, Ca²⁺, Ba²⁺, Cu²⁺) жалын түсін сынау.",
-    camPos: [-0.38, 1.36, 1.58],
+    // сәл бүйірден — штативтің алдыңғы аяғы жалынды жаппасын
+    camPos: [-0.2, 1.36, 1.55],
     target: [-0.38, 1.16, 0.50],
     pinPos: [-0.42, 1.58, 0.50],
     anchorMesh: "Active_FlorenceFlask",
