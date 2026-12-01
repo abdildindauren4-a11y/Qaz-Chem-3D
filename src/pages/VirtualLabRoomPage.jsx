@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { BatteryCharging, Droplets, Flame, FlaskConical, Info, ListChecks, Pause, Play, RotateCcw } from "lucide-react";
+import { BatteryCharging, Droplets, Flame, FlaskConical, Hand, Info, ListChecks, Pause, Play, RotateCcw } from "lucide-react";
 import LabRoom3DStage from "../components/three/LabRoom3DStage.jsx";
 import { hasWebGL2 } from "../components/three/safeRenderer.js";
 import LottieBadge from "../components/common/LottieBadge.jsx";
@@ -40,6 +40,12 @@ const LAB_MODES = [
       "Қажет болса, «Қыздыру» белгісін қосыңыз — 3D плита қызады.",
       "«Реакцияны жүргізу» батырмасын басыңыз: реактивтер колбаға құйылып, нәтиже 3D-де көрінеді.",
     ],
+    stepsManual: [
+      "Тізімнен 2–3 реактив таңдаңыз — олар 3D сөредегі сынауықтарда тұрады.",
+      "Сынауықты саусақпен (тінтуірмен) ұстап, колбаның үстіне апарыңыз — ол еңкейіп құяды. Жібергенде орнына оралады.",
+      "Колбаны ұстап оңға-солға тез жылжытыңыз — шайқалады, реакция тездейді.",
+      "Плитаны түртсеңіз — қызады / сөнеді. «Колбаны тазалау» — жаңа тәжірибе.",
+    ],
   },
   {
     id: "titration",
@@ -51,6 +57,7 @@ const LAB_MODES = [
       "Титрлеу жүйесін таңдаңыз.",
       "«+ мл» батырмаларымен немесе «Автоматты тамшылату» арқылы титрант қосыңыз — 3D бюреткадан тамшылар тамады.",
       "Колба түсі өзгерген сәтте тоқтаңыз: бұл — эквиваленттік нүкте. pH мәні 3D pH-метрдің үстінде көрінеді.",
+      "Сенсорлы тақтада: 3D бюретканың шүмегін саусақпен басып тұрсаңыз — тамшылайды, жіберсеңіз — тоқтайды.",
     ],
   },
   {
@@ -137,6 +144,10 @@ export default function VirtualLabRoomPage({
   const pendingReaction = useRef(null);
   const pourSeq = useRef(0);
   const [rxnQuery, setRxnQuery] = useState("");
+  // Қолмен (сенсорлы) режим: колбадағы реактивтер құйылу ретімен
+  const [manualMode, setManualMode] = useState(false);
+  const [flaskContents, setFlaskContents] = useState([]);
+  const [manualResetId, setManualResetId] = useState(0);
   const [rxnGroup, setRxnGroup] = useState("all");
 
   // 2. Титрлеу
@@ -243,6 +254,26 @@ export default function VirtualLabRoomPage({
       galvanicColors: activeCell ? [ionColor(activeCell.anode?.ion), ionColor(activeCell.cathode?.ion)] : null,
       voltage: emf,
     };
+    if (workbenchTab === "mixer" && manualMode) {
+      // Колбаның түсі мен күйін тек саусақпен құйылғандар анықтайды; деңгейді 3D сахнаның өзі есептейді
+      const first = reagentById[flaskContents[0]];
+      const vis = flaskContents.length >= 2 ? lastReaction?.visuals : null;
+      Object.assign(state, {
+        reactionColor: vis?.final_color || first?.color_hex || "#e0f2fe",
+        precipitate: vis?.precipitate || { present: false },
+        gas: vis?.gas || { present: false },
+        tubeInfo: selectedReagents.map((id) => {
+          const rg = reagentById[id];
+          return {
+            color: rg?.color_hex,
+            formula: rg?.formula || id,
+            solid: rg?.state === "solid_metal" ? "metal" : rg?.state === "solid_powder" ? "powder" : null,
+            floats: id === "Na_metal" || id === "K_metal",
+          };
+        }),
+      });
+      delete state.reactionLevel;
+    }
     if (workbenchTab === "guided" && activeExperiment) {
       // сөреде тек хаттаманың өз сынауықтары тұрады (Реакция режимінде таңдалғандар емес)
       Object.assign(state, { precipitate: { present: false }, gas: { present: false }, hotplateC: 0, flameOn: false, tubeColors: [null, null, null, null, null, null] });
@@ -253,6 +284,8 @@ export default function VirtualLabRoomPage({
     reagentById,
     selectedReagents,
     lastReaction,
+    manualMode,
+    flaskContents,
     heatEnabled,
     currentTitrationPoint,
     addedTitrantMl,
@@ -266,6 +299,11 @@ export default function VirtualLabRoomPage({
 
   /* 3D астындағы түсіндірме жазуы — қазір не болып жатыр */
   const stageCaption = useMemo(() => {
+    if (workbenchTab === "mixer" && manualMode) {
+      if (flaskContents.length === 0) return "Сынауықты ұстап, колбаның үстіне апарыңыз";
+      const names = flaskContents.map((id) => reagentById[id]?.formula || id).join(" + ");
+      return lastReaction && flaskContents.length >= 2 ? `Колбада: ${names} → ${lastReaction.title_kk}` : `Колбада: ${names} — келесі реактивті құйыңыз`;
+    }
     if (workbenchTab === "mixer") {
       if (isPouring) return "";
       if (lastReaction) return `Нәтиже: ${lastReaction.title_kk}`;
@@ -283,7 +321,7 @@ export default function VirtualLabRoomPage({
       return st ? `Қадам ${expStepIdx + 1}/${activeExperiment.steps.length}: ${st.title_kk}` : "";
     }
     return "";
-  }, [workbenchTab, isPouring, lastReaction, selectedReagents, reagentById, eqVol, addedTitrantMl, autoDrip, currentTitrationPoint, activeFlameIon, emf, activeCell, activeExperiment, expStepIdx]);
+  }, [workbenchTab, manualMode, flaskContents, isPouring, lastReaction, selectedReagents, reagentById, eqVol, addedTitrantMl, autoDrip, currentTitrationPoint, activeFlameIon, emf, activeCell, activeExperiment, expStepIdx]);
 
   /* ---------- Әрекеттер ---------- */
 
@@ -311,12 +349,63 @@ export default function VirtualLabRoomPage({
 
   const handleToggleReagent = (id) => {
     setActiveStation("Station_FumeHood");
-    setLastReaction(null);
+    if (!manualMode) setLastReaction(null);
     setSelectedReagents((prev) => {
       if (prev.includes(id)) return prev.filter((x) => x !== id);
       if (prev.length >= 3) return [...prev.slice(1), id];
       return [...prev, id];
     });
+  };
+
+  /* ---------- Қолмен (сенсорлы) жұмыс ---------- */
+
+  // Колбадағы қоспаны қайта есептеу (жаңа реактив құйылғанда немесе қыздыру ауысқанда)
+  const recomputeManual = (contents, heated) => {
+    if (contents.length < 2 || !resolveMixture) {
+      setLastReaction(null);
+      return;
+    }
+    const res = resolveMixture(contents.slice(-3), { heated });
+    setLastReaction(res);
+    return res;
+  };
+
+  const handleManualPour = (tubeIdx) => {
+    const id = selectedReagents[tubeIdx];
+    if (!id) return;
+    if (flaskContents.includes(id)) return;
+    const next = [...flaskContents, id];
+    setFlaskContents(next);
+    const res = recomputeManual(next, heatEnabled);
+    if (res) setJournalLog((log) => [{ time: nowTime(), title: res.title_kk, eq: res.equation_molecular }, ...log.slice(0, 9)]);
+  };
+
+  const handleToggleHeat = () => {
+    const next = !heatEnabled;
+    setHeatEnabled(next);
+    recomputeManual(flaskContents, next);
+  };
+
+  // Бюретка шүмегін басып тұру — тамшылау (саусақ көтерілгенде тоқтайды)
+  const handleStopcockHold = (down) => {
+    if (down) {
+      if (workbenchTab !== "titration") switchMode("titration");
+      setAutoDrip(true);
+    } else {
+      setAutoDrip(false);
+    }
+  };
+
+  const resetFlask = () => {
+    setFlaskContents([]);
+    setLastReaction(null);
+    setManualResetId((n) => n + 1);
+  };
+
+  const setMixerManual = (on) => {
+    setManualMode(on);
+    setActiveStation("Station_FumeHood");
+    resetFlask();
   };
 
   /* Сөредегі реактивтерден 3D құю тізімін жасау (түсі, формуласы, қатты зат па) */
@@ -410,6 +499,12 @@ export default function VirtualLabRoomPage({
     if (isPouring) return;
     const ids = rxn.reactants.slice(0, 3);
     setSelectedReagents(ids);
+    if (manualMode) {
+      // қолмен режимде — тек реактивтерді сөреге қоямыз, құюды оқушы өзі жасайды
+      resetFlask();
+      setActiveStation("Station_FumeHood");
+      return;
+    }
     setLastReaction(null);
     playReaction(rxn, ids);
   };
@@ -456,6 +551,11 @@ export default function VirtualLabRoomPage({
             labVisualState={labVisualState}
             pourEvent={pourEvent}
             onPourDone={handlePourDone}
+            manualMode={workbenchTab === "mixer" && manualMode}
+            manualResetId={manualResetId}
+            onManualPour={handleManualPour}
+            onToggleHeat={handleToggleHeat}
+            onStopcockHold={handleStopcockHold}
             caption={stageCaption}
             showLabels={showHotspots}
           />
@@ -546,7 +646,7 @@ export default function VirtualLabRoomPage({
               <Info size={15} /> Не істеу керек
             </div>
             <ol>
-              {activeMode.steps.map((s, i) => (
+              {(activeMode.id === "mixer" && manualMode ? activeMode.stepsManual : activeMode.steps).map((s, i) => (
                 <li key={i}>{s}</li>
               ))}
             </ol>
@@ -555,6 +655,26 @@ export default function VirtualLabRoomPage({
           {/* TAB 1: Free Reagent Combiner */}
           {workbenchTab === "mixer" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <div className="seg-track" role="tablist" aria-label="Реакцияны жүргізу тәсілі" style={{ alignSelf: "flex-start" }}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={!manualMode}
+                  className={`seg-btn ${!manualMode ? "is-active" : ""}`}
+                  onClick={() => setMixerManual(false)}
+                >
+                  <Play size={14} /> Автоматты
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={manualMode}
+                  className={`seg-btn ${manualMode ? "is-active" : ""}`}
+                  onClick={() => setMixerManual(true)}
+                >
+                  <Hand size={14} /> Қолмен (сенсор)
+                </button>
+              </div>
               <div>
                 <h3 style={{ fontSize: "1.02rem" }}>Сөреден 2 немесе 3 реактив таңдаңыз</h3>
                 <p style={{ fontSize: "0.82rem", marginTop: "2px" }}>
@@ -601,27 +721,36 @@ export default function VirtualLabRoomPage({
                   <input
                     type="checkbox"
                     checked={heatEnabled}
-                    onChange={(e) => setHeatEnabled(e.target.checked)}
+                    onChange={() => (manualMode ? handleToggleHeat() : setHeatEnabled((h) => !h))}
                   />
                   Қыздыру (Δ, 85–100 °C)
                 </label>
 
-                <button
-                  type="button"
-                  className="btn-primary"
-                  disabled={selectedReagents.length < 2 || isPouring}
-                  onClick={handleExecuteReaction}
-                >
-                  <Play size={16} />
-                  {isPouring ? "3D-де жүріп жатыр…" : "Реакцияны жүргізу"}
-                </button>
+                {manualMode ? (
+                  <button type="button" className="btn-secondary" onClick={resetFlask}>
+                    <RotateCcw size={16} />
+                    Колбаны тазалау
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={selectedReagents.length < 2 || isPouring}
+                    onClick={handleExecuteReaction}
+                  >
+                    <Play size={16} />
+                    {isPouring ? "3D-де жүріп жатыр…" : "Реакцияны жүргізу"}
+                  </button>
+                )}
               </div>
 
               <hr className="panel-divider" style={{ margin: "4px 0" }} />
 
               <div>
                 <h4 style={{ fontSize: "0.9rem", marginBottom: "6px" }}>
-                  Немесе дайын реакцияны басыңыз — ол 3D-де бірден көрсетіледі
+                  {manualMode
+                    ? "Немесе дайын реакцияны басыңыз — оның реактивтері сөреге қойылады"
+                    : "Немесе дайын реакцияны басыңыз — ол 3D-де бірден көрсетіледі"}
                 </h4>
                 <input
                   type="search"

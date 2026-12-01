@@ -1197,3 +1197,39 @@
   color: var(--ink-muted);
   margin: 6px 0 4px;
 }
+
+/* Қолмен режим: «ұста / шайқа» белгілері 3D заттардың үстінде */
+.lab-grab-hint {
+  position: absolute;
+  z-index: 8;
+  transform: translate(-50%, -100%);
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(13, 148, 136, 0.9);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: grabBob 1.6s ease-in-out infinite;
+}
+
+.lab-grab-hint.is-flask {
+  background-color: rgba(37, 99, 235, 0.9);
+}
+
+@keyframes grabBob {
+  50% {
+    transform: translate(-50%, calc(-100% - 4px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-grab-hint {
+    animation: none;
+  }
+}
+
+.lab-grab-hint.is-target {
+  background-color: rgba(217, 119, 6, 0.92);
+}

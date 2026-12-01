@@ -58,6 +58,12 @@ export default function LabRoom3DStage({
   labVisualState,
   pourEvent = null,
   onPourDone,
+  // Қолмен (сенсорлы) жұмыс: сынауықты ұстап құю, колбаны шайқау, плита/шүмекті түрту
+  manualMode = false,
+  manualResetId = 0,
+  onManualPour,
+  onToggleHeat,
+  onStopcockHold,
   caption = "",
   showLabels = true,
   compactHud = false,
@@ -67,14 +73,17 @@ export default function LabRoom3DStage({
   const targetRef = useRef({}); // labVisualState-тен алынған мақсаттар
   const selectRef = useRef(onSelectStation);
   const pourDoneRef = useRef(onPourDone);
+  const manualRef = useRef({ manualMode, onManualPour, onToggleHeat, onStopcockHold });
   useEffect(() => {
     selectRef.current = onSelectStation;
     pourDoneRef.current = onPourDone;
-  }, [onSelectStation, onPourDone]);
+    manualRef.current = { manualMode, onManualPour, onToggleHeat, onStopcockHold };
+  }, [onSelectStation, onPourDone, manualMode, onManualPour, onToggleHeat, onStopcockHold]);
 
   const [loadStatus, setLoadStatus] = useState("loading");
   const [pinCoords, setPinCoords] = useState([]);
   const [readoutCoords, setReadoutCoords] = useState({});
+  const [grabHints, setGrabHints] = useState([]);
   const [liveCaption, setLiveCaption] = useState("");
 
   /* ---------------- Сахнаны бір рет құру ---------------- */
@@ -233,6 +242,12 @@ export default function LabRoom3DStage({
       anchors: {},
       setCaption: setLiveCaption,
       onPourDone: () => pourDoneRef.current && pourDoneRef.current(),
+      manualRef,
+      drag: null, // { type: "tube"|"flask", ... }
+      shake: 0, // шайқау қарқыны (0–1+)
+      flaskOffset: new THREE.Vector3(),
+      lastResuspend: 0,
+      manualCaption: "",
     };
     live.current = L;
 
@@ -298,6 +313,8 @@ export default function LabRoom3DStage({
           L.anchors.reactionCenter = c;
           precipitateGroup.position.set(c.x, rl.min.y + 0.004, c.z);
           bubbleGroup.position.set(c.x, rl.min.y + 0.01, c.z);
+          L.anchors.pgBase = precipitateGroup.position.clone();
+          L.anchors.bgBase = bubbleGroup.position.clone();
         }
         if (rf) L.anchors.flaskTop = rf.max.y;
         if (sc) L.anchors.buretteTip = new THREE.Vector3((sc.min.x + sc.max.x) / 2, sc.min.y - 0.012, (sc.min.z + sc.max.z) / 2);
@@ -338,8 +355,98 @@ export default function LabRoom3DStage({
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let downPos = { x: 0, y: 0 };
+    const setRay = (e) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+    };
+    // саусақ кенептен шығып кетсе де сүйреу үзілмесін (ескі/жасанды оқиғаларда қате бермейді)
+    const capturePointer = (e) => {
+      try {
+        renderer.domElement.setPointerCapture(e.pointerId);
+      } catch {
+        /* pointer capture қолжетімсіз — жай ғана өткізіп жібереміз */
+      }
+    };
+    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const planeHit = new THREE.Vector3();
+
     const onPointerDown = (e) => {
       downPos = { x: e.clientX, y: e.clientY };
+      const MR = manualRef.current;
+      if (L.pour || !Object.keys(L.meshes).length) return;
+      setRay(e);
+      const hits = raycaster.intersectObjects(scene.children, true);
+      const first = hits.find((h) => h.object.visible && h.object.name);
+      const nm = first?.object?.name || "";
+
+      // Бюретка шүмегі — басып тұрғанда тамшылайды (кез келген режимде)
+      if (/Burette_Stopcock|Active_Burette$/.test(nm) && MR.onStopcockHold) {
+        L.drag = { type: "stopcock", id: e.pointerId };
+        controls.enabled = false;
+        MR.onStopcockHold(true);
+        return;
+      }
+      if (!MR.manualMode) return;
+
+      const tubeMatch = nm.match(/^TestTube_(?:Glass|Liquid)_(\d)$/);
+      if (tubeMatch) {
+        const i = Number(tubeMatch[1]);
+        const tb = L.tubes[i];
+        if (tb && L.tubeShown[i] > 0.5) {
+          L.returning = L.returning.filter((r) => r.tube !== tb);
+          // Сынауық камераға қараған тік жазықтықта, колбаның тереңдігінде жылжиды: экранда колбаның
+          // суретіне апарса — 3D-де де дәл колбаның үстіне келеді (көлденең жазықтықта ол алдына түсетін)
+          const c = L.anchors.reactionCenter || tb.home;
+          const facing = camera.getWorldDirection(new THREE.Vector3()).negate();
+          facing.y = 0;
+          facing.normalize();
+          dragPlane.setFromNormalAndCoplanarPoint(facing, new THREE.Vector3(c.x, (L.anchors.flaskTop || 1.25) + 0.085, c.z));
+          L.drag = { type: "tube", i, tube: tb, id: e.pointerId, target: tb.pivot.position.clone(), notified: false };
+          controls.enabled = false;
+          capturePointer(e);
+        }
+        return;
+      }
+      if (/Active_ReactionFlask|Active_ReactionLiquid/.test(nm)) {
+        L.drag = { type: "flask", id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ldx: 0 };
+        controls.enabled = false;
+        capturePointer(e);
+      }
+    };
+
+    const onPointerMove = (e) => {
+      const D = L.drag;
+      if (!D || D.id !== e.pointerId) return;
+      if (D.type === "tube") {
+        setRay(e);
+        if (raycaster.ray.intersectPlane(dragPlane, planeHit)) {
+          // тартпа шкафтың ішінде ғана жылжиды
+          const minY = D.tube.home.y + 0.06;
+          D.target.set(Math.max(1.7, Math.min(2.95, planeHit.x)), Math.max(minY, Math.min(1.62, planeHit.y)), Math.max(-2.7, Math.min(-2.12, planeHit.z)));
+        }
+      } else if (D.type === "flask") {
+        const dx = e.clientX - D.lx;
+        // бағыты ауысқан сайын (оңға-солға) шайқау қарқыны өседі
+        if (dx * D.ldx < 0 && Math.abs(dx) > 1) L.shake = Math.min(1.6, L.shake + 0.35);
+        if (Math.abs(dx) > 0.5) D.ldx = dx;
+        D.lx = e.clientX;
+        const ox = Math.max(-1, Math.min(1, (e.clientX - D.sx) / 60)) * 0.035;
+        const oz = Math.max(-1, Math.min(1, (e.clientY - D.sy) / 60)) * 0.025;
+        L.flaskOffset.set(ox, 0, oz);
+      }
+    };
+
+    const endDrag = (e) => {
+      const D = L.drag;
+      if (!D || (e && D.id !== e.pointerId)) return;
+      if (D.type === "tube") {
+        L.returning.push({ tube: D.tube, t: 0, fromPos: D.tube.pivot.position.clone(), fromRot: D.tube.pivot.rotation.z });
+      }
+      if (D.type === "stopcock") manualRef.current.onStopcockHold?.(false);
+      L.drag = null;
+      controls.enabled = true;
     };
     const STATION_BY_NAME = [
       [/FH_|Reaction|TestTube|Hotplate|Active_Beaker/, "Station_FumeHood"],
@@ -350,12 +457,17 @@ export default function LabRoom3DStage({
       [/Dist_/, "Station_Distillation"],
     ];
     const onPointerUp = (e) => {
-      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      for (const hit of raycaster.intersectObjects(scene.children, true)) {
+      const wasDrag = L.drag && L.drag.type !== "stopcock";
+      endDrag(e);
+      if (wasDrag || Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
+      setRay(e);
+      const hitsUp = raycaster.intersectObjects(scene.children, true);
+      // Плитаны түрту — қыздыруды қосу/өшіру
+      if (manualRef.current.manualMode && hitsUp.some((h) => /Hotplate/.test(h.object.name || ""))) {
+        manualRef.current.onToggleHeat?.();
+        return;
+      }
+      for (const hit of hitsUp) {
         const nm = hit.object?.name || "";
         const found = STATION_BY_NAME.find(([re]) => re.test(nm));
         if (found) {
@@ -365,7 +477,9 @@ export default function LabRoom3DStage({
       }
     };
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
+    renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
+    renderer.domElement.addEventListener("pointercancel", endDrag);
 
     /* ---------------- Анимация циклі ---------------- */
     let rafId = 0;
@@ -395,6 +509,7 @@ export default function LabRoom3DStage({
 
       if (L.colors.reaction) {
         updatePour(L, dt);
+        updateManual(L, dt, T);
         updateReturningTubes(L, dt);
         updateChunks(L, dt);
 
@@ -402,13 +517,15 @@ export default function LabRoom3DStage({
         const rLiq = meshes[M.reactionLiquid];
         if (rLiq) {
           if (!L.pour) {
-            if (T.reactionColor) L.colors.reaction.lerp(tmpColor.set(T.reactionColor), k);
+            // шайқаған сайын реакция тезірек жүреді (түс тез ауысады)
+            if (T.reactionColor) L.colors.reaction.lerp(tmpColor.set(T.reactionColor), Math.min(1, k * (manualRef.current.manualMode ? 0.35 + L.shake * 2.5 : 1)));
             if (typeof T.reactionLevel === "number") L.cur.reactionLevel += (T.reactionLevel - L.cur.reactionLevel) * k;
           }
           rLiq.material.color.copy(L.colors.reaction);
           if (rLiq.material.emissive) rLiq.material.emissive.copy(L.colors.reaction).multiplyScalar(0.22);
           rLiq.material.opacity = 0.84;
           rLiq.scale.y = L.base[M.reactionLiquid].scale.y * levelScale(L.cur.reactionLevel);
+          rLiq.visible = L.cur.reactionLevel > 0.02;
         }
 
         // Тұнба: пайда болғанда сұйықтық бетінен түбіне біртіндеп түседі
@@ -476,7 +593,7 @@ export default function LabRoom3DStage({
             const forced = L.pour?.tubeColors?.[i];
             const c = forced || (T.tubeColors || [])[i];
             // құйылған сынауық біраздан соң қайта толады (келесі тәжірибеге дайын)
-            if (!L.pour && !L.returning.length && L.tubeFill[i] < 1) L.tubeFill[i] = Math.min(1, L.tubeFill[i] + dt * 0.35);
+            if (!manualRef.current.manualMode && !L.pour && !L.returning.length && L.tubeFill[i] < 1) L.tubeFill[i] = Math.min(1, L.tubeFill[i] + dt * 0.35);
             if (forced) L.tubeShown[i] = 1; // құятын сынауық бірден толы тұрады
             else L.tubeShown[i] += ((c ? 1 : 0) - L.tubeShown[i]) * Math.min(1, k * 1.5);
             if (forced) L.colors.tubes[i].set(forced);
@@ -606,12 +723,26 @@ export default function LabRoom3DStage({
               heat: near(r.heat, 3.2) ? project(r.heat.x, r.heat.y, r.heat.z) : null,
             }
           : {};
+        // Қолмен режимде: нені ұстауға болатынын көрсететін белгілер (сынауықтар мен колба)
+        const grabs = [];
+        if (manualRef.current.manualMode && !L.drag && L.anchors.reactionCenter && camera.position.distanceTo(L.anchors.reactionCenter) < 2.2) {
+          L.tubes.forEach((tb, i) => {
+            if (!tb || L.tubeShown[i] < 0.5 || L.tubeFill[i] < 0.1) return;
+            const pos = project(tb.pivot.position.x, tb.pivot.position.y + 0.11, tb.pivot.position.z);
+            // көрші сынауықтардың белгілері бір-бірін жаппасын — кезекпен жоғары/төмен
+            if (pos) grabs.push({ id: `tube-${i}`, kind: "tube", label: (targetRef.current.tubeInfo || [])[i]?.formula || "", x: pos.x, y: pos.y - (i % 2) * 24 });
+          });
+          const c = L.anchors.reactionCenter;
+          const pos = project(c.x, (L.anchors.flaskTop || c.y + 0.2) + 0.05, c.z);
+          if (pos) grabs.push({ id: "flask", kind: L.cur.reactionLevel > 0.05 ? "flask" : "target", ...pos });
+        }
         // Камера қозғалмаса, React-ті қайта сызбаймыз (әлсіз тақталарда маңызды)
-        const key = JSON.stringify([pins, readouts], (k, v) => (typeof v === "number" ? Math.round(v) : v));
+        const key = JSON.stringify([pins, readouts, grabs], (k, v) => (typeof v === "number" ? Math.round(v) : v));
         if (key !== L.overlayKey) {
           L.overlayKey = key;
           setPinCoords(pins);
           setReadoutCoords(readouts);
+          setGrabHints(grabs);
         }
       }
 
@@ -631,7 +762,9 @@ export default function LabRoom3DStage({
     return () => {
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+      renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer.domElement.removeEventListener("pointercancel", endDrag);
       cancelAnimationFrame(rafId);
       controls.dispose();
       renderer.dispose();
@@ -715,6 +848,23 @@ export default function LabRoom3DStage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pourId]);
 
+  /* ---------------- Қолмен режим: колбаны тазалау ---------------- */
+  useEffect(() => {
+    const L = live.current;
+    if (!L || !L.colors.reaction || !manualResetId) return;
+    L.pour = null;
+    L.cur.reactionLevel = 0;
+    L.colors.reaction.set("#e0f2fe");
+    L.precipitateGroup.visible = false;
+    L.chunks.forEach((c) => {
+      c.visible = false;
+      c.userData.mode = "off";
+    });
+    L.tubeFill = L.tubeFill.map(() => 1);
+    L.lastFinal = null;
+    resetTubes(L);
+  }, [manualResetId]);
+
   const currentStationObj = LAB_STATIONS.find((s) => s.id === activeStation) || LAB_STATIONS[0];
   const shownCaption = liveCaption || caption;
   const vs = labVisualState || {};
@@ -756,6 +906,14 @@ export default function LabRoom3DStage({
             >
               {pin.label}
             </button>
+          ))}
+
+        {/* Қолмен режим: ұстауға болатын заттардың белгісі (басуды өткізіп жібереді) */}
+        {manualMode &&
+          grabHints.map((g) => (
+            <div key={g.id} className={`lab-grab-hint is-${g.kind}`} data-hint={g.id} style={{ left: g.x, top: g.y }}>
+              {g.kind === "tube" ? `✋ ${g.label || "ұста"}` : g.kind === "target" ? "↓ осында құй" : "↔ шайқа"}
+            </div>
           ))}
 
         {/* Құралдардың нақты уақыттағы көрсеткіштері */}
@@ -811,6 +969,7 @@ function startPrecipitate(L, colorHex) {
   pg.visible = true;
   if (colorHex) L.pMat.color.set(colorHex);
   pg.children.forEach((p) => {
+    p.userData.restY = p.userData.restY ?? p.position.y;
     p.userData.fallStart = L.time;
     p.userData.cloudFrac = 0.25 + Math.random() * 0.75;
   });
@@ -882,29 +1041,8 @@ function updatePour(L, dt) {
     L.stream.visible = false;
     L.chunkTimer -= dt;
     if (L.chunkTimer <= 0 && prog < 0.85 && a.reactionCenter) {
-      const c = L.chunks.find((x) => x.userData.mode === "off");
-      if (c) {
-        const from = tube ? tube.pivot.localToWorld(new THREE.Vector3(0, TUBE_MOUTH, 0)) : a.reactionCenter.clone().setY((a.flaskTop || 1.25) + 0.1);
-        c.position.copy(from);
-        c.visible = true;
-        c.material.color.set(ph.color || "#94a3b8");
-        c.material.metalness = ph.solid === "metal" ? 0.75 : 0.05;
-        c.material.roughness = ph.solid === "metal" ? 0.3 : 0.9;
-        const sz = ph.solid === "metal" ? 0.8 + Math.random() * 0.6 : 0.35 + Math.random() * 0.25;
-        c.scale.setScalar(sz);
-        c.userData = {
-          mode: "fall",
-          vx: (Math.random() - 0.5) * 0.06,
-          vy: 0,
-          vz: (Math.random() - 0.5) * 0.06,
-          size: sz,
-          floats: ph.floats,
-          spin: Math.random() * 6,
-          restR: Math.sqrt(Math.random()) * 0.045,
-          restA: Math.random() * Math.PI * 2,
-        };
-      }
-      L.chunkTimer = ph.solid === "metal" ? 0.16 : 0.06;
+      const from = tube ? tube.pivot.localToWorld(new THREE.Vector3(0, TUBE_MOUTH, 0)) : a.reactionCenter.clone().setY((a.flaskTop || 1.25) + 0.1);
+      spawnChunk(L, from, ph.color, ph.solid, ph.floats);
     }
     // қатты заттың көлемі аз — деңгей сәл ғана көтеріледі
     L.cur.reactionLevel += (P.startLevel + P.levelStep * (P.poured.length - P.pouredOffset) - L.cur.reactionLevel) * k;
@@ -942,6 +1080,116 @@ function updatePour(L, dt) {
       if (liq) liq.rotation.y += dt * 4; // араластыру
     }
     if (P.final.finalColor) L.colors.reaction.lerp(tmpColor.set(P.final.finalColor), k * (ph.type === "mix" ? 0.7 : 1));
+  }
+}
+
+/* Бір қатты бөлшекті сынауық аузынан колбаға түсіру */
+function spawnChunk(L, from, color, solid, floats) {
+  const c = L.chunks.find((x) => x.userData.mode === "off");
+  L.chunkTimer = solid === "metal" ? 0.16 : 0.06;
+  if (!c) return;
+  c.position.copy(from);
+  c.visible = true;
+  c.material.color.set(color || "#94a3b8");
+  c.material.metalness = solid === "metal" ? 0.75 : 0.05;
+  c.material.roughness = solid === "metal" ? 0.3 : 0.9;
+  const sz = solid === "metal" ? 0.8 + Math.random() * 0.6 : 0.35 + Math.random() * 0.25;
+  c.scale.setScalar(sz);
+  c.userData = {
+    mode: "fall",
+    vx: (Math.random() - 0.5) * 0.06,
+    vy: 0,
+    vz: (Math.random() - 0.5) * 0.06,
+    size: sz,
+    floats: Boolean(floats),
+    spin: Math.random() * 6,
+    restR: Math.sqrt(Math.random()) * 0.045,
+    restA: Math.random() * Math.PI * 2,
+  };
+}
+
+/* Қолмен жұмыс: ұсталған сынауық саусақтың артынан жүреді; колбаның үстіне келсе — еңкейіп құяды.
+ * Колбаны ұстап оңға-солға тез жылжытса — шайқалады (ерітінді айналады, тұнба қайта лайланады). */
+function updateManual(L, dt, T) {
+  const a = L.anchors;
+  const D = L.drag;
+  L.shake = Math.max(0, L.shake - dt * 0.6);
+  let caption = "";
+
+  // Колба: ұстағанда сәл жылжиды, жібергенде орнына серіппедей оралады
+  if (!D || D.type !== "flask") L.flaskOffset.multiplyScalar(Math.exp(-dt * 8));
+  const off = L.flaskOffset;
+  [M.reactionFlask, M.reactionLiquid].forEach((name) => {
+    const m = L.meshes[name];
+    const b = L.base[name];
+    if (m && b) {
+      m.position.x = b.pos.x + off.x;
+      m.position.z = b.pos.z + off.z;
+    }
+  });
+  if (a.pgBase) {
+    L.precipitateGroup.position.set(a.pgBase.x + off.x, a.pgBase.y, a.pgBase.z + off.z);
+    L.bubbleGroup.position.set(a.bgBase.x + off.x, a.bgBase.y, a.bgBase.z + off.z);
+  }
+  const liq = L.meshes[M.reactionLiquid];
+  if (liq && L.shake > 0.05) liq.rotation.y += dt * L.shake * 14; // ерітінді құйындап айналады
+  if (L.shake > 0.7 && L.precipitateGroup.visible && L.time - L.lastResuspend > 1.5) {
+    // қатты шайқағанда тұнба қайта көтеріліп, біртіндеп шөгеді
+    startPrecipitate(L, null);
+    L.lastResuspend = L.time;
+  }
+  if (D?.type === "flask") caption = L.shake > 0.3 ? "Колба шайқалуда — ерітінді араласып, реакция тездейді" : "Колбаны оңға-солға тез жылжытып шайқаңыз";
+
+  if (D?.type === "tube" && a.reactionCenter) {
+    const tb = D.tube;
+    const i = D.i;
+    const pourPos = new THREE.Vector3(a.reactionCenter.x + TUBE_MOUTH * Math.sin(POUR_TILT), (a.flaskTop || 1.25) + 0.085, a.reactionCenter.z);
+    // саусақ (сынауық аузы) колбаның аузына жақын болса құяды
+    const mouthX = D.target.x - TUBE_MOUTH * Math.sin(POUR_TILT);
+    const dz = D.target.z - a.reactionCenter.z;
+    const above = D.target.y > (a.flaskTop || 1.25) - 0.03; // колбаның аузынан жоғары
+    const near = above && Math.min(Math.hypot(mouthX - a.reactionCenter.x, dz), Math.hypot(D.target.x - a.reactionCenter.x, dz)) < 0.12;
+    // колбаға жақын келгенде сынауық өзі колбаның аузына «тартылады»
+    const goal = near ? pourPos : D.target;
+    tb.pivot.position.lerp(goal, Math.min(1, dt * 14));
+    const tiltGoal = near ? POUR_TILT : 0.12;
+    tb.pivot.rotation.z += (tiltGoal - tb.pivot.rotation.z) * Math.min(1, dt * 6);
+    const info = (T.tubeInfo || [])[i] || {};
+    const pouring = near && tb.pivot.rotation.z > POUR_TILT * 0.85 && L.tubeFill[i] > 0.06;
+    if (pouring) {
+      if (!D.notified) {
+        D.notified = true;
+        L.manualRef.current.onManualPour?.(i);
+      }
+      L.tubeFill[i] = Math.max(0.05, L.tubeFill[i] - dt * (info.solid ? 0.45 : 0.32));
+      const mouth = tb.pivot.localToWorld(new THREE.Vector3(0, TUBE_MOUTH, 0));
+      if (info.solid) {
+        L.stream.visible = false;
+        L.chunkTimer -= dt;
+        if (L.chunkTimer <= 0) spawnChunk(L, mouth, info.color, info.solid, info.floats);
+        L.cur.reactionLevel = Math.min(0.95, L.cur.reactionLevel + dt * 0.015);
+      } else {
+        L.cur.reactionLevel = Math.min(0.95, L.cur.reactionLevel + dt * 0.2);
+        const surface = a.reactionBottom + (a.reactionHeight || 0.09) * levelScale(L.cur.reactionLevel);
+        L.stream.visible = true;
+        L.stream.scale.set(1, Math.max(0.01, mouth.y - surface), 1);
+        L.stream.position.set(mouth.x, (mouth.y + surface) / 2, mouth.z);
+        L.streamMat.color.set(info.color || "#e0f2fe");
+        // құйылып жатқан ерітінді колбадағы түске бірден араласа бастайды
+        L.colors.reaction.lerp(tmpColor.set(info.color || "#e0f2fe"), Math.min(1, dt * (L.cur.reactionLevel < 0.15 ? 6 : 0.8)));
+      }
+      caption = `${info.formula || "Реактив"} ${info.solid ? "колбаға салынуда…" : "колбаға құйылуда…"}`;
+    } else {
+      L.stream.visible = false;
+      caption = L.tubeFill[i] <= 0.06 ? "Сынауық бос — жіберіңіз, ол орнына оралады" : "Сынауықты колбаның үстіне апарыңыз — сонда еңкейіп құяды";
+    }
+  } else if (!L.pour && L.manualRef.current.manualMode) {
+    L.stream.visible = false;
+  }
+
+  if (caption !== L.manualCaption) {
+    L.manualCaption = caption;
+    if (!L.pour) L.setCaption(caption);
   }
 }
 
