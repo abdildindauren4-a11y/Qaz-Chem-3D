@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { BatteryCharging, Droplets, Flame, FlaskConical, Info, ListChecks, Pause, Play, RotateCcw } from "lucide-react";
 import LabRoom3DStage from "../components/three/LabRoom3DStage.jsx";
+import { hasWebGL2 } from "../components/three/safeRenderer.js";
 import LottieBadge from "../components/common/LottieBadge.jsx";
 import QualitativeDetectivePanel from "../components/lab/QualitativeDetectivePanel.jsx";
 import { LAB_STATIONS } from "../components/three/labStations.js";
@@ -320,9 +321,10 @@ export default function VirtualLabRoomPage({
     pendingReaction.current = res;
     // Колба тартпа шкафта тұр — камераны сонда апарамыз
     setActiveStation("Station_FumeHood");
-    // Нәтиже кестесі 3D анимация біткенде шығады (onPourDone). 3D жоқ құрылғыда — уақыт бойынша.
+    // Нәтиже кестесі 3D анимация біткенде шығады (onPourDone). WebGL2 жоқ құрылғыда анимация жоқ —
+    // нәтижені бірден көрсетеміз; 3D бар болса, баяу тақтада тұрып қалмас үшін ғана 40 с сақтандыру.
     clearTimeout(pourTimer.current);
-    pourTimer.current = setTimeout(handlePourDone, (pours.length * 2.6 + 8) * 1000);
+    pourTimer.current = setTimeout(handlePourDone, hasWebGL2() ? 40000 : 0);
   };
 
   function handlePourDone() {
