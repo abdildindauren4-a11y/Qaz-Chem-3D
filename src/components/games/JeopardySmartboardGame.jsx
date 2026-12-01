@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { RotateCcw, Sparkles, Zap } from "lucide-react";
+import Game3DVisual from "../three/Game3DVisual.jsx";
 import { playSoundEffect } from "../../engines/gameSoundEngine.js";
 
 export default function JeopardySmartboardGame({
@@ -198,9 +199,17 @@ export default function JeopardySmartboardGame({
               </div>
             ) : (
               <>
-                <h2 style={{ fontSize: "clamp(1.25rem, 2vw, 1.65rem)", lineHeight: 1.4, marginTop: "18px", marginBottom: "18px" }}>
-                  {activeTile.question_kk}
-                </h2>
+                <div className="game-q-with-3d" style={{ marginTop: "18px", marginBottom: "18px" }}>
+                  <h2 style={{ fontSize: "clamp(1.25rem, 2vw, 1.65rem)", lineHeight: 1.4 }}>
+                    {activeTile.question_kk}
+                  </h2>
+                  <Game3DVisual
+                    questionText={activeTile.question_kk}
+                    answerText={activeTile.options?.[activeTile.correct_index]}
+                    revealed={pickedOpt !== null}
+                    height={220}
+                  />
+                </div>
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                   {(activeTile.options || []).map((opt, idx) => {

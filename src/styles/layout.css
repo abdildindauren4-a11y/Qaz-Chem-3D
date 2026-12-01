@@ -826,3 +826,88 @@
     height: 360px;
   }
 }
+
+/* Ойын сұрақтарындағы автоматты 3D модель (сурет орнына) */
+.game-q-with-3d {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+}
+
+.game-3d-visual {
+  width: 300px;
+  margin: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: radial-gradient(circle at 50% 40%, #16233a 0%, #090e15 75%);
+  animation: game3dIn var(--dur-med) var(--ease-out);
+}
+
+.game-3d-visual.is-compact {
+  width: 100%;
+}
+
+.game-3d-canvas {
+  width: 100%;
+  cursor: grab;
+}
+
+.game-3d-canvas:active {
+  cursor: grabbing;
+}
+
+.game-3d-caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  background-color: rgba(15, 23, 42, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.game-3d-caption > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-3d-caption svg {
+  color: #2dd4bf;
+  flex-shrink: 0;
+}
+
+.game-3d-tag {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background-color: #059669;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+@keyframes game3dIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .game-q-with-3d {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .game-3d-visual {
+    width: 100%;
+  }
+}
