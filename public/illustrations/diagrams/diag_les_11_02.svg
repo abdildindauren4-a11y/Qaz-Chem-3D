@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="Спирт → Альдегид → Карбон қышқылы → Күрделі эфир генетикалық тізбегі">
+<defs>
+  <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f8fafc"/>
+    <stop offset="100%" stop-color="#eef4fa"/>
+  </linearGradient>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488"/>
+  </marker>
+</defs>
+<rect width="960" height="560" rx="18" fill="url(#bgGrad)" stroke="#cbd5e1" stroke-width="2"/>
+<text x="40" y="46" font-family="Golos Text, Inter, sans-serif" font-size="13" font-weight="700" fill="#0d9488" letter-spacing="0.8">11.1В · КАРБОНИЛ (δ⁺C=Oδ⁻) ЖӘНЕ КАРБОКСИЛ ФУНКЦИОНАЛДЫҚ ТОПТАРЫ</text>
+<text x="40" y="78" font-family="Rubik, Golos Text, sans-serif" font-size="22" font-weight="700" fill="#0f172a">Спирт → Альдегид → Карбон қышқылы → Күрделі эфир генетикалық тізбегі</text>
+<line x1="40" y1="96" x2="920" y2="96" stroke="#cbd5e1" stroke-width="1.5"/>
+<line x1="430" y1="204" x2="518" y2="204" stroke="#0d9488" stroke-width="3" marker-end="url(#arr)"/>
+<line x1="715" y1="282" x2="715" y2="332" stroke="#0d9488" stroke-width="3" marker-end="url(#arr)"/>
+<line x1="530" y1="420" x2="442" y2="420" stroke="#0d9488" stroke-width="3" marker-end="url(#arr)"/>
+<line x1="245" y1="344" x2="245" y2="294" stroke="#0d9488" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="60" y="128" width="370" height="154" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>
+<text x="82" y="166" font-family="Rubik, sans-serif" font-size="18" font-weight="700" fill="#0284c7">Біріншілік спирт (R–CH₂OH)</text>
+<rect x="82" y="182" width="326" height="36" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="94" y="205" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#0f172a">+ CuO (t°) жұмсақ тотығу</text>
+<text x="82" y="250" font-family="Golos Text, sans-serif" font-size="14" fill="#475569">Сутектік байланысты сұйықтық</text>
+<rect x="530" y="128" width="370" height="154" rx="14" fill="#ffffff" stroke="#d97706" stroke-width="2.5"/>
+<text x="552" y="166" font-family="Rubik, sans-serif" font-size="18" font-weight="700" fill="#d97706">Альдегид (R–CH=O)</text>
+<rect x="552" y="182" width="326" height="36" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="564" y="205" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#0f172a">Толленс Ag↓ &#x27;күміс айна&#x27; · Cu₂O↓</text>
+<text x="552" y="250" font-family="Golos Text, sans-serif" font-size="14" fill="#475569">Нуклеофильді қосылу (A_N)</text>
+<rect x="530" y="344" width="370" height="154" rx="14" fill="#ffffff" stroke="#e11d48" stroke-width="2.5"/>
+<text x="552" y="382" font-family="Rubik, sans-serif" font-size="18" font-weight="700" fill="#e11d48">Карбон қышқылы (R–COOH)</text>
+<rect x="552" y="398" width="326" height="36" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="564" y="421" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#0f172a">Димерлену · Қышқылдық диссоциация</text>
+<text x="552" y="466" font-family="Golos Text, sans-serif" font-size="14" fill="#475569">+ R&#x27;OH (H₂SO₄ конц., ⇄)</text>
+<rect x="60" y="344" width="370" height="154" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
+<text x="82" y="382" font-family="Rubik, sans-serif" font-size="18" font-weight="700" fill="#059669">Күрделі эфир &amp; Майлар</text>
+<rect x="82" y="398" width="326" height="36" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="94" y="421" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#0f172a">R–COO–R&#x27; + H₂O (Этерификация)</text>
+<text x="82" y="466" font-family="Golos Text, sans-serif" font-size="14" fill="#475569">+ NaOH → Сабындану (сабын алу)</text>
+</svg>

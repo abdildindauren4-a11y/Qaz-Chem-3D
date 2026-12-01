@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="Қышқылдық-негіздік титрлеудің S-тәрізді қисығы және эквиваленттік секіріс">
+<defs>
+  <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f8fafc"/>
+    <stop offset="100%" stop-color="#eef4fa"/>
+  </linearGradient>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488"/>
+  </marker>
+</defs>
+<rect width="960" height="560" rx="18" fill="url(#bgGrad)" stroke="#cbd5e1" stroke-width="2"/>
+<text x="40" y="46" font-family="Golos Text, Inter, sans-serif" font-size="13" font-weight="700" fill="#0d9488" letter-spacing="0.8">10.3В–С · d-ЭЛЕМЕНТТЕР ТОТЫҒУ ДӘРЕЖЕЛЕРІ ЖӘНЕ pH ТИТРЛЕУ ҚИСЫҒЫ</text>
+<text x="40" y="78" font-family="Rubik, Golos Text, sans-serif" font-size="22" font-weight="700" fill="#0f172a">Қышқылдық-негіздік титрлеудің S-тәрізді қисығы және эквиваленттік секіріс</text>
+<line x1="40" y1="96" x2="920" y2="96" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="60" y="122" width="840" height="396" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+<line x1="130" y1="466" x2="850" y2="466" stroke="#334155" stroke-width="2.5"/>
+<line x1="130" y1="466" x2="130" y2="152" stroke="#334155" stroke-width="2.5"/>
+<text x="410" y="500" font-family="Golos Text, sans-serif" font-size="15" font-weight="700" fill="#334155">Қосылған NaOH титрант көлемі V (мл) →</text>
+<text x="146" y="172" font-family="Golos Text, sans-serif" font-size="15" font-weight="700" fill="#334155">Ерітінді pH мәні (0..14)</text>
+<path d="M 150 432 C 300 426, 455 415, 482 385 C 495 340, 498 250, 512 210 C 540 185, 690 176, 830 174" fill="none" stroke="#2563eb" stroke-width="4"/>
+<circle cx="497" cy="306" r="8" fill="#e11d48"/>
+<line x1="130" y1="306" x2="830" y2="306" stroke="#94a3b8" stroke-dasharray="5,5"/>
+<text x="516" y="302" font-family="Golos Text, sans-serif" font-size="15" font-weight="700" fill="#e11d48">Эквиваленттік нүкте (V_экв = 25.0 мл, pH = 7.0)</text>
+<text x="520" y="242" font-family="Golos Text, sans-serif" font-size="14" font-weight="700" fill="#0d9488">Фенолфталеин ауысу аймағы (pH 8.2–10.0)</text>
+<text x="170" y="415" font-family="JetBrains Mono, monospace" font-size="14" fill="#475569">Бастапқы 0.1 M HCl (pH = 1.0)</text>
+</svg>

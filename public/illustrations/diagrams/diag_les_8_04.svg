@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="Экзотермиялық (ΔH &lt; 0) және эндотермиялық (ΔH &gt; 0) реакция профилі">
+<defs>
+  <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f8fafc"/>
+    <stop offset="100%" stop-color="#eef4fa"/>
+  </linearGradient>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488"/>
+  </marker>
+</defs>
+<rect width="960" height="560" rx="18" fill="url(#bgGrad)" stroke="#cbd5e1" stroke-width="2"/>
+<text x="40" y="46" font-family="Golos Text, Inter, sans-serif" font-size="13" font-weight="700" fill="#0d9488" letter-spacing="0.8">8.2В · ХИМИЯЛЫҚ ЭНЕРГЕТИКА ЖӘНЕ АКТИВТЕНУ ЭНЕРГИЯСЫ (E_a)</text>
+<text x="40" y="78" font-family="Rubik, Golos Text, sans-serif" font-size="22" font-weight="700" fill="#0f172a">Экзотермиялық (ΔH &lt; 0) және эндотермиялық (ΔH &gt; 0) реакция профилі</text>
+<line x1="40" y1="96" x2="920" y2="96" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="60" y="122" width="840" height="396" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+<line x1="130" y1="466" x2="850" y2="466" stroke="#334155" stroke-width="2.5"/>
+<line x1="130" y1="466" x2="130" y2="152" stroke="#334155" stroke-width="2.5"/>
+<text x="430" y="500" font-family="Golos Text, sans-serif" font-size="15" font-weight="700" fill="#334155">Реакция координатасы (барысы) →</text>
+<text x="146" y="172" font-family="Golos Text, sans-serif" font-size="15" font-weight="700" fill="#334155">Энтальпия H (кДж/моль)</text>
+<path d="M 150 280 L 290 280 C 360 280, 390 165, 455 165 C 520 165, 555 405, 640 405 L 820 405" fill="none" stroke="#e11d48" stroke-width="4"/>
+<path d="M 290 280 C 360 280, 395 222, 455 222 C 515 222, 555 405, 640 405" fill="none" stroke="#0d9488" stroke-width="3" stroke-dasharray="8,6"/>
+<line x1="290" y1="280" x2="760" y2="280" stroke="#94a3b8" stroke-dasharray="5,5"/>
+<text x="160" y="266" font-family="Golos Text, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Реагенттер (CH₄ + 2O₂)</text>
+<text x="648" y="392" font-family="Golos Text, sans-serif" font-size="15" font-weight="700" fill="#059669">Өнімдер (CO₂ + 2H₂O)</text>
+<text x="415" y="152" font-family="Golos Text, sans-serif" font-size="14" font-weight="700" fill="#e11d48">Активтену шыңы E_a (өршіткісіз)</text>
+<text x="475" y="218" font-family="Golos Text, sans-serif" font-size="14" font-weight="700" fill="#0d9488">Өршіткімен төмендеген E_a</text>
+<text x="690" y="346" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#e11d48">ΔH = −890 кДж &lt; 0</text>
+</svg>

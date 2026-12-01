@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="Адам ағзасындағы макро- және микробиоэлементтердің массалық үлесі (%)">
+<defs>
+  <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f8fafc"/>
+    <stop offset="100%" stop-color="#eef4fa"/>
+  </linearGradient>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488"/>
+  </marker>
+</defs>
+<rect width="960" height="560" rx="18" fill="url(#bgGrad)" stroke="#cbd5e1" stroke-width="2"/>
+<text x="40" y="46" font-family="Golos Text, Inter, sans-serif" font-size="13" font-weight="700" fill="#0d9488" letter-spacing="0.8">7.4А · СУДЫҢ ФАЗАЛЫҚ АНОМАЛИЯСЫ МЕН ҚАЗАҚСТАН КЕНДЕРІ</text>
+<text x="40" y="78" font-family="Rubik, Golos Text, sans-serif" font-size="22" font-weight="700" fill="#0f172a">Адам ағзасындағы макро- және микробиоэлементтердің массалық үлесі (%)</text>
+<line x1="40" y1="96" x2="920" y2="96" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="40" y="122" width="880" height="76" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="58" y="150" font-family="Golos Text, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Оттек (O)</text>
+<text x="58" y="172" font-family="Golos Text, sans-serif" font-size="13" fill="#64748b">Су мен биомолекула негізі</text>
+<rect x="380" y="140" width="430" height="24" rx="12" fill="#f1f5f9"/>
+<rect x="380" y="140" width="420" height="24" rx="12" fill="#0284c7"/>
+<text x="824" y="158" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#0284c7">65.0 %</text>
+<rect x="40" y="208" width="880" height="76" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="58" y="236" font-family="Golos Text, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Көміртек (C)</text>
+<text x="58" y="258" font-family="Golos Text, sans-serif" font-size="13" fill="#64748b">Органикалық қаңқа түзуші</text>
+<rect x="380" y="226" width="430" height="24" rx="12" fill="#f1f5f9"/>
+<rect x="380" y="226" width="119" height="24" rx="12" fill="#0d9488"/>
+<text x="824" y="244" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#0d9488">18.5 %</text>
+<rect x="40" y="294" width="880" height="76" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="58" y="322" font-family="Golos Text, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Сутек (H)</text>
+<text x="58" y="344" font-family="Golos Text, sans-serif" font-size="13" fill="#64748b">Сутектік байланыс пен АТФ</text>
+<rect x="380" y="312" width="430" height="24" rx="12" fill="#f1f5f9"/>
+<rect x="380" y="312" width="61" height="24" rx="12" fill="#059669"/>
+<text x="824" y="330" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#059669">9.5 %</text>
+<rect x="40" y="380" width="880" height="76" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="58" y="408" font-family="Golos Text, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Азот (N)</text>
+<text x="58" y="430" font-family="Golos Text, sans-serif" font-size="13" fill="#64748b">Ақуыздар мен ДНҚ/РНҚ</text>
+<rect x="380" y="398" width="430" height="24" rx="12" fill="#f1f5f9"/>
+<rect x="380" y="398" width="28" height="24" rx="12" fill="#2563eb"/>
+<text x="824" y="416" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#2563eb">3.2 %</text>
+<rect x="40" y="466" width="880" height="76" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="58" y="494" font-family="Golos Text, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Кальций + Фосфор</text>
+<text x="58" y="516" font-family="Golos Text, sans-serif" font-size="13" fill="#64748b">Сүйек гидроксиапатиті</text>
+<rect x="380" y="484" width="430" height="24" rx="12" fill="#f1f5f9"/>
+<rect x="380" y="484" width="28" height="24" rx="12" fill="#d97706"/>
+<text x="824" y="502" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#d97706">2.5 %</text>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="Гибридтік орбитальдар мен бөлінбеген жұптың байланыс бұрышына әсері">
+<defs>
+  <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f8fafc"/>
+    <stop offset="100%" stop-color="#eef4fa"/>
+  </linearGradient>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488"/>
+  </marker>
+</defs>
+<rect width="960" height="560" rx="18" fill="url(#bgGrad)" stroke="#cbd5e1" stroke-width="2"/>
+<text x="40" y="46" font-family="Golos Text, Inter, sans-serif" font-size="13" font-weight="700" fill="#0d9488" letter-spacing="0.8">10.1В · ГИЛЛЕСПИ–НАЙХОЛМ VSEPR МОДЕЛІ ЖӘНЕ ГИБРИДТЕНУ</text>
+<text x="40" y="78" font-family="Rubik, Golos Text, sans-serif" font-size="22" font-weight="700" fill="#0f172a">Гибридтік орбитальдар мен бөлінбеген жұптың байланыс бұрышына әсері</text>
+<line x1="40" y1="96" x2="920" y2="96" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="40" y="122" width="880" height="76" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="58" y="150" font-family="Golos Text, sans-serif" font-size="16" font-weight="700" fill="#0f172a">BeCl₂ · CO₂ (sp сызықтық)</text>
+<text x="58" y="172" font-family="Golos Text, sans-serif" font-size="13" fill="#64748b">2 электрондық домен (180°)</text>
+<rect x="380" y="140" width="430" height="24" rx="12" fill="#f1f5f9"/>
+<rect x="380" y="140" width="420" height="24" rx="12" fill="#2563eb"/>
+<text x="824" y="158" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#2563eb">180.0 градус (°)</text>
+<rect x="40" y="208" width="880" height="76" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="58" y="236" font-family="Golos Text, sans-serif" font-size="16" font-weight="700" fill="#0f172a">BF₃ · C₂H₄ (sp² жазық үшбұрыш)</text>
+<text x="58" y="258" font-family="Golos Text, sans-serif" font-size="13" fill="#64748b">3 электрондық домен (120°)</text>
+<rect x="380" y="226" width="430" height="24" rx="12" fill="#f1f5f9"/>
+<rect x="380" y="226" width="280" height="24" rx="12" fill="#0284c7"/>
+<text x="824" y="244" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#0284c7">120.0 градус (°)</text>
+<rect x="40" y="294" width="880" height="76" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="58" y="322" font-family="Golos Text, sans-serif" font-size="16" font-weight="700" fill="#0f172a">CH₄ (sp³ дұрыс тетраэдр)</text>
+<text x="58" y="344" font-family="Golos Text, sans-serif" font-size="13" fill="#64748b">4 байланыстырушы жұп (E = 0)</text>
+<rect x="380" y="312" width="430" height="24" rx="12" fill="#f1f5f9"/>
+<rect x="380" y="312" width="255" height="24" rx="12" fill="#059669"/>
+<text x="824" y="330" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#059669">109.5 градус (°)</text>
+<rect x="40" y="380" width="880" height="76" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="58" y="408" font-family="Golos Text, sans-serif" font-size="16" font-weight="700" fill="#0f172a">NH₃ (sp³ тригонал пирамида)</text>
+<text x="58" y="430" font-family="Golos Text, sans-serif" font-size="13" fill="#64748b">1 бөлінбеген жұп қысады (AX₃E₁)</text>
+<rect x="380" y="398" width="430" height="24" rx="12" fill="#f1f5f9"/>
+<rect x="380" y="398" width="250" height="24" rx="12" fill="#d97706"/>
+<text x="824" y="416" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#d97706">107.3 градус (°)</text>
+<rect x="40" y="466" width="880" height="76" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="58" y="494" font-family="Golos Text, sans-serif" font-size="16" font-weight="700" fill="#0f172a">H₂O (sp³ бұрыштық диполь)</text>
+<text x="58" y="516" font-family="Golos Text, sans-serif" font-size="13" fill="#64748b">2 бөлінбеген жұп қысады (AX₂E₂)</text>
+<rect x="380" y="484" width="430" height="24" rx="12" fill="#f1f5f9"/>
+<rect x="380" y="484" width="243" height="24" rx="12" fill="#e11d48"/>
+<text x="824" y="502" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#e11d48">104.5 градус (°)</text>
+</svg>

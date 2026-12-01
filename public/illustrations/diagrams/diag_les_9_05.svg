@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="Қазақстан металлургиясындағы тотықсыздандырғыштар мен процестер">
+<defs>
+  <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f8fafc"/>
+    <stop offset="100%" stop-color="#eef4fa"/>
+  </linearGradient>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488"/>
+  </marker>
+</defs>
+<rect width="960" height="560" rx="18" fill="url(#bgGrad)" stroke="#cbd5e1" stroke-width="2"/>
+<text x="40" y="46" font-family="Golos Text, Inter, sans-serif" font-size="13" font-weight="700" fill="#0d9488" letter-spacing="0.8">9.4А · ПИРО-, ГИДРО- ЖӘНЕ ЭЛЕКТРОМЕТАЛЛУРГИЯ ӘДІСТЕРІ</text>
+<text x="40" y="78" font-family="Rubik, Golos Text, sans-serif" font-size="22" font-weight="700" fill="#0f172a">Қазақстан металлургиясындағы тотықсыздандырғыштар мен процестер</text>
+<line x1="40" y1="96" x2="920" y2="96" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="40" y="118" width="430" height="192" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="40" y="118" width="8" height="192" rx="4" fill="#e11d48"/>
+<text x="64" y="154" font-family="Rubik, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Пирометаллургия (Домна пеші)</text>
+<rect x="64" y="168" width="384" height="34" rx="8" fill="#f1f5f9"/>
+<text x="76" y="190" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#e11d48">Fe₂O₃ + 3CO →(t°) 2Fe + 3CO₂</text>
+<text x="64" y="234" font-family="Golos Text, sans-serif" font-size="14" fill="#334155">Шойын (2–4.5% C) және болат (&lt;2% C) өндіру —</text>
+<text x="64" y="258" font-family="Golos Text, sans-serif" font-size="14" fill="#334155">Теміртау комбинаты</text>
+<rect x="490" y="118" width="430" height="192" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="490" y="118" width="8" height="192" rx="4" fill="#d97706"/>
+<text x="514" y="154" font-family="Rubik, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Алюмотермия &amp; Сутекпен</text>
+<rect x="514" y="168" width="384" height="34" rx="8" fill="#f1f5f9"/>
+<text x="526" y="190" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#d97706">Cr₂O₃ + 2Al → 2Cr + Al₂O₃</text>
+<text x="514" y="234" font-family="Golos Text, sans-serif" font-size="14" fill="#334155">Аса таза баяу балқитын металдар (Cr, Mn, W, Mo)</text>
+<text x="514" y="258" font-family="Golos Text, sans-serif" font-size="14" fill="#334155">алу әдісі</text>
+<rect x="40" y="328" width="430" height="192" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="40" y="328" width="8" height="192" rx="4" fill="#0284c7"/>
+<text x="64" y="364" font-family="Rubik, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Гидрометаллургия</text>
+<rect x="64" y="378" width="384" height="34" rx="8" fill="#f1f5f9"/>
+<text x="76" y="400" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#0284c7">CuO + H₂SO₄ → CuSO₄ →(+Fe) Cu↓</text>
+<text x="64" y="444" font-family="Golos Text, sans-serif" font-size="14" fill="#334155">Балқаш, Жезқазған кендерін ерітіндіге ауыстырып</text>
+<text x="64" y="468" font-family="Golos Text, sans-serif" font-size="14" fill="#334155">цементациялау</text>
+<rect x="490" y="328" width="430" height="192" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="490" y="328" width="8" height="192" rx="4" fill="#059669"/>
+<text x="514" y="364" font-family="Rubik, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Электрометаллургия</text>
+<rect x="514" y="378" width="384" height="34" rx="8" fill="#f1f5f9"/>
+<text x="526" y="400" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#059669">2Al₂O₃ →(эл.ток, криолит) 4Al + 3O₂</text>
+<text x="514" y="444" font-family="Golos Text, sans-serif" font-size="14" fill="#334155">Өскемен (Ti, Mg) және Павлодар алюминий зауыты</text>
+<text x="514" y="468" font-family="Golos Text, sans-serif" font-size="14" fill="#334155">электролиз</text>
+</svg>

@@ -1,0 +1,180 @@
+/* QazChem 3D · v4.0 · EdTech Daylight-First Design System (Khan Academy / Brilliant / Wordwall inspired) */
+/* Self-hosted Kazakh Cyrillic-Ext typography: Rubik (Display) + Manrope (UI/Body) + JetBrains Mono (Formulas) */
+
+:root,
+[data-theme="light"] {
+  /* Typography Tokens — 100% Native Kazakh Cyrillic-Ext (Қ, Ң, Ғ, Ү, Ұ, Ө, Ә, І, Һ) */
+  --font-sans: "Golos Text", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Rubik", "Golos Text", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Daylight EdTech Surface & Ink Hierarchy */
+  --bg-canvas: #f5f7fb;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --bg-subtle: #e8eef5;
+  --bg-input: #f8fafc;
+  --bg-overlay: rgba(15, 23, 42, 0.52);
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --bg-stage: #e9eff7;
+
+  --ink-primary: #0f172a;
+  --ink-secondary: #334155;
+  --ink-muted: #64748b;
+  --ink-inverse: #ffffff;
+
+  /* Crisp Hairlines & Soft Elevations */
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-focus: #0d9488;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-hover: 0 10px 24px -6px rgba(15, 23, 42, 0.09), 0 3px 8px -2px rgba(15, 23, 42, 0.04);
+
+  /* Brand & Pedagogical Accents */
+  --accent-primary: #0d9488;
+  --accent-primary-hover: #0f766e;
+  --accent-primary-soft: rgba(13, 148, 136, 0.10);
+  --accent-secondary: #2563eb;
+  --accent-secondary-soft: rgba(37, 99, 235, 0.10);
+  --accent-amber: #d97706;
+  --accent-amber-soft: rgba(217, 119, 6, 0.11);
+  --accent-coral: #e11d48;
+  --accent-coral-soft: rgba(225, 29, 72, 0.10);
+  --accent-emerald: #059669;
+  --accent-emerald-soft: rgba(5, 150, 105, 0.11);
+
+  /* IUPAC Periodic Block & Category Tokens */
+  --cat-alkali: #dc2626;
+  --cat-alkali-bg: #fef2f2;
+  --cat-alkaline: #ea580c;
+  --cat-alkaline-bg: #fff7ed;
+  --cat-transition: #0284c7;
+  --cat-transition-bg: #f0f9ff;
+  --cat-post-transition: #059669;
+  --cat-post-transition-bg: #ecfdf5;
+  --cat-metalloid: #0d9488;
+  --cat-metalloid-bg: #f0fdfa;
+  --cat-nonmetal: #16a34a;
+  --cat-nonmetal-bg: #f0fdf4;
+  --cat-halogen: #ca8a04;
+  --cat-halogen-bg: #fefce8;
+  --cat-noble: #2563eb;
+  --cat-noble-bg: #eff6ff;
+  --cat-lanthanide: #d97706;
+  --cat-lanthanide-bg: #fffbeb;
+  --cat-actinide: #be123c;
+  --cat-actinide-bg: #fff1f2;
+  --cat-unknown: #475569;
+  --cat-unknown-bg: #f8fafc;
+
+  /* Physical Phase Tokens */
+  --phase-solid: #1e293b;
+  --phase-liquid: #0284c7;
+  --phase-gas: #059669;
+  --phase-plasma: #d97706;
+
+  /* Solubility Matrix Status Tokens */
+  --sol-soluble: #059669;
+  --sol-soluble-bg: rgba(5, 150, 105, 0.12);
+  --sol-slightly: #d97706;
+  --sol-slightly-bg: rgba(217, 119, 6, 0.12);
+  --sol-insoluble: #dc2626;
+  --sol-insoluble-bg: rgba(220, 38, 38, 0.12);
+  --sol-hydrolysis: #0284c7;
+  --sol-hydrolysis-bg: rgba(2, 132, 199, 0.12);
+
+  /* Diagram Semantic Roles */
+  --diag-paper: #ffffff;
+  --diag-paper-2: #f8fafc;
+  --diag-ink: #0f172a;
+  --diag-muted: #475569;
+  --diag-rule: #cbd5e1;
+  --diag-accent: #e11d48;
+  --diag-accent-tint: rgba(225, 29, 72, 0.09);
+  --diag-link: #0d9488;
+
+  /* Spatial, Radius & Container Scale */
+  --container-max: 1440px;
+  --gutter: clamp(16px, 2.5vw, 32px);
+  --gap-grid: 20px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Motion Timing */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 240ms;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0b1120;
+  --bg-surface: #111827;
+  --bg-elevated: #1e293b;
+  --bg-subtle: #192335;
+  --bg-input: #0f172a;
+  --bg-overlay: rgba(8, 13, 24, 0.84);
+  --bg-glass: rgba(17, 24, 39, 0.90);
+  --bg-stage: #090f1c;
+
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --ink-inverse: #0f172a;
+
+  --border-subtle: #1e293b;
+  --border-strong: #334155;
+  --border-focus: #2dd4bf;
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-hover: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
+
+  --accent-primary: #14b8a6;
+  --accent-primary-hover: #2dd4bf;
+  --accent-primary-soft: rgba(20, 184, 166, 0.15);
+  --accent-secondary: #38bdf8;
+  --accent-secondary-soft: rgba(56, 189, 248, 0.15);
+  --accent-amber: #f59e0b;
+  --accent-amber-soft: rgba(245, 158, 11, 0.15);
+  --accent-coral: #fb7185;
+  --accent-coral-soft: rgba(251, 113, 133, 0.15);
+  --accent-emerald: #34d399;
+  --accent-emerald-soft: rgba(52, 211, 153, 0.15);
+
+  --cat-alkali: #f87171;
+  --cat-alkali-bg: rgba(248, 113, 113, 0.13);
+  --cat-alkaline: #fb923c;
+  --cat-alkaline-bg: rgba(251, 146, 60, 0.13);
+  --cat-transition: #38bdf8;
+  --cat-transition-bg: rgba(56, 189, 248, 0.13);
+  --cat-post-transition: #34d399;
+  --cat-post-transition-bg: rgba(52, 211, 153, 0.13);
+  --cat-metalloid: #2dd4bf;
+  --cat-metalloid-bg: rgba(45, 212, 191, 0.13);
+  --cat-nonmetal: #4ade80;
+  --cat-nonmetal-bg: rgba(74, 222, 128, 0.13);
+  --cat-halogen: #facc15;
+  --cat-halogen-bg: rgba(250, 204, 21, 0.13);
+  --cat-noble: #60a5fa;
+  --cat-noble-bg: rgba(96, 165, 250, 0.14);
+  --cat-lanthanide: #fbbf24;
+  --cat-lanthanide-bg: rgba(251, 191, 36, 0.13);
+  --cat-actinide: #fb7185;
+  --cat-actinide-bg: rgba(251, 113, 133, 0.13);
+  --cat-unknown: #94a3b8;
+  --cat-unknown-bg: rgba(148, 163, 184, 0.13);
+
+  --phase-solid: #e2e8f0;
+  --phase-liquid: #38bdf8;
+  --phase-gas: #34d399;
+  --phase-plasma: #fbbf24;
+
+  --diag-paper: #111827;
+  --diag-paper-2: #1e293b;
+  --diag-ink: #f1f5f9;
+  --diag-muted: #94a3b8;
+  --diag-rule: #334155;
+  --diag-accent: #fb7185;
+  --diag-accent-tint: rgba(251, 113, 133, 0.15);
+  --diag-link: #2dd4bf;
+}
