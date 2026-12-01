@@ -10,6 +10,15 @@ export const LAB_STATIONS = [
     pinPos: null,
   },
   {
+    id: "Station_PeriodicTable",
+    short_kk: "Кесте",
+    title_kk: "Менделеев кестесі (қабырғада)",
+    desc_kk: "118 элемент: реттік нөмірі, таңбасы, қазақша атауы, атомдық массасы және санаты.",
+    camPos: [-0.35, 2.02, -0.9],
+    target: [-0.35, 2.02, -2.96],
+    pinPos: null,
+  },
+  {
     id: "Station_FumeHood",
     short_kk: "Тартпа шкаф",
     title_kk: "Тартпа шкаф (Реакция және тұнба)",

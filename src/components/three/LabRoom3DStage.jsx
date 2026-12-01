@@ -5,6 +5,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { LAB_STATIONS } from "./labStations.js";
 import { applyLabUpgrades, drawLiveDisplay, makeLiveDisplay } from "./labUpgrades.js";
+import { installPeriodicPoster } from "./periodicPoster.js";
 import {
   connectionDragEnd,
   connectionDragMove,
@@ -298,6 +299,8 @@ export default function LabRoom3DStage({
         scene.add(model);
         model.updateMatrixWorld(true);
         L.meshes = meshMap;
+        // қабырғадағы Менделеев кестесі — жазуы бар шынайы плакат
+        installPeriodicPoster(model, renderer);
 
         // Әр сынауықты (шыны + сұйықтық) бір топқа жинаймыз — оны көтеріп, апарып, еңкейтіп құюға болады
         L.tubes = M.tubes.map((liqName, i) => {
