@@ -12,6 +12,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Sun,
+  TestTubes,
   X,
   Zap,
 } from "lucide-react";
@@ -23,6 +24,7 @@ import ReferenceAndCalculatorsPage from "./pages/ReferenceAndCalculatorsPage.jsx
 import CurriculumAndOlympiadPage from "./pages/CurriculumAndOlympiadPage.jsx";
 import SmartboardGameArenaPage from "./pages/SmartboardGameArenaPage.jsx";
 import Molecule3DStudio from "./components/three/Molecule3DStudio.jsx";
+import ApparatusStudio from "./components/three/ApparatusStudio.jsx";
 import LottieBadge from "./components/common/LottieBadge.jsx";
 import AppErrorBoundary from "./components/common/AppErrorBoundary.jsx";
 
@@ -81,6 +83,7 @@ const NAV_GROUPS = [
     items: [
       { id: "lab", label: "3D Зертхана", icon: FlaskConical },
       { id: "molecules", label: "Молекулалар", icon: Orbit },
+      { id: "apparatus", label: "3D Құралдар", icon: TestTubes },
     ],
   },
   {
@@ -104,7 +107,8 @@ function readCollapsed() {
 
 export default function App() {
   const [route, setRoute] = useState("overview");
-  const [labSubMode, setLabSubMode] = useState("room"); // "room" | "molecules"
+  const [labSubMode, setLabSubMode] = useState("room"); // "room" | "molecules" | "apparatus"
+  const [labStationJump, setLabStationJump] = useState("");
   const [theme, setTheme] = useState("light");
   const [labProtocolJumpId, setLabProtocolJumpId] = useState("");
   const [gameLessonJumpId, setGameLessonJumpId] = useState("");
@@ -146,25 +150,37 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [mobileNavOpen]);
 
-  const activeNavId = route === "lab" && labSubMode === "molecules" ? "molecules" : route;
+  const activeNavId = route === "lab" && labSubMode !== "room" ? labSubMode : route;
   const totalLessons = FULL_LESSONS_7_TO_11.length;
   const doneLessons = progress.completedLessons.length;
   const donePct = totalLessons ? Math.round((doneLessons / totalLessons) * 100) : 0;
 
   const handleNavigate = (nextRoute) => {
     setMobileNavOpen(false);
-    if (nextRoute === "molecules") {
-      setLabSubMode("molecules");
+    if (nextRoute === "molecules" || nextRoute === "apparatus") {
+      setLabSubMode(nextRoute);
       setRoute("lab");
     } else if (nextRoute === "unt_quiz") {
       setCurriculumTabJump("unt_quiz");
       setRoute("curriculum");
     } else {
-      if (nextRoute === "lab") setLabSubMode("room");
+      if (nextRoute === "lab") {
+        setLabSubMode("room");
+        setLabStationJump("");
+      }
       if (nextRoute === "curriculum") setCurriculumTabJump("curriculum");
       if (nextRoute === "games") setGameLessonJumpId("");
       setRoute(nextRoute);
     }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // «3D Құралдар» → «3D зертханада қолдану»: зертхана бөлмесін сол жұмыс орнында ашу
+  const handleOpenStation = (stationId) => {
+    setLabProtocolJumpId("");
+    setLabStationJump(stationId || "");
+    setLabSubMode("room");
+    setRoute("lab");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -346,7 +362,7 @@ export default function App() {
               <>
                 {labSubMode === "room" ? (
                   <VirtualLabRoomPage
-                    key={labProtocolJumpId || "default-lab"}
+                    key={labProtocolJumpId || labStationJump || "default-lab"}
                     reagents={LAB_REAGENTS}
                     reactionsDb={CHEMICAL_REACTIONS_DB}
                     resolveMixture={resolveReagentMixture}
@@ -356,7 +372,21 @@ export default function App() {
                     galvanicCells={GALVANIC_CELLS_DB}
                     computeNernst={computeNernstPotential}
                     initialProtocolId={labProtocolJumpId}
+                    initialStation={labStationJump}
                   />
+                ) : labSubMode === "apparatus" ? (
+                  <div>
+                    <header className="section-mast">
+                      <div>
+                        <h1>3D Зертханалық Құралдар</h1>
+                        <p>
+                          Blender-де нақты өлшемде жасалған 12 құрал: боросиликат шыны, мениск, металл және қазақша GHS затбелгілері. Айналдырып, жақындатып қараңыз.
+                        </p>
+                      </div>
+                      <span className="tag-badge teal chem-mono">PBR · Нақты өлшем · GLB</span>
+                    </header>
+                    <ApparatusStudio onOpenStation={handleOpenStation} />
+                  </div>
                 ) : (
                   <div>
                     <header className="section-mast">

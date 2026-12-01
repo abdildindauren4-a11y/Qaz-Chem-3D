@@ -144,9 +144,12 @@ export default function VirtualLabRoomPage({
   galvanicCells = [],
   computeNernst,
   initialProtocolId = "",
+  initialStation = "",
 }) {
-  const [workbenchTab, setWorkbenchTab] = useState(initialProtocolId ? "guided" : "mixer");
-  const [activeStation, setActiveStation] = useState(initialProtocolId ? "Station_FumeHood" : "overview");
+  const [workbenchTab, setWorkbenchTab] = useState(
+    initialProtocolId ? "guided" : MODE_BY_STATION[initialStation] || "mixer"
+  );
+  const [activeStation, setActiveStation] = useState(initialProtocolId ? "Station_FumeHood" : initialStation || "overview");
   const [showHotspots, setShowHotspots] = useState(true);
 
   // 1. Реактивтерді араластыру
