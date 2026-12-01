@@ -27,6 +27,17 @@ const ION_SOLUTION_COLORS = {
 };
 const ionColor = (ion) => ION_SOLUTION_COLORS[ion] || "#eef2f7";
 
+/* Газ түтігі стақандағы лакмусқа жалғанғанда: қышқылдық газ — қызыл, негіздік (NH₃) — көк */
+const LITMUS_NEUTRAL = "#8b5cf6";
+const BASIC_GASES = /NH₃|NH3/;
+const NEUTRAL_GASES = /^(H₂|O₂|N₂|CH₄|C₂H₂|C₂H₄)$/;
+function litmusColor(connected, gas) {
+  if (!connected || !gas?.present || !gas.formula) return LITMUS_NEUTRAL;
+  if (BASIC_GASES.test(gas.formula)) return "#2563eb";
+  if (NEUTRAL_GASES.test(gas.formula)) return LITMUS_NEUTRAL;
+  return "#ef4444"; // CO₂, SO₂, NO₂, HCl, Cl₂, H₂S — қышқылдық
+}
+
 /* Жұмыс режимдері: әрқайсысының 3D-дегі орны мен «не істеу керек» нұсқауы */
 const LAB_MODES = [
   {
@@ -45,6 +56,7 @@ const LAB_MODES = [
       "Сынауықты саусақпен (тінтуірмен) ұстап, колбаның үстіне апарыңыз — ол еңкейіп құяды. Жібергенде орнына оралады.",
       "Колбаны ұстап оңға-солға тез жылжытыңыз — шайқалады, реакция тездейді.",
       "Плитаны түртсеңіз — қызады / сөнеді. «Колбаны тазалау» — жаңа тәжірибе.",
+      "Газ бөлінетін реакцияда: колба тығынынан түтікті стақанға тартып жалғаңыз — газ лакмусқа барып, түсін өзгертеді.",
     ],
   },
   {
@@ -67,8 +79,9 @@ const LAB_MODES = [
     icon: Flame,
     station: "Station_FlameBunsen",
     steps: [
+      "Жанарғының табанын түртіңіз — жалын жанады / сөнеді.",
       "Катионды таңдаңыз — 3D Бунзен жалыны соның түсіне боялады.",
-      "Жалын түсін спектрлік сызықпен салыстырыңыз.",
+      "Сфералық колбаны саусақпен штативке қойыңыз — қызып, қайнайды; үстелге алсаңыз — суиды.",
     ],
   },
   {
@@ -79,7 +92,9 @@ const LAB_MODES = [
     station: "Station_Electrochem",
     steps: [
       "Гальваникалық элементті таңдаңыз — 3D стақандардағы ерітінділер боялады.",
-      "Иондар концентрациясын өзгертіңіз — 3D вольтметр ЭҚК-ті бірден көрсетеді.",
+      "Zn электродынан сымды вольтметрдің қара «−», Cu электродынан қызыл «+» клеммасына тартып жалғаңыз.",
+      "Тұз көпірін түртіп қойыңыз/алыңыз: тізбек толық тұйықталғанда ғана ЭҚК пайда болады, сымдармен электрон ағады.",
+      "Иондар концентрациясын өзгертіңіз — вольтметр ЭҚК-ті бірден көрсетеді.",
     ],
   },
   {
@@ -148,6 +163,12 @@ export default function VirtualLabRoomPage({
   const [manualMode, setManualMode] = useState(false);
   const [flaskContents, setFlaskContents] = useState([]);
   const [manualResetId, setManualResetId] = useState(0);
+  // Апараттарды жалғау
+  const [gasTube, setGasTube] = useState(false);
+  const [burnerOn, setBurnerOn] = useState(true);
+  const [florenceOnTripod, setFlorenceOnTripod] = useState(true);
+  const [galvanicWires, setGalvanicWires] = useState({ zn: false, cu: false });
+  const [saltBridge, setSaltBridge] = useState(true);
   const [rxnGroup, setRxnGroup] = useState("all");
 
   // 2. Титрлеу
@@ -249,10 +270,20 @@ export default function VirtualLabRoomPage({
       titrationColor: currentTitrationPoint.color_hex || "#f8fafc",
       buretteRemainingRatio: Math.max(0.04, 1 - addedTitrantMl / 50.0),
       phValue: currentTitrationPoint.ph,
-      flameOn: workbenchTab === "flame",
+      flameOn: workbenchTab === "flame" && burnerOn,
+      burnerOn: workbenchTab === "flame" && burnerOn,
+      florenceOnTripod,
+      gasTube,
+      gasTubeAvailable: workbenchTab === "mixer",
+      // құйылып жатқан (немесе соңғы) реакцияның газы стақанға жеткенде лакмус қандай түске боялады
+      litmusGasColor: litmusColor(true, pourEvent?.gas?.present ? pourEvent.gas : lastReaction?.visuals?.gas),
+      beakerColor: litmusColor(gasTube, workbenchTab === "mixer" ? (manualMode && flaskContents.length < 2 ? null : lastReaction?.visuals?.gas) : null),
+      galvanicWires,
+      saltBridge,
       flameColor: activeFlameIon?.hex || "#38bdf8",
       galvanicColors: activeCell ? [ionColor(activeCell.anode?.ion), ionColor(activeCell.cathode?.ion)] : null,
-      voltage: emf,
+      // ЭҚК тек тізбек толық тұйықталғанда (екі сым + тұз көпірі)
+      voltage: galvanicWires.zn && galvanicWires.cu && saltBridge ? emf : 0,
     };
     if (workbenchTab === "mixer" && manualMode) {
       // Колбаның түсі мен күйін тек саусақпен құйылғандар анықтайды; деңгейді 3D сахнаның өзі есептейді
@@ -276,8 +307,26 @@ export default function VirtualLabRoomPage({
     }
     if (workbenchTab === "guided" && activeExperiment) {
       // сөреде тек хаттаманың өз сынауықтары тұрады (Реакция режимінде таңдалғандар емес)
-      Object.assign(state, { precipitate: { present: false }, gas: { present: false }, hotplateC: 0, flameOn: false, tubeColors: [null, null, null, null, null, null] });
-      Object.assign(state, resolveGuidedVisualState(activeExperiment, expStepIdx));
+      Object.assign(state, {
+        precipitate: { present: false },
+        gas: { present: false },
+        hotplateC: 0,
+        flameOn: false,
+        burnerOn: false,
+        gasTube: false,
+        gasTubeAvailable: false,
+        florenceOnTripod: true,
+        tubeColors: [null, null, null, null, null, null],
+      });
+      const gs = resolveGuidedVisualState(activeExperiment, expStepIdx);
+      Object.assign(state, gs);
+      // хаттаманың гальваника қадамдары: кернеу бар болса — сымдар жалғанған, > 0 болса — тұз көпірі де бар
+      if ("voltage" in gs) {
+        state.galvanicWires = { zn: gs.voltage != null, cu: gs.voltage != null };
+        state.saltBridge = Boolean(gs.voltage);
+        state.voltage = gs.voltage ?? 0;
+      }
+      if (gs.flameOn) state.burnerOn = true;
     }
     return state;
   }, [
@@ -285,6 +334,12 @@ export default function VirtualLabRoomPage({
     selectedReagents,
     lastReaction,
     manualMode,
+    burnerOn,
+    florenceOnTripod,
+    gasTube,
+    pourEvent,
+    galvanicWires,
+    saltBridge,
     flaskContents,
     heatEnabled,
     currentTitrationPoint,
@@ -314,14 +369,19 @@ export default function VirtualLabRoomPage({
       const eq = eqVol && Math.abs(addedTitrantMl - eqVol) <= 0.6 ? " · Эквиваленттік нүкте!" : "";
       return `${autoDrip ? "Тамшылап жатыр… " : ""}V = ${addedTitrantMl.toFixed(1)} мл · pH = ${currentTitrationPoint.ph?.toFixed(2)}${eq}`;
     }
+    if (workbenchTab === "flame" && !burnerOn) return "Жанарғы сөнген — табанын түртіп жағыңыз";
     if (workbenchTab === "flame") return `${activeFlameIon.ion}: ${activeFlameIon.label_kk} жалын (${activeFlameIon.nm})`;
-    if (workbenchTab === "galvanic") return emf != null ? `ЭҚК = ${emf.toFixed(3)} В · ${activeCell?.scheme_iupac || ""}` : "";
+    if (workbenchTab === "galvanic") {
+      if (!galvanicWires.zn || !galvanicWires.cu) return "Тізбек ашық: электродтардан вольтметрге сымдарды жалғаңыз";
+      if (!saltBridge) return "Тұз көпірі жоқ — иондар өтпейді, ток жоқ (0.000 В). Тұз көпірін түртіп қойыңыз";
+      return emf != null ? `Тізбек тұйық: ЭҚК = ${emf.toFixed(3)} В · электрондар Zn → Cu ағады` : "";
+    }
     if (workbenchTab === "guided") {
       const st = activeExperiment?.steps?.[expStepIdx];
       return st ? `Қадам ${expStepIdx + 1}/${activeExperiment.steps.length}: ${st.title_kk}` : "";
     }
     return "";
-  }, [workbenchTab, manualMode, flaskContents, isPouring, lastReaction, selectedReagents, reagentById, eqVol, addedTitrantMl, autoDrip, currentTitrationPoint, activeFlameIon, emf, activeCell, activeExperiment, expStepIdx]);
+  }, [workbenchTab, burnerOn, galvanicWires, saltBridge, manualMode, flaskContents, isPouring, lastReaction, selectedReagents, reagentById, eqVol, addedTitrantMl, autoDrip, currentTitrationPoint, activeFlameIon, emf, activeExperiment, expStepIdx]);
 
   /* ---------- Әрекеттер ---------- */
 
@@ -393,6 +453,25 @@ export default function VirtualLabRoomPage({
       setAutoDrip(true);
     } else {
       setAutoDrip(false);
+    }
+  };
+
+  // 3D-де (немесе батырмамен) апаратты жалғау/ажырату
+  const handleConnect = (kind, value) => {
+    if (kind === "gasTube") {
+      setGasTube(Boolean(value));
+      if (workbenchTab !== "mixer") switchMode("mixer");
+    } else if (kind === "wireZn" || kind === "wireCu") {
+      setGalvanicWires((w) => ({ ...w, [kind === "wireZn" ? "zn" : "cu"]: Boolean(value) }));
+      if (workbenchTab !== "galvanic" && workbenchTab !== "guided") switchMode("galvanic");
+    } else if (kind === "saltBridge") {
+      setSaltBridge(Boolean(value));
+      if (workbenchTab !== "galvanic" && workbenchTab !== "guided") switchMode("galvanic");
+    } else if (kind === "burner") {
+      setBurnerOn(Boolean(value));
+      if (workbenchTab !== "flame" && workbenchTab !== "guided") switchMode("flame");
+    } else if (kind === "florenceOnTripod") {
+      setFlorenceOnTripod(Boolean(value));
     }
   };
 
@@ -556,6 +635,7 @@ export default function VirtualLabRoomPage({
             onManualPour={handleManualPour}
             onToggleHeat={handleToggleHeat}
             onStopcockHold={handleStopcockHold}
+            onConnect={handleConnect}
             caption={stageCaption}
             showLabels={showHotspots}
           />
@@ -742,6 +822,13 @@ export default function VirtualLabRoomPage({
                     {isPouring ? "3D-де жүріп жатыр…" : "Реакцияны жүргізу"}
                   </button>
                 )}
+              </div>
+
+              <div className="connect-status" aria-label="Газ түтігі">
+                <button type="button" className={`connect-chip ${gasTube ? "is-on" : ""}`} onClick={() => handleConnect("gasTube", !gasTube)} aria-pressed={gasTube}>
+                  <span className="connect-dot" aria-hidden="true" />
+                  Газ түтігі → лакмусы бар стақан: {gasTube ? "жалғанған" : "жоқ"}
+                </button>
               </div>
 
               <hr className="panel-divider" style={{ margin: "4px 0" }} />
@@ -932,6 +1019,14 @@ export default function VirtualLabRoomPage({
           {/* Жалын сынағы */}
           {workbenchTab === "flame" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+              <div className="connect-row" aria-label="Бунзен жанарғысын басқару">
+                <button type="button" className={`btn-secondary ${burnerOn ? "is-active" : ""}`} onClick={() => setBurnerOn((v) => !v)}>
+                  <Flame size={15} /> {burnerOn ? "Жанарғы жанып тұр — сөндіру" : "Жанарғыны жағу"}
+                </button>
+                <button type="button" className="btn-secondary" onClick={() => setFlorenceOnTripod((v) => !v)}>
+                  {florenceOnTripod ? "Колбаны штативтен алу" : "Колбаны штативке қою"}
+                </button>
+              </div>
               <div>
                 <h3 style={{ fontSize: "1rem", marginBottom: "6px" }}>
                   Бунзен жанарғысындағы катиондардың жалындық сыны
@@ -971,6 +1066,24 @@ export default function VirtualLabRoomPage({
           {/* Гальваникалық элемент */}
           {workbenchTab === "galvanic" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+              <div className="connect-status" aria-label="Тізбектің күйі">
+                {[
+                  ["wireZn", "Zn → «−» сымы", galvanicWires.zn],
+                  ["wireCu", "Cu → «+» сымы", galvanicWires.cu],
+                  ["saltBridge", "Тұз көпірі (KNO₃)", saltBridge],
+                ].map(([kind, label, on]) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    className={`connect-chip ${on ? "is-on" : ""}`}
+                    onClick={() => handleConnect(kind, !on)}
+                    aria-pressed={on}
+                  >
+                    <span className="connect-dot" aria-hidden="true" />
+                    {label}: {on ? "жалғанған" : "жоқ"}
+                  </button>
+                ))}
+              </div>
               <div>
                 <h3 style={{ fontSize: "1rem", marginBottom: "6px" }}>
                   Гальваникалық элемент және Нернст ЭҚК калькуляторы

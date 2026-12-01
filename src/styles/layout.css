@@ -1233,3 +1233,45 @@
 .lab-grab-hint.is-target {
   background-color: rgba(217, 119, 6, 0.92);
 }
+
+.lab-grab-hint.is-link {
+  background-color: rgba(124, 58, 237, 0.92);
+}
+
+/* Апараттарды жалғау күйі (сымдар, тұз көпірі, газ түтігі) */
+.connect-row,
+.connect-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.connect-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-input);
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.connect-chip.is-on {
+  border-color: var(--accent-emerald);
+  background-color: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+}
+
+.connect-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--ink-muted);
+}
+
+.connect-chip.is-on .connect-dot {
+  background-color: var(--accent-emerald);
+}

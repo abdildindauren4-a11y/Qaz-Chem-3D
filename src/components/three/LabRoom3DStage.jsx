@@ -4,6 +4,16 @@ import { createSafeRenderer } from "./safeRenderer.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { LAB_STATIONS } from "./labStations.js";
+import {
+  connectionDragEnd,
+  connectionDragMove,
+  connectionDragStart,
+  connectionPickNear,
+  connectionPlanePoint,
+  connectionTap,
+  initConnections,
+  updateConnections,
+} from "./labConnections.js";
 
 /* ------------------------------------------------------------------------------------------------
  * 3D зертхана сахнасы — «тірі» күй.
@@ -64,6 +74,7 @@ export default function LabRoom3DStage({
   onManualPour,
   onToggleHeat,
   onStopcockHold,
+  onConnect,
   caption = "",
   showLabels = true,
   compactHud = false,
@@ -73,12 +84,12 @@ export default function LabRoom3DStage({
   const targetRef = useRef({}); // labVisualState-тен алынған мақсаттар
   const selectRef = useRef(onSelectStation);
   const pourDoneRef = useRef(onPourDone);
-  const manualRef = useRef({ manualMode, onManualPour, onToggleHeat, onStopcockHold });
+  const manualRef = useRef({ manualMode, onManualPour, onToggleHeat, onStopcockHold, onConnect });
   useEffect(() => {
     selectRef.current = onSelectStation;
     pourDoneRef.current = onPourDone;
-    manualRef.current = { manualMode, onManualPour, onToggleHeat, onStopcockHold };
-  }, [onSelectStation, onPourDone, manualMode, onManualPour, onToggleHeat, onStopcockHold]);
+    manualRef.current = { manualMode, onManualPour, onToggleHeat, onStopcockHold, onConnect };
+  }, [onSelectStation, onPourDone, manualMode, onManualPour, onToggleHeat, onStopcockHold, onConnect]);
 
   const [loadStatus, setLoadStatus] = useState("loading");
   const [pinCoords, setPinCoords] = useState([]);
@@ -344,6 +355,7 @@ export default function LabRoom3DStage({
           tubes: M.tubes.map(colorOf),
         };
         L.tubeShown = M.tubes.map(() => 1);
+        initConnections(L, scene);
 
         setLoadStatus("ready");
       },
@@ -388,6 +400,27 @@ export default function LabRoom3DStage({
         MR.onStopcockHold(true);
         return;
       }
+      // Жалғау: газ түтігі (тығыннан), сымдар (электродтан), сфералық колба (штативтен)
+      const rectDown = renderer.domElement.getBoundingClientRect();
+      const distDown = (p) => {
+        const v = p.clone().project(camera);
+        if (v.z > 1) return 1e9;
+        return Math.hypot(rectDown.left + (v.x * 0.5 + 0.5) * rectDown.width - e.clientX, rectDown.top + (-v.y * 0.5 + 0.5) * rectDown.height - e.clientY);
+      };
+      const cd = connectionDragStart(L, nm, e.pointerId) || connectionPickNear(L, targetRef.current, distDown, e.pointerId);
+      if (cd) {
+        const through = connectionPlanePoint(L, cd);
+        const facing = camera.getWorldDirection(new THREE.Vector3()).negate();
+        facing.y = 0;
+        facing.normalize();
+        dragPlane.setFromNormalAndCoplanarPoint(facing, through);
+        cd.lastX = e.clientX;
+        cd.lastY = e.clientY;
+        L.drag = cd;
+        controls.enabled = false;
+        capturePointer(e);
+        return;
+      }
       if (!MR.manualMode) return;
 
       const tubeMatch = nm.match(/^TestTube_(?:Glass|Liquid)_(\d)$/);
@@ -419,6 +452,13 @@ export default function LabRoom3DStage({
     const onPointerMove = (e) => {
       const D = L.drag;
       if (!D || D.id !== e.pointerId) return;
+      if (D.type === "gas" || D.type === "wire" || D.type === "florence") {
+        D.lastX = e.clientX;
+        D.lastY = e.clientY;
+        setRay(e);
+        if (raycaster.ray.intersectPlane(dragPlane, planeHit)) connectionDragMove(L, D, planeHit);
+        return;
+      }
       if (D.type === "tube") {
         setRay(e);
         if (raycaster.ray.intersectPlane(dragPlane, planeHit)) {
@@ -445,6 +485,18 @@ export default function LabRoom3DStage({
         L.returning.push({ tube: D.tube, t: 0, fromPos: D.tube.pivot.position.clone(), fromRot: D.tube.pivot.rotation.z });
       }
       if (D.type === "stopcock") manualRef.current.onStopcockHold?.(false);
+      if (D.type === "gas" || D.type === "wire" || D.type === "florence") {
+        // нысана экранда саусақтан қаншалықты алыс (px)
+        const rect = renderer.domElement.getBoundingClientRect();
+        const screenDist = (p) => {
+          if (!p) return 1e9;
+          const v = p.clone().project(camera);
+          const sx = rect.left + (v.x * 0.5 + 0.5) * rect.width;
+          const sy = rect.top + (-v.y * 0.5 + 0.5) * rect.height;
+          return Math.hypot(sx - D.lastX, sy - D.lastY);
+        };
+        connectionDragEnd(L, D, screenDist, manualRef.current.onConnect);
+      }
       L.drag = null;
       controls.enabled = true;
     };
@@ -462,6 +514,9 @@ export default function LabRoom3DStage({
       if (wasDrag || Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
       setRay(e);
       const hitsUp = raycaster.intersectObjects(scene.children, true);
+      // Түрту: түтік/сымды ажырату, тұз көпірі, жанарғы
+      const upNames = hitsUp.filter((h) => h.object.visible).map((h) => h.object.name || "");
+      if (connectionTap(L, upNames.slice(0, 3), targetRef.current, manualRef.current.onConnect)) return;
       // Плитаны түрту — қыздыруды қосу/өшіру
       if (manualRef.current.manualMode && hitsUp.some((h) => /Hotplate/.test(h.object.name || ""))) {
         manualRef.current.onToggleHeat?.();
@@ -509,6 +564,7 @@ export default function LabRoom3DStage({
 
       if (L.colors.reaction) {
         updatePour(L, dt);
+        updateConnections(L, dt, T, t);
         updateManual(L, dt, T);
         updateReturningTubes(L, dt);
         updateChunks(L, dt);
@@ -580,9 +636,13 @@ export default function LabRoom3DStage({
 
         // Скруббер стақаны
         const bk = meshes[M.beakerLiquid];
-        if (bk && T.beakerColor) {
-          L.colors.beaker.lerp(tmpColor.set(T.beakerColor), k);
+        // газ түтік арқылы стақанға кіріп жатса — лакмус біртіндеп қызарады (немесе көгереді)
+        const gasIntoBeaker = Boolean(L.conn?.beakerBubbles?.visible && T.litmusGasColor);
+        const beakerGoal = gasIntoBeaker ? T.litmusGasColor : T.beakerColor;
+        if (bk && beakerGoal) {
+          L.colors.beaker.lerp(tmpColor.set(beakerGoal), k * (gasIntoBeaker ? 0.35 : 1));
           bk.material.color.copy(L.colors.beaker);
+          if (bk.material.emissive) bk.material.emissive.copy(L.colors.beaker).multiplyScalar(0.12);
         }
 
         // Сынауық сөресі (таңдалған реактивтер)
@@ -723,8 +783,52 @@ export default function LabRoom3DStage({
               heat: near(r.heat, 3.2) ? project(r.heat.x, r.heat.y, r.heat.z) : null,
             }
           : {};
+        // Сфералық колбаның температурасы (Бунзен үстінде қызғанда)
+        const flor = L.meshes.Active_FlorenceFlask;
+        if (flor && (L.florenceTemp || 0) > 30 && camera.position.distanceTo(flor.position) < 2.4) {
+          const pos = project(flor.position.x, flor.position.y + 0.27, flor.position.z);
+          if (pos) readouts.florence = { ...pos, value: Math.round(L.florenceTemp) };
+        }
         // Қолмен режимде: нені ұстауға болатынын көрсететін белгілер (сынауықтар мен колба)
         const grabs = [];
+        // Жалғауға болатын нәрселер (кез келген режимде, камера жақын тұрғанда)
+        const C = L.conn;
+        const Tc = targetRef.current;
+        const nearCam = (p, d = 2.2) => p && camera.position.distanceTo(p) < d;
+        // Түтік/сым сүйреліп жатқанда — оны қайда апару керегін көрсетеміз
+        if (C && L.drag?.type === "gas" && C.anchors.beakerTop) {
+          const q = project(C.anchors.beakerTop.x, C.anchors.beakerTop.y + 0.03, C.anchors.beakerTop.z);
+          if (q) grabs.push({ id: "target-beaker", kind: "target", label: "↓ стақанға апарыңыз", ...q });
+        }
+        if (C && L.drag?.type === "wire") {
+          const p = L.drag.which === "zn" ? C.anchors.vmMinus : C.anchors.vmPlus;
+          const q = p && project(p.x, p.y + 0.03, p.z);
+          if (q) grabs.push({ id: "target-terminal", kind: "target", label: L.drag.which === "zn" ? "↓ «−» клемма" : "↓ «+» клемма", ...q });
+        }
+        if (C && !L.drag) {
+          if (Tc.gasTubeAvailable && !Tc.gasTube && nearCam(C.anchors.gasFrom)) {
+            const q = project(C.anchors.gasFrom.x, C.anchors.gasFrom.y + 0.05, C.anchors.gasFrom.z);
+            if (q) grabs.push({ id: "gas", kind: "link", label: "🔗 түтікті стақанға тарт", ...q });
+          }
+          [
+            ["zn", "⚡ Zn сымы → «−»"],
+            ["cu", "⚡ Cu сымы → «+»"],
+          ].forEach(([w, label], i) => {
+            const p = C.anchors[w];
+            if (p && !(Tc.galvanicWires || {})[w] && nearCam(p, 1.6)) {
+              const q = project(p.x, p.y + 0.04, p.z);
+              if (q) grabs.push({ id: `wire-${w}`, kind: "link", label, x: q.x, y: q.y - i * 24 });
+            }
+          });
+          const flr = L.meshes.Active_FlorenceFlask;
+          if (flr && nearCam(flr.position, 1.6)) {
+            const q = project(flr.position.x, flr.position.y + 0.25, flr.position.z);
+            if (q) grabs.push({ id: "florence", kind: "tube", label: "колбаны жылжыт", ...q });
+            const base = L.meshes.Apparatus_BunsenBase;
+            const qb = base && project(base.position.x, base.position.y + 0.02, base.position.z + 0.04);
+            if (qb) grabs.push({ id: "burner", kind: "target", label: Tc.burnerOn ? "🔥 түртсең — сөнеді" : "🔥 түртіп жақ", ...qb });
+          }
+        }
         if (manualRef.current.manualMode && !L.drag && L.anchors.reactionCenter && camera.position.distanceTo(L.anchors.reactionCenter) < 2.2) {
           L.tubes.forEach((tb, i) => {
             if (!tb || L.tubeShown[i] < 0.5 || L.tubeFill[i] < 0.1) return;
@@ -909,10 +1013,16 @@ export default function LabRoom3DStage({
           ))}
 
         {/* Қолмен режим: ұстауға болатын заттардың белгісі (басуды өткізіп жібереді) */}
-        {manualMode &&
+        {!compactHud &&
           grabHints.map((g) => (
             <div key={g.id} className={`lab-grab-hint is-${g.kind}`} data-hint={g.id} style={{ left: g.x, top: g.y }}>
-              {g.kind === "tube" ? `✋ ${g.label || "ұста"}` : g.kind === "target" ? "↓ осында құй" : "↔ шайқа"}
+              {g.kind === "link"
+                ? g.label
+                : g.kind === "tube"
+                  ? `✋ ${g.label || "ұста"}`
+                  : g.kind === "target"
+                    ? g.label || "↓ осында құй"
+                    : "↔ шайқа"}
             </div>
           ))}
 
@@ -927,6 +1037,11 @@ export default function LabRoom3DStage({
             {readoutCoords.voltage && typeof vs.voltage === "number" && (
               <div className="lab-readout" style={{ left: readoutCoords.voltage.x, top: readoutCoords.voltage.y }}>
                 {vs.voltage.toFixed(3)} В
+              </div>
+            )}
+            {readoutCoords.florence && (
+              <div className="lab-readout is-hot" style={{ left: readoutCoords.florence.x, top: readoutCoords.florence.y }}>
+                {readoutCoords.florence.value} °C{readoutCoords.florence.value >= 95 ? " · қайнап жатыр" : ""}
               </div>
             )}
             {readoutCoords.heat && (vs.hotplateC || 0) > 0 && (
@@ -1290,7 +1405,8 @@ function updatePlume(L, dt, T) {
   const hsl = gasHex ? new THREE.Color(gasHex).getHSL({ h: 0, s: 0, l: 0 }) : null;
   const coloredGas = Boolean(hsl && hsl.s > 0.25 && hsl.l < 0.85);
   const hot = L.cur.heat > 60;
-  const emit = coloredGas || hot;
+  // газ түтігі жалғанған болса, түсті газ ауаға емес — стақанға барады
+  const emit = (coloredGas && !L.conn?.gasConnected) || hot;
   const color = coloredGas ? gasHex : "#f8fafc";
   const baseOpacity = coloredGas ? 0.5 : 0.22;
   const surfaceY = a.reactionBottom + (a.reactionHeight || 0.09) * levelScale(L.cur.reactionLevel);

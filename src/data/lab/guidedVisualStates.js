@@ -39,7 +39,7 @@ export const GUIDED_VISUAL_STATES = {
 
   // Мыс + азот қышқылы (тартпа шкаф)
   airflow_active_05ms: { reactionColor: CLEAR, reactionLevel: 0.4, precipitate: NO_PPT, gas: NO_GAS },
-  blue_litmus_scrubber: { beakerColor: "#3b82f6" },
+  blue_litmus_scrubber: { beakerColor: "#3b82f6", gasTube: true },
   brown_no2_plume_and_teal_liquid: { reactionColor: "#14b8a6", reactionLevel: 0.6, gas: gas("#b45309") },
   gas_absorbed_clear: { gas: NO_GAS, beakerColor: "#f472b6" },
   sky_blue_cu_nitrate: { reactionColor: "#38bdf8", gas: NO_GAS },
