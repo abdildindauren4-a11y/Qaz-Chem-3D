@@ -17,6 +17,8 @@ import { LAB_STATIONS } from "./labStations.js";
  * ------------------------------------------------------------------------------------------------ */
 
 const LERP_SPEED = 3.2; // түс/деңгей жақындау жылдамдығы (1/с)
+const TUBE_MOUTH = 0.085; // сынауық ортасынан аузына дейін (м)
+const POUR_TILT = 1.95; // құйғандағы еңкею бұрышы (рад, ≈112°)
 
 // Модельдегі нақты уақытта өзгеретін объектілер
 const M = {
@@ -39,6 +41,7 @@ const M = {
 };
 
 const tmpColor = new THREE.Color();
+const WHITE = new THREE.Color("#ffffff");
 const blendColors = (hexes) => {
   const list = hexes.filter(Boolean);
   if (!list.length) return new THREE.Color("#e0f2fe");
@@ -176,8 +179,37 @@ export default function LabRoom3DStage({
       drops.push(d);
     }
 
+    // Бу мен түсті газ түтіні (колбаның үстінде)
+    const plume = [];
+    const plumeGeo = new THREE.SphereGeometry(0.012, 10, 10);
+    for (let i = 0; i < 26; i++) {
+      const m = new THREE.Mesh(plumeGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+      m.visible = false;
+      m.userData = { life: 0, maxLife: 1.6 + Math.random() * 1.2, vx: (Math.random() - 0.5) * 0.03, vz: (Math.random() - 0.5) * 0.03 };
+      scene.add(m);
+      plume.push(m);
+    }
+
+    // Қатты реактив бөлшектері (металл түйіршіктері, ұнтақ) — сынауықтан колбаға түседі
+    const chunks = [];
+    const chunkGeo = new THREE.DodecahedronGeometry(0.0065, 0);
+    for (let i = 0; i < 28; i++) {
+      const m = new THREE.Mesh(chunkGeo, new THREE.MeshStandardMaterial({ color: 0xc2410c, metalness: 0.7, roughness: 0.35 }));
+      m.visible = false;
+      m.userData = { mode: "off", vx: 0, vy: 0, vz: 0, size: 1 };
+      scene.add(m);
+      chunks.push(m);
+    }
+
     const L = {
       camera,
+      chunks,
+      chunkTimer: 0,
+      plume,
+      plumeTimer: 0,
+      tubes: [], // қозғалатын сынауықтар: { pivot, home }
+      tubeFill: [1, 1, 1, 1, 1, 1], // сынауықтағы сұйықтық үлесі (құйғанда азаяды)
+      returning: [],
       controls,
       meshes: {},
       base: {},
@@ -233,6 +265,21 @@ export default function LabRoom3DStage({
         scene.add(model);
         model.updateMatrixWorld(true);
         L.meshes = meshMap;
+
+        // Әр сынауықты (шыны + сұйықтық) бір топқа жинаймыз — оны көтеріп, апарып, еңкейтіп құюға болады
+        L.tubes = M.tubes.map((liqName, i) => {
+          const glass = meshMap[`TestTube_Glass_${i}`];
+          const liq = meshMap[liqName];
+          if (!glass || !liq) return null;
+          const gb = new THREE.Box3().setFromObject(glass);
+          const pivot = new THREE.Group();
+          pivot.position.set((gb.min.x + gb.max.x) / 2, gb.min.y + TUBE_MOUTH, (gb.min.z + gb.max.z) / 2);
+          scene.add(pivot);
+          pivot.updateMatrixWorld(true);
+          pivot.attach(glass);
+          pivot.attach(liq);
+          return { pivot, home: pivot.position.clone() };
+        });
 
         // Бастапқы өлшем мен орындарды сақтаймыз (деңгейді осыған қатысты өзгертеміз)
         Object.values(meshMap).forEach((m) => {
@@ -348,6 +395,8 @@ export default function LabRoom3DStage({
 
       if (L.colors.reaction) {
         updatePour(L, dt);
+        updateReturningTubes(L, dt);
+        updateChunks(L, dt);
 
         // Реакция колбасы: құю жүріп жатпаса — мақсатқа жақындаймыз
         const rLiq = meshes[M.reactionLiquid];
@@ -375,8 +424,12 @@ export default function LabRoom3DStage({
           for (const p of pg.children) {
             const u = p.userData;
             if (u.fallStart != null) {
-              const prog = Math.min(1, Math.max(0, t - u.fallStart - u.delay) / 1.4);
-              p.position.y = surface + (u.restY - surface) * (1 - Math.pow(1 - prog, 2));
+              // алдымен бүкіл ерітіндіде лайланып тұрады, сосын баяу түбіне шөгеді
+              const startY = u.restY + (surface - u.restY) * u.cloudFrac;
+              const prog = Math.min(1, Math.max(0, t - u.fallStart - u.delay * 1.6) / 2.6);
+              const e = prog * prog * (3 - 2 * prog);
+              p.position.y = startY + (u.restY - startY) * e;
+              p.position.x += Math.sin(t * 2 + u.phase) * 0.00004 * (1 - e);
               if (prog >= 1) u.fallStart = null;
             }
             p.rotation.y = t * 0.4 + u.phase;
@@ -386,14 +439,20 @@ export default function LabRoom3DStage({
         // Газ көпіршіктері (немесе қатты қыздырғанда қайнау)
         const bg = L.bubbleGroup;
         bg.visible = L.pour ? L.pour.gasOn : Boolean(T.gas?.present) || (T.hotplateC || 0) >= 90;
-        if (!L.pour && T.gas?.color_hex) L.bMat.color.lerp(tmpColor.set(T.gas.color_hex), k);
+        // ерітіндідегі көпіршік әрдайым дерлік түссіз — газдың түсі тек бетінен шыққан түтінде көрінеді
+        if (!L.pour && T.gas?.color_hex) L.bMat.color.lerp(tmpColor.set(T.gas.color_hex).lerp(WHITE, 0.75), k);
         if (bg.visible) {
+          // көпіршіктер сұйықтық бетіне дейін ғана көтеріліп, сонда жарылады
+          const top = Math.max(0.02, (L.anchors.reactionHeight || 0.09) * levelScale(L.cur.reactionLevel) - 0.012);
           for (const b of bg.children) {
             b.position.y += b.userData.speed * dt * 1.6;
             b.position.x = Math.cos(b.userData.angle + t * 3.0) * b.userData.radius;
-            if (b.position.y > 0.2) b.position.y = 0.01;
+            if (b.position.y > top) b.position.y = 0.005 + Math.random() * 0.01;
           }
         }
+
+        // Бу (қыздырғанда) және түсті газ түтіні (мысалы, қоңыр NO₂)
+        updatePlume(L, dt, T);
 
         // Плита қызуы
         L.cur.heat += ((T.hotplateC || 0) - L.cur.heat) * k;
@@ -418,11 +477,14 @@ export default function LabRoom3DStage({
             L.tubeShown[i] += ((c ? 1 : 0) - L.tubeShown[i]) * Math.min(1, k * 1.5);
             if (c) L.colors.tubes[i].lerp(tmpColor.set(c), k);
             tube.material.color.copy(L.colors.tubes[i]);
+            // модельдегі бастапқы материалдың (KMnO₄) күлгін жарқылы реактив түсін бұрмаламасын
+            if (tube.material.emissive) tube.material.emissive.copy(L.colors.tubes[i]).multiplyScalar(0.15);
             tube.material.opacity = 0.88;
-            tube.visible = L.tubeShown[i] > 0.03;
+            const amount = L.tubeShown[i] * L.tubeFill[i];
+            tube.visible = amount > 0.03;
             const b = L.base[name];
-            tube.scale.y = b.scale.y * Math.max(0.03, L.tubeShown[i]);
-            tube.position.y = b.pos.y - 0.044 * (1 - L.tubeShown[i]); // түбінен толады
+            tube.scale.y = b.scale.y * Math.max(0.03, amount);
+            tube.position.y = b.pos.y - 0.044 * (1 - amount); // түбінен толады, үстінен азаяды
           });
         }
 
@@ -603,7 +665,16 @@ export default function LabRoom3DStage({
     const L = live.current;
     if (!L || !pourEvent || !L.colors.reaction) return;
     const pours = pourEvent.pours || [];
-    const phases = pours.map((p) => ({ type: "pour", color: p.color, label: p.label, dur: 1.15 }));
+    // Әр реактив үшін: сынауықты алу → колбаның үстінде еңкейту → құю (сынауық сосын өзі орнына қайтады)
+    const phases = [];
+    pours.forEach((p, i) => {
+      const hasTube = Boolean(L.tubes[i]);
+      if (hasTube) {
+        phases.push({ type: "fetch", tube: i, label: `${p.formula || "Реактив"} бар сынауық алынды`, dur: 0.95 });
+        phases.push({ type: "tilt", tube: i, label: p.label, dur: 0.45 });
+      }
+      phases.push({ type: "pour", tube: hasTube ? i : null, color: p.color, label: p.label, solid: p.solid || null, floats: Boolean(p.floats), dur: 1.1 });
+    });
     phases.push({ type: "mix", label: pourEvent.mixLabel || "Ерітінділер араласуда…", dur: 0.9 });
     phases.push({ type: "result", label: pourEvent.resultLabel || "Реакция аяқталды", dur: 2.6 });
     L.pour = {
@@ -618,6 +689,12 @@ export default function LabRoom3DStage({
       gasOn: false,
     };
     L.precipitateGroup.visible = false;
+    L.tubeFill = L.tubeFill.map(() => 1); // сынауықтар қайта толтырылған
+    L.chunks.forEach((c) => {
+      c.visible = false;
+      c.userData.mode = "off";
+    });
+    resetTubes(L);
     L.cur.reactionLevel = 0.12;
     L.colors.reaction.set("#e0f2fe");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -720,6 +797,7 @@ function startPrecipitate(L, colorHex) {
   if (colorHex) L.pMat.color.set(colorHex);
   pg.children.forEach((p) => {
     p.userData.fallStart = L.time;
+    p.userData.cloudFrac = 0.25 + Math.random() * 0.75;
   });
 }
 
@@ -732,7 +810,11 @@ function updatePour(L, dt) {
   }
   P.t += dt;
   if (P.idx === -1 || P.t >= P.phase.dur) {
-    if (P.phase?.type === "pour") P.poured.push(P.phase.color);
+    if (P.phase?.type === "pour") {
+      P.poured.push(P.phase.color);
+      const tb = P.phase.tube != null ? L.tubes[P.phase.tube] : null;
+      if (tb) L.returning.push({ tube: tb, t: 0, fromPos: tb.pivot.position.clone(), fromRot: tb.pivot.rotation.z });
+    }
     P.idx += 1;
     P.t = 0;
     if (P.idx >= P.phases.length) {
@@ -745,25 +827,97 @@ function updatePour(L, dt) {
       const f = P.final;
       if (f.precipitate?.present) startPrecipitate(L, f.precipitate.color_hex);
       P.gasOn = Boolean(f.gas?.present);
-      if (f.gas?.color_hex) L.bMat.color.set(f.gas.color_hex);
+      if (f.gas?.color_hex) L.bMat.color.set(f.gas.color_hex).lerp(WHITE, 0.75);
     }
   }
 
   const ph = P.phase;
   const k = Math.min(1, dt * 3.5);
   const a = L.anchors;
-  if (ph.type === "pour") {
+  const tube = ph.tube != null ? L.tubes[ph.tube] : null;
+  const prog = Math.min(1, P.t / ph.dur);
+  const ease = prog * prog * (3 - 2 * prog);
+  // сынауықтың колба үстіндегі орны: еңкейгенде аузы дәл колбаның ортасына келеді
+  const hover =
+    tube && a.reactionCenter
+      ? new THREE.Vector3(a.reactionCenter.x + TUBE_MOUTH * Math.sin(POUR_TILT), (a.flaskTop || 1.25) + 0.085, a.reactionCenter.z)
+      : null;
+
+  if (ph.type === "fetch" && tube && hover) {
+    // доғамен көтеріп апару
+    tube.pivot.position.lerpVectors(tube.home, hover, ease);
+    tube.pivot.position.y += Math.sin(Math.PI * prog) * 0.12;
+    tube.pivot.rotation.z = 0;
+    L.stream.visible = false;
+    return;
+  }
+  if (ph.type === "tilt" && tube && hover) {
+    tube.pivot.position.copy(hover);
+    tube.pivot.rotation.z = POUR_TILT * ease;
+    L.stream.visible = false;
+    return;
+  }
+
+  if (ph.type === "pour" && ph.solid) {
+    if (tube && hover) {
+      tube.pivot.position.copy(hover);
+      tube.pivot.rotation.z = POUR_TILT + Math.sin(P.t * 14) * 0.06; // сілкіп түсіру
+      L.tubeFill[ph.tube] = Math.max(0.06, 1 - prog);
+    }
+    L.stream.visible = false;
+    L.chunkTimer -= dt;
+    if (L.chunkTimer <= 0 && prog < 0.85 && a.reactionCenter) {
+      const c = L.chunks.find((x) => x.userData.mode === "off");
+      if (c) {
+        const from = tube ? tube.pivot.localToWorld(new THREE.Vector3(0, TUBE_MOUTH, 0)) : a.reactionCenter.clone().setY((a.flaskTop || 1.25) + 0.1);
+        c.position.copy(from);
+        c.visible = true;
+        c.material.color.set(ph.color || "#94a3b8");
+        c.material.metalness = ph.solid === "metal" ? 0.75 : 0.05;
+        c.material.roughness = ph.solid === "metal" ? 0.3 : 0.9;
+        const sz = ph.solid === "metal" ? 0.8 + Math.random() * 0.6 : 0.35 + Math.random() * 0.25;
+        c.scale.setScalar(sz);
+        c.userData = {
+          mode: "fall",
+          vx: (Math.random() - 0.5) * 0.06,
+          vy: 0,
+          vz: (Math.random() - 0.5) * 0.06,
+          size: sz,
+          floats: ph.floats,
+          spin: Math.random() * 6,
+          restR: Math.sqrt(Math.random()) * 0.045,
+          restA: Math.random() * Math.PI * 2,
+        };
+      }
+      L.chunkTimer = ph.solid === "metal" ? 0.16 : 0.06;
+    }
+    // қатты заттың көлемі аз — деңгей сәл ғана көтеріледі
+    L.cur.reactionLevel += (P.startLevel + P.levelStep * P.poured.length - L.cur.reactionLevel) * k;
+  } else if (ph.type === "pour") {
+    if (tube && hover) {
+      tube.pivot.position.copy(hover);
+      tube.pivot.rotation.z = POUR_TILT + Math.sin(P.t * 9) * 0.03; // қол дірілі
+      L.tubeFill[ph.tube] = Math.max(0.06, 1 - prog);
+    }
     const levelGoal = P.startLevel + P.levelStep * (P.poured.length + Math.min(1, P.t / ph.dur));
     L.cur.reactionLevel += (levelGoal - L.cur.reactionLevel) * k;
     L.colors.reaction.lerp(blendColors([...P.poured, ph.color]), k * 0.8);
     // ағын: колбаның үстінен сұйықтық бетіне дейін
     if (a.reactionCenter) {
       const surface = a.reactionBottom + (a.reactionHeight || 0.09) * levelScale(L.cur.reactionLevel);
-      const top = (a.flaskTop || surface + 0.2) + 0.16;
+      let top = (a.flaskTop || surface + 0.2) + 0.16;
+      let sx = a.reactionCenter.x;
+      let sz = a.reactionCenter.z;
+      if (tube) {
+        const mouth = tube.pivot.localToWorld(new THREE.Vector3(0, TUBE_MOUTH, 0));
+        top = mouth.y;
+        sx = mouth.x;
+        sz = mouth.z;
+      }
       const fade = Math.min(1, P.t / 0.15) * Math.min(1, Math.max(0, ph.dur - P.t) / 0.15);
       L.stream.visible = fade > 0.05;
-      L.stream.scale.set(Math.max(0.05, fade), top - surface, Math.max(0.05, fade));
-      L.stream.position.set(a.reactionCenter.x, (top + surface) / 2, a.reactionCenter.z);
+      L.stream.scale.set(Math.max(0.05, fade), Math.max(0.01, top - surface), Math.max(0.05, fade));
+      L.stream.position.set(sx, (top + surface) / 2, sz);
       L.streamMat.color.set(ph.color || "#e0f2fe");
     }
   } else {
@@ -782,12 +936,127 @@ function finishPour(L) {
   if (!P) return;
   const f = P.final;
   L.pour = null;
+  L.lastFinal = f;
   L.stream.visible = false;
   L.setCaption("");
+  resetTubes(L);
   if (f.finalColor) L.colors.reaction.set(f.finalColor);
   L.cur.reactionLevel = 0.75;
   if (f.precipitate?.present && !L.precipitateGroup.visible) startPrecipitate(L, f.precipitate.color_hex);
   L.onPourDone();
+}
+
+/* Қатты бөлшектер: құлайды → түбінде жатады (Na/K — бетте жүзіп айналады); газ бөлінсе — біртіндеп ериді */
+function updateChunks(L, dt) {
+  const a = L.anchors;
+  if (!a.reactionCenter) return;
+  const surfaceY = a.reactionBottom + (a.reactionHeight || 0.09) * levelScale(L.cur.reactionLevel);
+  const dissolving = Boolean(L.pour?.gasOn) || (!L.pour && targetGasOn(L));
+  for (const c of L.chunks) {
+    const u = c.userData;
+    if (u.mode === "off") continue;
+    c.rotation.x += dt * u.spin;
+    c.rotation.y += dt * u.spin * 0.7;
+    if (u.mode === "fall") {
+      u.vy -= 3.0 * dt;
+      // сұйықтыққа кірген соң баяулайды
+      if (c.position.y < surfaceY) u.vy *= Math.pow(0.02, dt);
+      c.position.x += u.vx * dt;
+      c.position.y += u.vy * dt;
+      c.position.z += u.vz * dt;
+      const floor = u.floats ? surfaceY : a.reactionBottom + 0.006;
+      if (c.position.y <= floor) {
+        c.position.y = floor;
+        u.mode = u.floats ? "float" : "rest";
+        if (!u.floats) {
+          c.position.x = a.reactionCenter.x + Math.cos(u.restA) * u.restR;
+          c.position.z = a.reactionCenter.z + Math.sin(u.restA) * u.restR;
+        }
+      }
+    } else if (u.mode === "float") {
+      // натрий/калий су бетінде ысылдап, айналып жүгіреді
+      u.restA += dt * 3.2;
+      c.position.set(a.reactionCenter.x + Math.cos(u.restA) * 0.035, surfaceY, a.reactionCenter.z + Math.sin(u.restA * 1.3) * 0.035);
+    }
+    if (dissolving && u.mode !== "fall") {
+      u.size = Math.max(0, u.size - dt * 0.12);
+      c.scale.setScalar(u.size);
+      if (u.size <= 0.02) {
+        c.visible = false;
+        u.mode = "off";
+      }
+    }
+  }
+}
+
+function targetGasOn(L) {
+  return Boolean(L.lastFinal?.gas?.present);
+}
+
+/* Сынауықтарды бірден орнына қою */
+function resetTubes(L) {
+  L.returning = [];
+  L.tubes.forEach((tb) => {
+    if (!tb) return;
+    tb.pivot.position.copy(tb.home);
+    tb.pivot.rotation.z = 0;
+  });
+}
+
+/* Құйылған сынауық доғамен сөреге қайтады (келесі реактив осы кезде алынады) */
+function updateReturningTubes(L, dt) {
+  if (!L.returning.length) return;
+  L.returning = L.returning.filter((r) => {
+    r.t += dt;
+    const p = Math.min(1, r.t / 1.0);
+    const e = p * p * (3 - 2 * p);
+    r.tube.pivot.position.lerpVectors(r.fromPos, r.tube.home, e);
+    r.tube.pivot.position.y += Math.sin(Math.PI * p) * 0.09;
+    r.tube.pivot.rotation.z = r.fromRot * (1 - Math.min(1, p * 1.8));
+    return p < 1;
+  });
+}
+
+/* Бу мен газ түтіні: қыздырғанда ақ бу, түсті газ бөлінсе — сол түсті түтін */
+function updatePlume(L, dt, T) {
+  const a = L.anchors;
+  if (!a.reactionCenter) return;
+  const gasInfo = L.pour ? (L.pour.gasOn ? L.pour.final.gas : null) : T.gas?.present ? T.gas : null;
+  const gasHex = gasInfo?.color_hex;
+  const coloredGas = gasHex && new THREE.Color(gasHex).getHSL({ h: 0, s: 0, l: 0 }).s > 0.25;
+  const hot = L.cur.heat > 60;
+  const emit = coloredGas || hot;
+  const color = coloredGas ? gasHex : "#f8fafc";
+  const baseOpacity = coloredGas ? 0.5 : 0.22;
+  const surfaceY = a.reactionBottom + (a.reactionHeight || 0.09) * levelScale(L.cur.reactionLevel);
+
+  L.plumeTimer -= dt;
+  if (emit && L.plumeTimer <= 0) {
+    const m = L.plume.find((x) => !x.visible);
+    if (m) {
+      m.visible = true;
+      m.userData.life = 0;
+      m.position.set(a.reactionCenter.x + (Math.random() - 0.5) * 0.03, surfaceY + 0.01, a.reactionCenter.z + (Math.random() - 0.5) * 0.03);
+      m.material.color.set(color);
+      m.userData.baseOpacity = baseOpacity;
+    }
+    L.plumeTimer = coloredGas ? 0.08 : 0.16;
+  }
+  for (const m of L.plume) {
+    if (!m.visible) continue;
+    const u = m.userData;
+    u.life += dt;
+    const p = u.life / u.maxLife;
+    if (p >= 1) {
+      m.visible = false;
+      continue;
+    }
+    m.position.y += dt * 0.11;
+    m.position.x += u.vx * dt;
+    m.position.z += u.vz * dt;
+    m.scale.setScalar(0.6 + p * 2.6);
+    m.material.opacity = u.baseOpacity * Math.sin(Math.PI * p);
+  }
 }
 
 /* Бюретка тамшылары: шүмектен колбаға дейін еркін құлайды */

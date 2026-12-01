@@ -289,7 +289,14 @@ export default function VirtualLabRoomPage({
     const vis = res.visuals || {};
     const pours = reactantIds.map((id) => {
       const rg = reagentById[id];
-      return { color: rg?.color_hex || "#e0f2fe", label: `${rg?.formula || id} колбаға құйылуда…` };
+      const solid = rg?.state === "solid_metal" ? "metal" : rg?.state === "solid_powder" ? "powder" : null;
+      return {
+        color: rg?.color_hex || "#e0f2fe",
+        formula: rg?.formula || id,
+        solid,
+        floats: id === "Na_metal" || id === "K_metal", // сілтілік металдар су бетінде жүзеді
+        label: solid ? `${rg?.formula || id} колбаға салынуда…` : `${rg?.formula || id} колбаға құйылуда…`,
+      };
     });
     let resultLabel = "Көрінетін өзгеріс жоқ — ион алмасу реакциясы жүрмейді";
     if (vis.precipitate?.present) {
@@ -315,7 +322,7 @@ export default function VirtualLabRoomPage({
     setActiveStation("Station_FumeHood");
     // Нәтиже кестесі 3D анимация біткенде шығады (onPourDone). 3D жоқ құрылғыда — уақыт бойынша.
     clearTimeout(pourTimer.current);
-    pourTimer.current = setTimeout(handlePourDone, (pours.length * 1.15 + 6) * 1000);
+    pourTimer.current = setTimeout(handlePourDone, (pours.length * 2.6 + 8) * 1000);
   };
 
   function handlePourDone() {
