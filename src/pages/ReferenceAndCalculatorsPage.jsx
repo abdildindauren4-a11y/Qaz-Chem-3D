@@ -544,9 +544,9 @@ export default function ReferenceAndCalculatorsPage({
                     gap: "6px",
                   }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <strong>{ind.name_kk}</strong>
-                    <span className="chem-mono" style={{ fontSize: "0.82rem", color: "var(--accent-primary)" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "4px 10px" }}>
+                    <strong style={{ minWidth: 0, overflowWrap: "anywhere" }}>{ind.name_kk}</strong>
+                    <span className="chem-mono" style={{ fontSize: "0.82rem", color: "var(--accent-primary)", whiteSpace: "nowrap" }}>
                       pH {ind.ph_low} – {ind.ph_high}
                     </span>
                   </div>

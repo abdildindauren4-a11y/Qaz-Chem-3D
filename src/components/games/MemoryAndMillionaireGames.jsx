@@ -299,7 +299,7 @@ export function MillionaireLadderGame({
               </div>
             )}
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+            <div className="mobile-stack" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
               {curQ.options.map((opt, idx) => {
                 const hidden = hiddenOpts.includes(idx);
                 return (

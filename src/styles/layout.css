@@ -911,3 +911,35 @@
     width: 100%;
   }
 }
+
+/* Сапалық анализ детективі: сынамалар | қорытынды жауап */
+.detective-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr);
+  gap: 16px;
+}
+
+.detective-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-left: 1px solid var(--border-subtle);
+  padding-left: 16px;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .detective-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detective-answer {
+    border-left: none;
+    padding-left: 0;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 14px;
+  }
+  /* Ішкі стильмен берілген екі бағанды торларды телефонда бір бағанға түсіру */
+  .mobile-stack {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

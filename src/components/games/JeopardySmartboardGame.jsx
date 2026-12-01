@@ -211,7 +211,7 @@ export default function JeopardySmartboardGame({
                   />
                 </div>
 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+                <div className="mobile-stack" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                   {(activeTile.options || []).map((opt, idx) => {
                     const done = pickedOpt !== null;
                     const isRight = idx === activeTile.correct_index;
