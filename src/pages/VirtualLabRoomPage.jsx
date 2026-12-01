@@ -5,7 +5,7 @@ import { hasWebGL2 } from "../components/three/safeRenderer.js";
 import LottieBadge from "../components/common/LottieBadge.jsx";
 import QualitativeDetectivePanel from "../components/lab/QualitativeDetectivePanel.jsx";
 import { LAB_STATIONS } from "../components/three/labStations.js";
-import { resolveGuidedVisualState, stationForGuidedStep } from "../data/lab/guidedVisualStates.js";
+import { guidedPourFor, resolveGuidedVisualState, stationForGuidedStep } from "../data/lab/guidedVisualStates.js";
 
 const FLAME_IONS = [
   { id: "Li", ion: "Li⁺ (Литий хлориді)", nm: "670.8 нм", hex: "#ff2a55", label_kk: "Қанық таңқурай-қызыл" },
@@ -88,6 +88,18 @@ const LAB_MODES = [
   },
 ];
 
+/* 147 реакцияны мұғалімге түсінікті топтарға бөлу (бір реакция бірнеше топта болуы мүмкін) */
+const REACTION_GROUPS = [
+  { id: "all", label: "Барлығы", test: () => true },
+  { id: "ppt", label: "Тұнба ↓", test: (r) => Boolean(r.visuals?.precipitate?.present) },
+  { id: "gas", label: "Газ ↑", test: (r) => Boolean(r.visuals?.gas?.present) },
+  { id: "neutral", label: "Бейтараптану", test: (r) => /бейтарап|Қышқыл-сілтілік|титрлеу|тепе-теңдік/i.test(r.category_kk) },
+  { id: "redox", label: "Тотығу-тотықсыздану", test: (r) => /Тотығу|диспропорция/i.test(r.category_kk) },
+  { id: "metal", label: "Металдар", test: (r, solidIds) => r.reactants.some((id) => solidIds.has(id)) || /металл|Орынбасу/i.test(r.category_kk) },
+  { id: "complex", label: "Кешен", test: (r) => /кешен/i.test(r.category_kk) },
+  { id: "indicator", label: "Индикатор", test: (r) => /Индикатор|гидролиз/i.test(r.category_kk) },
+];
+
 /* 3D-дегі жұмыс орнын басқанда қай режим ашылады */
 const MODE_BY_STATION = {
   Station_FumeHood: "mixer",
@@ -124,6 +136,8 @@ export default function VirtualLabRoomPage({
   const pourTimer = useRef(0);
   const pendingReaction = useRef(null);
   const pourSeq = useRef(0);
+  const [rxnQuery, setRxnQuery] = useState("");
+  const [rxnGroup, setRxnGroup] = useState("all");
 
   // 2. Титрлеу
   const [titrationSysId, setTitrationSysId] = useState(titrationSystems[0]?.id || "");
@@ -147,6 +161,25 @@ export default function VirtualLabRoomPage({
 
   const reagentById = useMemo(() => Object.fromEntries(reagents.map((r) => [r.id, r])), [reagents]);
   const activeMode = LAB_MODES.find((m) => m.id === workbenchTab) || LAB_MODES[0];
+
+  // Дайын реакциялар: топ + іздеу (атауы, формуласы, теңдеуі бойынша)
+  const solidIds = useMemo(() => new Set(reagents.filter((r) => /solid/.test(r.state || "")).map((r) => r.id)), [reagents]);
+  const formulaOf = (id) => reagentById[id]?.formula || id;
+  const groupCounts = useMemo(
+    () => Object.fromEntries(REACTION_GROUPS.map((g) => [g.id, reactionsDb.filter((r) => g.test(r, solidIds)).length])),
+    [reactionsDb, solidIds]
+  );
+  const filteredReactions = useMemo(() => {
+    const group = REACTION_GROUPS.find((g) => g.id === rxnGroup) || REACTION_GROUPS[0];
+    const q = rxnQuery.trim().toLowerCase().replace(/\s+/g, "");
+    const norm = (str) => String(str || "").toLowerCase().replace(/\s+/g, "").replace(/[₀-₉]/g, (d) => String("₀₁₂₃₄₅₆₇₈₉".indexOf(d)));
+    return reactionsDb.filter((r) => {
+      if (!group.test(r, solidIds)) return false;
+      if (!q) return true;
+      const hay = [r.title_kk, r.category_kk, r.equation_molecular, ...r.reactants, ...r.reactants.map((id) => reagentById[id]?.formula)].map(norm).join("|");
+      return hay.includes(norm(q));
+    });
+  }, [reactionsDb, rxnGroup, rxnQuery, solidIds, reagentById]);
 
   // Титрлеу қисығы және ағымдағы нүкте
   const titrationData = useMemo(() => {
@@ -211,7 +244,8 @@ export default function VirtualLabRoomPage({
       voltage: emf,
     };
     if (workbenchTab === "guided" && activeExperiment) {
-      Object.assign(state, { precipitate: { present: false }, gas: { present: false }, hotplateC: 0, flameOn: false });
+      // сөреде тек хаттаманың өз сынауықтары тұрады (Реакция режимінде таңдалғандар емес)
+      Object.assign(state, { precipitate: { present: false }, gas: { present: false }, hotplateC: 0, flameOn: false, tubeColors: [null, null, null, null, null, null] });
       Object.assign(state, resolveGuidedVisualState(activeExperiment, expStepIdx));
     }
     return state;
@@ -285,10 +319,9 @@ export default function VirtualLabRoomPage({
     });
   };
 
-  /* Реакцияны 3D-де «ойнату»: реактивтерді кезекпен құю → араластыру → нәтиже */
-  const playReaction = (res, reactantIds) => {
-    const vis = res.visuals || {};
-    const pours = reactantIds.map((id) => {
+  /* Сөредегі реактивтерден 3D құю тізімін жасау (түсі, формуласы, қатты зат па) */
+  const makePours = (ids) =>
+    ids.map((id) => {
       const rg = reagentById[id];
       const solid = rg?.state === "solid_metal" ? "metal" : rg?.state === "solid_powder" ? "powder" : null;
       return {
@@ -299,6 +332,41 @@ export default function VirtualLabRoomPage({
         label: solid ? `${rg?.formula || id} колбаға салынуда…` : `${rg?.formula || id} колбаға құйылуда…`,
       };
     });
+
+  const startPourTimer = () => {
+    setIsPouring(true);
+    // Нәтиже 3D анимация біткенде шығады (onPourDone). WebGL2 жоқ құрылғыда анимация жоқ —
+    // бірден; 3D бар болса, баяу тақтада тұрып қалмас үшін ғана 40 с сақтандыру.
+    clearTimeout(pourTimer.current);
+    pourTimer.current = setTimeout(handlePourDone, hasWebGL2() ? 40000 : 0);
+  };
+
+  /* Хаттама қадамында нақты құю болса — сынауықтар қозғалып, колбаға құяды */
+  const playGuidedStep = (exp, idx) => {
+    const step = exp?.steps?.[idx];
+    const spec = guidedPourFor(step);
+    if (!spec) return;
+    const st = resolveGuidedVisualState(exp, idx);
+    pendingReaction.current = null;
+    pourSeq.current += 1;
+    setPourEvent({
+      id: pourSeq.current,
+      pours: makePours(spec.pours),
+      keepContents: spec.keep,
+      mixLabel: "Араластырылуда…",
+      resultLabel: step.title_kk,
+      finalColor: st.reactionColor,
+      precipitate: st.precipitate,
+      gas: st.gas,
+    });
+    setActiveStation("Station_FumeHood");
+    startPourTimer();
+  };
+
+  /* Реакцияны 3D-де «ойнату»: реактивтерді кезекпен құю → араластыру → нәтиже */
+  const playReaction = (res, reactantIds) => {
+    const vis = res.visuals || {};
+    const pours = makePours(reactantIds);
     let resultLabel = "Көрінетін өзгеріс жоқ — ион алмасу реакциясы жүрмейді";
     if (vis.precipitate?.present) {
       resultLabel = `${vis.precipitate.formula}↓ тұнбасы түзілді — ${vis.precipitate.morphology_kk || vis.precipitate.name_kk || ""}`;
@@ -317,14 +385,10 @@ export default function VirtualLabRoomPage({
       precipitate: vis.precipitate,
       gas: vis.gas,
     });
-    setIsPouring(true);
     pendingReaction.current = res;
     // Колба тартпа шкафта тұр — камераны сонда апарамыз
     setActiveStation("Station_FumeHood");
-    // Нәтиже кестесі 3D анимация біткенде шығады (onPourDone). WebGL2 жоқ құрылғыда анимация жоқ —
-    // нәтижені бірден көрсетеміз; 3D бар болса, баяу тақтада тұрып қалмас үшін ғана 40 с сақтандыру.
-    clearTimeout(pourTimer.current);
-    pourTimer.current = setTimeout(handlePourDone, hasWebGL2() ? 40000 : 0);
+    startPourTimer();
   };
 
   function handlePourDone() {
@@ -355,6 +419,8 @@ export default function VirtualLabRoomPage({
     const clamped = Math.max(0, Math.min(activeExperiment.steps.length - 1, nextIdx));
     setExpStepIdx(clamped);
     setActiveStation(stationForGuidedStep(activeExperiment.steps[clamped]));
+    // тек алға жылжығанда ойнатамыз («Алдыңғы қадам» — жай ғана күйге оралу)
+    if (clamped > expStepIdx) playGuidedStep(activeExperiment, clamped);
   };
 
   return (
@@ -557,8 +623,39 @@ export default function VirtualLabRoomPage({
                 <h4 style={{ fontSize: "0.9rem", marginBottom: "6px" }}>
                   Немесе дайын реакцияны басыңыз — ол 3D-де бірден көрсетіледі
                 </h4>
-                <div style={{ maxHeight: "195px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "5px" }}>
-                  {reactionsDb.slice(0, 24).map((rxn) => (
+                <input
+                  type="search"
+                  className="input-field"
+                  placeholder="Іздеу: атауы немесе формуласы (мыс. Cu, HNO3, тұнба)"
+                  value={rxnQuery}
+                  onChange={(e) => setRxnQuery(e.target.value)}
+                  aria-label="Реакцияларды іздеу"
+                  style={{ marginBottom: "8px" }}
+                />
+                <div className="rxn-group-chips" role="tablist" aria-label="Реакция топтары">
+                  {REACTION_GROUPS.map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={rxnGroup === g.id}
+                      className={`rxn-chip ${rxnGroup === g.id ? "is-active" : ""}`}
+                      onClick={() => setRxnGroup(g.id)}
+                    >
+                      {g.label} <span className="rxn-chip-count">{groupCounts[g.id]}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="rxn-list-meta">
+                  {filteredReactions.length} / {reactionsDb.length} реакция
+                </div>
+                <div style={{ maxHeight: "300px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "5px" }}>
+                  {filteredReactions.length === 0 && (
+                    <p style={{ fontSize: "0.82rem", color: "var(--ink-muted)", padding: "6px 2px" }}>
+                      Ештеңе табылмады. Іздеуді өзгертіп немесе «Барлығы» тобын таңдап көріңіз.
+                    </p>
+                  )}
+                  {filteredReactions.map((rxn) => (
                     <button
                       key={rxn.id}
                       type="button"
@@ -567,9 +664,9 @@ export default function VirtualLabRoomPage({
                       disabled={isPouring}
                       onClick={() => handleSelectQuickReaction(rxn)}
                     >
-                      <span style={{ fontSize: "0.82rem" }}>{rxn.title_kk}</span>
-                      <span className="chem-mono" style={{ fontSize: "0.75rem", color: "var(--accent-primary)" }}>
-                        {rxn.reactants.join("+")}
+                      <span style={{ fontSize: "0.82rem", minWidth: 0 }}>{rxn.title_kk}</span>
+                      <span className="chem-mono" style={{ fontSize: "0.75rem", color: "var(--accent-primary)", whiteSpace: "nowrap" }}>
+                        {rxn.reactants.map(formulaOf).join(" + ")}
                       </span>
                     </button>
                   ))}
@@ -817,6 +914,7 @@ export default function VirtualLabRoomPage({
                   setSelectedExpId(e.target.value);
                   setExpStepIdx(0);
                   setActiveStation(stationForGuidedStep(exp?.steps?.[0]));
+                  playGuidedStep(exp, 0);
                 }}
                 aria-label="Зертханалық жұмыс хаттамасы"
               >
@@ -868,10 +966,10 @@ export default function VirtualLabRoomPage({
                 <button
                   type="button"
                   className="btn-primary"
-                  disabled={expStepIdx >= (activeExperiment.steps?.length || 1) - 1}
+                  disabled={isPouring || expStepIdx >= (activeExperiment.steps?.length || 1) - 1}
                   onClick={() => handleStepExperiment(expStepIdx + 1)}
                 >
-                  Келесі қадамды орындау
+                  {isPouring ? "3D-де орындалуда…" : "Келесі қадамды орындау"}
                 </button>
               </div>
 

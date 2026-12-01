@@ -135,3 +135,39 @@ export function stationForGuidedStep(step) {
   }
   return step?.station_id || "Station_FumeHood";
 }
+
+/* Хаттама қадамдарындағы нақты құю/салу әрекеттері — 3D-де сынауық сөреден алынып, колбаға құйылады.
+ *   pours — сөредегі реактивтер (LAB_REAGENTS id), құйылу ретімен;
+ *   keep  — колбадағы бұрынғы ерітінді сақталады (true) немесе таза колбадан басталады (false).
+ * Сынауық ішіндегі тамшылату, гальваника, айдау, титрлеу қадамдары бұл тізімде жоқ: олар күйін
+ * біртіндеп ауыстыру арқылы көрсетіледі. */
+export const GUIDED_POURS = {
+  // 1. «Алтын жаңбыр» (PbI₂)
+  clear_liquid_fill_25ml: { pours: ["Pb(NO3)2"], keep: false },
+  bright_yellow_amorphous_ppt: { pours: ["KI"], keep: true },
+  yellow_suspension_150ml: { pours: ["H2O"], keep: true },
+  // 3. Мыс + концентрлі HNO₃ (тартпа шкаф)
+  brown_no2_plume_and_teal_liquid: { pours: ["Cu_turnings", "HNO3"], keep: false },
+  sky_blue_cu_nitrate: { pours: ["H2O"], keep: true },
+  // 6. Аниондар детективі
+  tube_effervescence_co2: { pours: ["Na2CO3", "HCl"], keep: false },
+  white_baso4_precipitate: { pours: ["Na2SO4", "BaCl2"], keep: false },
+  agcl_white_and_agi_yellow: { pours: ["KI", "AgNO3"], keep: false },
+  // 7. Амфотерлі гидроксидтер
+  white_gelatinous_precipitates: { pours: ["AlCl3", "NaOH"], keep: false },
+  precipitates_dissolved_acid: { pours: ["HCl"], keep: true },
+  precipitates_dissolved_alkali: { pours: ["AlCl3", "NaOH", "NaOH"], keep: false },
+  aloh3_remains_zn_dissolves: { pours: ["AlCl3", "NH4OH"], keep: false },
+  // 11. H₂O₂ каталитикалық ыдырауы
+  water_filled_inverted_cylinder: { pours: ["H2O"], keep: false },
+  vigorous_o2_bubbling: { pours: ["H2O2", "FeCl3"], keep: false },
+  // 13. Сілтілік металдар мен су
+  clear_water_ready: { pours: ["H2O", "Phenolphthalein"], keep: false },
+  sodium_silver_sphere_magenta_trail: { pours: ["Na_metal"], keep: true },
+  potassium_lilac_flame_burst: { pours: ["K_metal"], keep: true },
+};
+
+export function guidedPourFor(step) {
+  const key = typeof step?.visual_state === "string" ? step.visual_state : null;
+  return key ? GUIDED_POURS[key] || null : null;
+}

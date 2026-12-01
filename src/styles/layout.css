@@ -1155,3 +1155,45 @@
     animation: none;
   }
 }
+
+/* Дайын реакциялар тізімінің топтары */
+.rxn-group-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.rxn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-input);
+  color: var(--ink-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.rxn-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.rxn-chip.is-active {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-primary-soft);
+  color: var(--accent-primary);
+}
+
+.rxn-chip-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.rxn-list-meta {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  margin: 6px 0 4px;
+}

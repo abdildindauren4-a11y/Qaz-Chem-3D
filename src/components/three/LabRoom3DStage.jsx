@@ -469,12 +469,17 @@ export default function LabRoom3DStage({
         }
 
         // Сынауық сөресі (таңдалған реактивтер)
-        if (Array.isArray(T.tubeColors)) {
+        if (Array.isArray(T.tubeColors) || L.pour?.tubeColors) {
           M.tubes.forEach((name, i) => {
             const tube = meshes[name];
             if (!tube) return;
-            const c = T.tubeColors[i];
-            L.tubeShown[i] += ((c ? 1 : 0) - L.tubeShown[i]) * Math.min(1, k * 1.5);
+            const forced = L.pour?.tubeColors?.[i];
+            const c = forced || (T.tubeColors || [])[i];
+            // құйылған сынауық біраздан соң қайта толады (келесі тәжірибеге дайын)
+            if (!L.pour && !L.returning.length && L.tubeFill[i] < 1) L.tubeFill[i] = Math.min(1, L.tubeFill[i] + dt * 0.35);
+            if (forced) L.tubeShown[i] = 1; // құятын сынауық бірден толы тұрады
+            else L.tubeShown[i] += ((c ? 1 : 0) - L.tubeShown[i]) * Math.min(1, k * 1.5);
+            if (forced) L.colors.tubes[i].set(forced);
             if (c) L.colors.tubes[i].lerp(tmpColor.set(c), k);
             tube.material.color.copy(L.colors.tubes[i]);
             // модельдегі бастапқы материалдың (KMnO₄) күлгін жарқылы реактив түсін бұрмаламасын
@@ -677,26 +682,36 @@ export default function LabRoom3DStage({
     });
     phases.push({ type: "mix", label: pourEvent.mixLabel || "Ерітінділер араласуда…", dur: 0.9 });
     phases.push({ type: "result", label: pourEvent.resultLabel || "Реакция аяқталды", dur: 2.6 });
+    // keepContents: колбада бұрыннан ерітінді бар (хаттаманың келесі қадамы) — үстіне қосамыз
+    const keep = Boolean(pourEvent.keepContents);
+    const startLevel = keep ? L.cur.reactionLevel : 0.12;
+    const endLevel = keep ? Math.min(0.95, startLevel + 0.12 * pours.length) : 0.8;
     L.pour = {
       phases,
       idx: -1,
       t: 0,
       phase: null,
-      poured: [],
-      startLevel: 0.12,
-      levelStep: (0.8 - 0.12) / Math.max(1, pours.length),
+      // бұрынғы ерітінді түсі де араласуға қатысады
+      poured: keep ? ["#" + L.colors.reaction.getHexString()] : [],
+      pouredOffset: keep ? 1 : 0,
+      startLevel,
+      levelStep: (endLevel - startLevel) / Math.max(1, pours.length),
       final: pourEvent,
       gasOn: false,
+      // құю кезінде сынауықтарда сол реактивтің өз түсі тұрады
+      tubeColors: pours.map((p) => p.color),
     };
-    L.precipitateGroup.visible = false;
     L.tubeFill = L.tubeFill.map(() => 1); // сынауықтар қайта толтырылған
-    L.chunks.forEach((c) => {
-      c.visible = false;
-      c.userData.mode = "off";
-    });
     resetTubes(L);
-    L.cur.reactionLevel = 0.12;
-    L.colors.reaction.set("#e0f2fe");
+    if (!keep) {
+      L.precipitateGroup.visible = false;
+      L.chunks.forEach((c) => {
+        c.visible = false;
+        c.userData.mode = "off";
+      });
+      L.cur.reactionLevel = 0.12;
+      L.colors.reaction.set("#e0f2fe");
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pourId]);
 
@@ -892,14 +907,14 @@ function updatePour(L, dt) {
       L.chunkTimer = ph.solid === "metal" ? 0.16 : 0.06;
     }
     // қатты заттың көлемі аз — деңгей сәл ғана көтеріледі
-    L.cur.reactionLevel += (P.startLevel + P.levelStep * P.poured.length - L.cur.reactionLevel) * k;
+    L.cur.reactionLevel += (P.startLevel + P.levelStep * (P.poured.length - P.pouredOffset) - L.cur.reactionLevel) * k;
   } else if (ph.type === "pour") {
     if (tube && hover) {
       tube.pivot.position.copy(hover);
       tube.pivot.rotation.z = POUR_TILT + Math.sin(P.t * 9) * 0.03; // қол дірілі
       L.tubeFill[ph.tube] = Math.max(0.06, 1 - prog);
     }
-    const levelGoal = P.startLevel + P.levelStep * (P.poured.length + Math.min(1, P.t / ph.dur));
+    const levelGoal = P.startLevel + P.levelStep * (P.poured.length - P.pouredOffset + Math.min(1, P.t / ph.dur));
     L.cur.reactionLevel += (levelGoal - L.cur.reactionLevel) * k;
     L.colors.reaction.lerp(blendColors([...P.poured, ph.color]), k * 0.8);
     // ағын: колбаның үстінен сұйықтық бетіне дейін
@@ -941,7 +956,7 @@ function finishPour(L) {
   L.setCaption("");
   resetTubes(L);
   if (f.finalColor) L.colors.reaction.set(f.finalColor);
-  L.cur.reactionLevel = 0.75;
+  if (!f.keepContents) L.cur.reactionLevel = 0.75;
   if (f.precipitate?.present && !L.precipitateGroup.visible) startPrecipitate(L, f.precipitate.color_hex);
   L.onPourDone();
 }
@@ -1023,7 +1038,9 @@ function updatePlume(L, dt, T) {
   if (!a.reactionCenter) return;
   const gasInfo = L.pour ? (L.pour.gasOn ? L.pour.final.gas : null) : T.gas?.present ? T.gas : null;
   const gasHex = gasInfo?.color_hex;
-  const coloredGas = gasHex && new THREE.Color(gasHex).getHSL({ h: 0, s: 0, l: 0 }).s > 0.25;
+  // түсті газ ғана түтін болып көрінеді (NO₂, Cl₂); өте ашық түстер (H₂, O₂, CO₂) — түссіз газ
+  const hsl = gasHex ? new THREE.Color(gasHex).getHSL({ h: 0, s: 0, l: 0 }) : null;
+  const coloredGas = Boolean(hsl && hsl.s > 0.25 && hsl.l < 0.85);
   const hot = L.cur.heat > 60;
   const emit = coloredGas || hot;
   const color = coloredGas ? gasHex : "#f8fafc";
