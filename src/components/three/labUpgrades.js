@@ -179,6 +179,18 @@ export const LAB_UPGRADES = [
     prefix: "Dist_",
   },
   // Жаңа құралдар (бөлмеде бұрын болмаған)
+  // «Аспаптар» үстелі — сол жақ қабырға бойында, бөлмеге (+X) қарап тұр
+  { id: "hoffmann", glb: "hoffmann_voltameter", target: [-3.86, 0.93, -0.35], rotY: Math.PI / 2, prefix: "Instr_Hoffmann_" },
+  { id: "soxhlet", glb: "soxhlet_extractor", target: [-3.86, 0.93, 0.25], rotY: Math.PI / 2, prefix: "Instr_Soxhlet_" },
+  { id: "sep_funnel", glb: "separatory_funnel_500ml", target: [-3.86, 0.93, 0.75], rotY: Math.PI / 2, prefix: "Instr_SepFunnel_" },
+  { id: "buchner", glb: "buchner_vacuum_filtration", target: [-3.86, 0.93, 1.25], rotY: Math.PI / 2, prefix: "Instr_Buchner_" },
+  { id: "rotavap", glb: "rotary_evaporator", target: [-3.86, 0.93, 1.8], rotY: Math.PI / 2, prefix: "Instr_Rotavap_" },
+  { id: "uv_vis", glb: "uv_vis_spectrophotometer", target: [-3.86, 0.93, 2.4], rotY: Math.PI / 2, prefix: "Instr_UVVis_" },
+  // «Талдау» үстелі — оң жақ қабырға бойында, бөлмеге (−X) қарап тұр
+  { id: "centrifuge", glb: "lab_centrifuge", target: [3.88, 0.93, 1.75], rotY: -Math.PI / 2, prefix: "Anal_Centrifuge_" },
+  { id: "calorimeter", glb: "bomb_calorimeter", target: [3.88, 0.93, 2.25], rotY: -Math.PI / 2, prefix: "Anal_Calorimeter_" },
+  { id: "mortar", glb: "mortar_pestle_crucible_set", target: [3.88, 0.93, 2.72], rotY: -Math.PI / 2, prefix: "Anal_Mortar_" },
+  { id: "dewar", glb: "dewar_liquid_nitrogen", target: [3.85, 0, 1.2], rotY: -Math.PI / 2, scale: 1.6, prefix: "Anal_Dewar_" },
   { id: "kipp", glb: "kipps_apparatus", target: [-1.7, 0.93, -2.45], scale: 1.1, prefix: "Kipp_" },
   { id: "ghs_bottles", glb: "ghs_reagent_bottles", target: [-0.04, 0.926, 0.33], prefix: "Reagents_" },
 ];
@@ -187,7 +199,7 @@ const LIQUID_NAME = /Liquid|Liq_|_Liq|Electrolyte|KMnO4|Acid|Coolant|Distillate|
 
 /* three.js-тегі «өткізгіш» (transmission) шыны бөлмеде ауыр әрі ішіндегі сұйықтықты жасырады —
  * бөлменің өз шынысындай жеңіл мөлдір материалға ауыстырамыз */
-function convertMaterial(mesh) {
+export function convertMaterial(mesh) {
   const src = mesh.material;
   if (!src || !(src.transmission > 0)) return;
   const liquid = LIQUID_NAME.test(mesh.name);
@@ -207,6 +219,43 @@ function convertMaterial(mesh) {
   mesh.material.name = src.name;
   if (!liquid) mesh.castShadow = false;
   src.dispose?.();
+}
+
+/* Жаңа 10 құралға арналған екі зертхана үстелі (шкаф + қара жұмыс беті) */
+const BENCHES = [
+  { name: "Bench_Instruments", x0: -4.2, x1: -3.55, z0: -0.75, z1: 2.75 },
+  { name: "Bench_Analysis", x0: 3.55, x1: 4.2, z0: 1.4, z1: 3.0 },
+];
+function addInstrumentBenches(model) {
+  const body = new THREE.MeshStandardMaterial({ color: 0x24324a, roughness: 0.7, metalness: 0.05 });
+  const top = new THREE.MeshStandardMaterial({ color: 0x1b1f27, roughness: 0.45, metalness: 0.05 });
+  const handle = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.8 });
+  for (const b of BENCHES) {
+    const w = b.x1 - b.x0;
+    const d = b.z1 - b.z0;
+    const cx = (b.x0 + b.x1) / 2;
+    const cz = (b.z0 + b.z1) / 2;
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(w - 0.04, 0.86, d - 0.04), body);
+    cab.position.set(cx, 0.43, cz);
+    cab.name = `${b.name}_Cabinet`;
+    const wt = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d), top);
+    wt.position.set(cx, 0.905, cz);
+    wt.name = `${b.name}_Worktop`;
+    [cab, wt].forEach((m) => {
+      m.castShadow = true;
+      m.receiveShadow = true;
+      model.add(m);
+    });
+    // есік тұтқалары (бөлмеге қараған жағында)
+    const faceX = b.x0 < 0 ? b.x1 - 0.01 : b.x0 + 0.01;
+    const n = Math.max(2, Math.round(d / 0.6));
+    for (let i = 0; i < n; i++) {
+      const h = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.16), handle);
+      h.position.set(faceX, 0.72, b.z0 + ((i + 0.5) * d) / n);
+      h.name = `${b.name}_Handle_${i}`;
+      model.add(h);
+    }
+  }
 }
 
 /* Геометрияның басталу нүктесін түбіне ауыстыру (масштаб түбінен болсын) */
@@ -231,6 +280,7 @@ export async function applyLabUpgrades(model, base = "/models/apparatus/") {
     if (r.status === "fulfilled") loaded.set(files[i], r.value.scene);
   });
 
+  addInstrumentBenches(model);
   const done = [];
   model.updateMatrixWorld(true);
   for (const up of LAB_UPGRADES) {
@@ -267,6 +317,7 @@ export async function applyLabUpgrades(model, base = "/models/apparatus/") {
     group.name = `Upgrade_${up.id}`;
     group.add(obj);
     group.scale.setScalar(up.scale || 1);
+    group.rotation.y = up.rotY || 0;
     group.updateMatrixWorld(true);
     const full = new THREE.Box3().setFromObject(group);
     const alignObj = up.align ? obj.getObjectByName(up.align) : null;

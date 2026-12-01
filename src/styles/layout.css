@@ -1413,3 +1413,102 @@
     max-height: none;
   }
 }
+
+/* ---------- Зертханашы режимі ---------- */
+.chemist-joystick {
+  position: absolute;
+  left: 18px;
+  bottom: 92px;
+  z-index: 12;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.35) 0%, rgba(15, 23, 42, 0.62) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+}
+
+.chemist-joystick.is-active {
+  border-color: #2dd4bf;
+}
+
+.chemist-knob {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: rgba(45, 212, 191, 0.9);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.chemist-actions {
+  position: absolute;
+  right: 12px;
+  bottom: 92px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 60%;
+}
+
+.chemist-actions button {
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background-color: rgba(15, 23, 42, 0.82);
+  color: #f8fafc;
+  font-size: 0.84rem;
+  font-weight: 700;
+  min-height: 40px;
+}
+
+.chemist-actions button.is-primary {
+  background-color: #0d9488;
+  border-color: #2dd4bf;
+}
+
+.chemist-actions button:disabled {
+  opacity: 0.5;
+}
+
+.chemist-tip,
+.chemist-loading {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background-color: rgba(15, 23, 42, 0.75);
+  color: #e2e8f0;
+  font-size: 0.76rem;
+}
+
+.chemist-loading:empty {
+  display: none;
+}
+
+.chemist-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 12;
+}
+
+@media (max-width: 720px) {
+  .chemist-joystick {
+    width: 92px;
+    height: 92px;
+    bottom: 110px;
+  }
+  .chemist-actions {
+    bottom: 110px;
+  }
+  .chemist-actions button {
+    font-size: 0.76rem;
+    padding: 7px 10px;
+  }
+}

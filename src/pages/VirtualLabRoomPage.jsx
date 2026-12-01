@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { BatteryCharging, Droplets, Flame, FlaskConical, Hand, Info, ListChecks, Pause, Play, RotateCcw } from "lucide-react";
+import { BatteryCharging, Droplets, Eye, Flame, FlaskConical, Hand, Info, ListChecks, Pause, PersonStanding, Play, RotateCcw } from "lucide-react";
 import LabRoom3DStage from "../components/three/LabRoom3DStage.jsx";
 import { hasWebGL2 } from "../components/three/safeRenderer.js";
 import LottieBadge from "../components/common/LottieBadge.jsx";
@@ -168,6 +168,10 @@ export default function VirtualLabRoomPage({
   const [manualResetId, setManualResetId] = useState(0);
   // Апараттарды жалғау
   const [gasTube, setGasTube] = useState(false);
+  // «Зертханашы» режимі: бөлмеде 3D химик болып жүру
+  const [chemistMode, setChemistMode] = useState(false);
+  const [chemistNote, setChemistNote] = useState("");
+  const noteTimer = useRef(0);
   const [burnerOn, setBurnerOn] = useState(true);
   const [florenceOnTripod, setFlorenceOnTripod] = useState(true);
   const [galvanicWires, setGalvanicWires] = useState({ zn: false, cu: false });
@@ -536,7 +540,7 @@ export default function VirtualLabRoomPage({
   };
 
   /* Реакцияны 3D-де «ойнату»: реактивтерді кезекпен құю → араластыру → нәтиже */
-  const playReaction = (res, reactantIds) => {
+  const playReaction = (res, reactantIds, opts = {}) => {
     const vis = res.visuals || {};
     const pours = makePours(reactantIds);
     let resultLabel = "Көрінетін өзгеріс жоқ — ион алмасу реакциясы жүрмейді";
@@ -556,6 +560,7 @@ export default function VirtualLabRoomPage({
       finalColor: vis.final_color,
       precipitate: vis.precipitate,
       gas: vis.gas,
+      fromChemist: Boolean(opts.fromChemist), // зертханашы өз колбасынан құяды
     });
     pendingReaction.current = res;
     // Колба тартпа шкафта тұр — камераны сонда апарамыз
@@ -569,6 +574,47 @@ export default function VirtualLabRoomPage({
     pendingReaction.current = null;
     setIsPouring(false);
   }
+
+  const showNote = (text) => {
+    setChemistNote(text);
+    clearTimeout(noteTimer.current);
+    noteTimer.current = setTimeout(() => setChemistNote(""), 6000);
+  };
+
+  /* Зертханашының әрекеттері → бұрынғы химиялық логика */
+  const handleChemistAction = (kind) => {
+    if (kind === "pour") {
+      if (!resolveMixture || selectedReagents.length < 2 || isPouring) {
+        showNote("Колбаға кемінде 2 реактив керек — оң жақтағы тізімнен таңдаңыз");
+        return;
+      }
+      if (workbenchTab !== "mixer") setWorkbenchTab("mixer");
+      const res = resolveMixture(selectedReagents, { heated: heatEnabled });
+      setLastReaction(null);
+      playReaction(res, selectedReagents, { fromChemist: true });
+      setJournalLog((prev) => [{ time: nowTime(), title: res.title_kk, eq: res.equation_molecular }, ...prev.slice(0, 9)]);
+    } else if (kind === "drip") {
+      if (workbenchTab !== "titration") setWorkbenchTab("titration");
+      setAddedTitrantMl((v) => Math.min(50, Number((v + 1).toFixed(2))));
+      showNote("Бюретка шүмегі ашылды: +1.0 мл титрант. Колбаны шайқап, түсін бақылаңыз.");
+    } else if (kind === "burner") {
+      if (workbenchTab !== "flame") setWorkbenchTab("flame");
+      setBurnerOn((v) => !v);
+    } else if (kind === "wires") {
+      if (workbenchTab !== "galvanic") setWorkbenchTab("galvanic");
+      setGalvanicWires((w) => (w.zn && w.cu ? { zn: false, cu: false } : { zn: true, cu: true }));
+    } else if (kind === "bridge") {
+      if (workbenchTab !== "galvanic") setWorkbenchTab("galvanic");
+      setSaltBridge((v) => !v);
+    } else if (kind === "inspect") {
+      showNote("Мениск көз деңгейінде тексерілді: мөлдір ерітіндіде — төменгі жиегі, күңгірт ерітіндіде (KMnO₄) — жоғарғы жиегі бойынша оқылады.");
+    } else if (kind === "weigh") {
+      showNote("Таразы: есігі жабылып, «Tare» басылды (0.0000 г). Сағат әйнегіндегі кристалдар: 12.4805 г.");
+    } else if (kind === "study") {
+      const st = LAB_STATIONS.find((x) => x.id === activeStation);
+      showNote(st ? `${st.title_kk}: ${st.desc_kk}` : "Құралдарды мұқият қарап шықтыңыз.");
+    }
+  };
 
   const handleExecuteReaction = () => {
     if (!resolveMixture || selectedReagents.length < 2 || isPouring) return;
@@ -611,7 +657,30 @@ export default function VirtualLabRoomPage({
             <p>Оң жақтан жұмыс түрін таңдаңыз — жасаған әрекетіңіз 3D зертханада сол сәтте көрінеді.</p>
           </div>
         </div>
-        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+          <div className="seg-track" role="tablist" aria-label="Зертханада жұмыс істеу тәсілі">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!chemistMode}
+              className={`seg-btn ${!chemistMode ? "is-active" : ""}`}
+              onClick={() => setChemistMode(false)}
+            >
+              <Eye size={15} /> Бақылаушы
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={chemistMode}
+              className={`seg-btn ${chemistMode ? "is-active" : ""}`}
+              onClick={() => {
+                setChemistMode(true);
+                setManualMode(false);
+              }}
+            >
+              <PersonStanding size={15} /> Зертханашы болу
+            </button>
+          </div>
           <button
             type="button"
             className={`btn-secondary ${showHotspots ? "is-active" : ""}`}
@@ -640,7 +709,9 @@ export default function VirtualLabRoomPage({
             onToggleHeat={handleToggleHeat}
             onStopcockHold={handleStopcockHold}
             onConnect={handleConnect}
-            caption={stageCaption}
+            chemistMode={chemistMode}
+            onChemistAction={handleChemistAction}
+            caption={chemistNote || stageCaption}
             showLabels={showHotspots}
           />
 
@@ -725,6 +796,19 @@ export default function VirtualLabRoomPage({
             })}
           </div>
 
+          {chemistMode && (
+            <div className="lab-howto chemist-howto">
+              <div className="lab-howto-title">
+                <Info size={15} /> Зертханашы режимі
+              </div>
+              <ol>
+                <li>Жүру: W A S D / бағыттауыш пернелер, 3D-дегі джойстик немесе еденді түрту.</li>
+                <li>Жұмыс орнын (жоғарғы жолақ немесе 3D-дегі құрал) таңдасаңыз — зертханашы соның алдына өзі барады.</li>
+                <li>«Колбаны алу» — колбаны қолына алады; тартпа шкафта «Колбадан құю» — таңдалған реактивтерді құйып, реакция жүреді.</li>
+                <li>Әр жұмыс орнында өз әрекеттері бар: тамызу, жанарғы, сымдар, таразы. Камераны тінтуірмен айналдыруға болады.</li>
+              </ol>
+            </div>
+          )}
           <div className="lab-howto">
             <div className="lab-howto-title">
               <Info size={15} /> Не істеу керек

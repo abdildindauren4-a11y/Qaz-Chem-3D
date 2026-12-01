@@ -6,6 +6,17 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { LAB_STATIONS } from "./labStations.js";
 import { applyLabUpgrades, drawLiveDisplay, makeLiveDisplay } from "./labUpgrades.js";
 import { installPeriodicPoster } from "./periodicPoster.js";
+import { convertMaterial } from "./labUpgrades.js";
+import {
+  chemistFlaskMouth,
+  chemistWalkTo,
+  chemistWalkToStation,
+  loadChemist,
+  nearestStation,
+  playChemistAction,
+  setChemistFlaskColor,
+  updateChemist,
+} from "./labChemist.js";
 import {
   connectionDragEnd,
   connectionDragMove,
@@ -77,6 +88,9 @@ export default function LabRoom3DStage({
   onToggleHeat,
   onStopcockHold,
   onConnect,
+  // «Зертханашы» режимі: бөлмеде жүретін 3D химик
+  chemistMode = false,
+  onChemistAction,
   caption = "",
   showLabels = true,
   compactHud = false,
@@ -87,6 +101,10 @@ export default function LabRoom3DStage({
   const selectRef = useRef(onSelectStation);
   const pourDoneRef = useRef(onPourDone);
   const manualRef = useRef({ manualMode, onManualPour, onToggleHeat, onStopcockHold, onConnect });
+  const chemistRef = useRef({ chemistMode, onChemistAction });
+  useEffect(() => {
+    chemistRef.current = { chemistMode, onChemistAction };
+  }, [chemistMode, onChemistAction]);
   useEffect(() => {
     selectRef.current = onSelectStation;
     pourDoneRef.current = onPourDone;
@@ -98,6 +116,7 @@ export default function LabRoom3DStage({
   const [readoutCoords, setReadoutCoords] = useState({});
   const [grabHints, setGrabHints] = useState([]);
   const [liveCaption, setLiveCaption] = useState("");
+  const [chemistUi, setChemistUi] = useState({ status: "off", near: null, holding: false, busy: false });
 
   /* ---------------- Сахнаны бір рет құру ---------------- */
   useEffect(() => {
@@ -255,6 +274,8 @@ export default function LabRoom3DStage({
       anchors: {},
       setCaption: setLiveCaption,
       onPourDone: () => pourDoneRef.current && pourDoneRef.current(),
+      scene,
+      chemist: null,
       manualRef,
       drag: null, // { type: "tube"|"flask", ... }
       shake: 0, // шайқау қарқыны (0–1+)
@@ -301,6 +322,10 @@ export default function LabRoom3DStage({
         L.meshes = meshMap;
         // қабырғадағы Менделеев кестесі — жазуы бар шынайы плакат
         installPeriodicPoster(model, renderer);
+        L.stools = [];
+        model.traverse((o) => {
+          if (/^Stool_/.test(o.name)) L.stools.push(o);
+        });
 
         // Әр сынауықты (шыны + сұйықтық) бір топқа жинаймыз — оны көтеріп, апарып, еңкейтіп құюға болады
         L.tubes = M.tubes.map((liqName, i) => {
@@ -565,7 +590,10 @@ export default function LabRoom3DStage({
       [/Bunsen|Tripod|Florence/, "Station_FlameBunsen"],
       [/Balance|Volumetric/, "Station_Analytical"],
       [/Galvanic|Electrode/, "Station_Electrochem"],
-      [/Dist_/, "Station_Distillation"],
+      [/Dist_|Kipp_/, "Station_Distillation"],
+      [/Instr_|Bench_Instruments/, "Station_Instruments"],
+      [/Anal_|Bench_Analysis/, "Station_Analysis"],
+      [/^PT_/, "Station_PeriodicTable"],
     ];
     const onPointerUp = (e) => {
       const wasDrag = L.drag && L.drag.type !== "stopcock";
@@ -581,10 +609,17 @@ export default function LabRoom3DStage({
         manualRef.current.onToggleHeat?.();
         return;
       }
+      const chem = chemistRef.current.chemistMode && L.chemist;
       for (const hit of hitsUp) {
         const nm = hit.object?.name || "";
+        // Зертханашы: еденді түртсе — сол жерге барады
+        if (chem && /Floor|Rug/i.test(nm)) {
+          chemistWalkTo(L.chemist, hit.point.x, hit.point.z);
+          break;
+        }
         const found = STATION_BY_NAME.find(([re]) => re.test(nm));
         if (found) {
+          if (chem) chemistWalkToStation(L.chemist, found[1]);
           if (selectRef.current) selectRef.current(found[1]);
           break;
         }
@@ -594,6 +629,20 @@ export default function LabRoom3DStage({
     renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
     renderer.domElement.addEventListener("pointercancel", endDrag);
+
+    // Зертханашы: WASD / бағыттауыш пернелер
+    const KEYMAP = { KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right" };
+    const onKey = (e) => {
+      if (!chemistRef.current.chemistMode || !L.chemist) return;
+      if (/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName || "")) return;
+      const k = KEYMAP[e.code];
+      if (!k) return;
+      e.preventDefault();
+      if (e.type === "keydown") L.chemist.keys.add(k);
+      else L.chemist.keys.delete(k);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKey);
 
     /* ---------------- Анимация циклі ---------------- */
     let rafId = 0;
@@ -619,6 +668,20 @@ export default function LabRoom3DStage({
         camera.position.lerpVectors(fl.startPos, fl.endPos, ease);
         controls.target.lerpVectors(fl.startTarget, fl.endTarget, ease);
         if (fl.progress >= 1) L.flight = null;
+      }
+
+      // Зертханашы: жүріс/анимация және камераның артынан еруі
+      const CH = L.chemist;
+      if (CH && chemistRef.current.chemistMode) {
+        updateChemist(CH, dt, camera);
+        if (!L.flight) {
+          // камера кейіпкердің соңынан көлденеңінен ереді (биіктігі мен бұрышын оқушы өзі басқарады)
+          const want = CH.pos.clone().add(new THREE.Vector3(0, 1.25, 0));
+          const delta = want.sub(controls.target).multiplyScalar(Math.min(1, dt * 6));
+          delta.y = 0;
+          controls.target.add(delta);
+          camera.position.add(delta);
+        }
       }
 
       if (L.colors.reaction) {
@@ -920,6 +983,14 @@ export default function LabRoom3DStage({
             if (pos) grabs.push({ id: "flask", kind: "target", ...pos });
           }
         }
+        if (CH && chemistRef.current.chemistMode) {
+          const ui = { status: "ready", near: nearestStation(CH), holding: CH.flask.visible, busy: Boolean(CH.busy) };
+          const uk = JSON.stringify(ui);
+          if (uk !== L.chemUiKey) {
+            L.chemUiKey = uk;
+            setChemistUi(ui);
+          }
+        }
         // Камера қозғалмаса, React-ті қайта сызбаймыз (әлсіз тақталарда маңызды)
         const key = JSON.stringify([pins, readouts, grabs], (k, v) => (typeof v === "number" ? Math.round(v) : v));
         if (key !== L.overlayKey) {
@@ -949,6 +1020,8 @@ export default function LabRoom3DStage({
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       renderer.domElement.removeEventListener("pointercancel", endDrag);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKey);
       cancelAnimationFrame(rafId);
       controls.dispose();
       renderer.dispose();
@@ -962,6 +1035,22 @@ export default function LabRoom3DStage({
     if (!L) return;
     // Құю жүріп жатқанда басқа жұмыс орнына ауысса — анимацияны бірден аяқтаймыз
     if (L.pour && activeStation !== "Station_FumeHood") finishPour(L);
+    if (chemistMode && L.chemist) {
+      const C = L.chemist;
+      // жеткенде камера 3/4 бұрышқа бұрылады — қолдар мен құйғаны көрінеді
+      chemistWalkToStation(C, activeStation, () => {
+        const f = new THREE.Vector3(Math.sin(C.heading), 0, Math.cos(C.heading));
+        const r = new THREE.Vector3(-f.z, 0, f.x);
+        L.flight = {
+          progress: 0,
+          startPos: L.camera.position.clone(),
+          endPos: C.pos.clone().addScaledVector(f, -1.25).addScaledVector(r, 1.35).setY(1.85),
+          startTarget: L.controls.target.clone(),
+          endTarget: C.pos.clone().addScaledVector(f, 0.35).setY(1.15),
+        };
+      });
+      return;
+    }
     const station = LAB_STATIONS.find((s) => s.id === activeStation) || LAB_STATIONS[0];
     L.flight = {
       progress: 0,
@@ -970,7 +1059,80 @@ export default function LabRoom3DStage({
       startTarget: L.controls.target.clone(),
       endTarget: new THREE.Vector3(...station.target),
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeStation]);
+
+  /* ---------------- Зертханашы режимін қосу / өшіру ---------------- */
+  useEffect(() => {
+    const L = live.current;
+    if (!L || loadStatus !== "ready") return undefined;
+    let cancelled = false;
+    const enter = (C) => {
+      if (cancelled) return;
+      C.root.visible = true;
+      C.flask.visible = C.holding;
+      L.stools.forEach((o) => (o.visible = false)); // орындықтар жүруге кедергі
+      // камера кейіпкердің артына барады
+      L.flight = {
+        progress: 0,
+        startPos: L.camera.position.clone(),
+        // оң иықтың үстінен (колба мен қолдар көрініп тұрады)
+        endPos: new THREE.Vector3(
+          C.pos.x - Math.sin(C.heading) * 2.2 - Math.cos(C.heading) * 0.75,
+          2.05,
+          C.pos.z - Math.cos(C.heading) * 2.2 + Math.sin(C.heading) * 0.75
+        ),
+        startTarget: L.controls.target.clone(),
+        endTarget: C.pos.clone().add(new THREE.Vector3(0, 1.25, 0)),
+      };
+      setChemistUi({ status: "ready", near: nearestStation(C), holding: C.flask.visible, busy: false });
+    };
+    if (chemistMode) {
+      if (L.chemist) enter(L.chemist);
+      else {
+        setChemistUi((u) => ({ ...u, status: "loading" }));
+        loadChemist(L.scene, convertMaterial)
+          .then((C) => {
+            if (!live.current) return;
+            L.chemist = C;
+            enter(C);
+          })
+          .catch(() => setChemistUi((u) => ({ ...u, status: "error" })));
+      }
+    } else if (L.chemist) {
+      L.chemist.root.visible = false;
+      L.chemist.flask.visible = false;
+      L.chemist.keys.clear();
+      L.chemist.move.set(0, 0);
+      L.stools.forEach((o) => (o.visible = true));
+      setChemistUi((u) => ({ ...u, status: "off" }));
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [chemistMode, loadStatus]);
+
+  /* Зертханашының әрекеттері (батырмалар) */
+  const doChemist = (kind) => {
+    const L = live.current;
+    const C = L?.chemist;
+    if (!C || C.busy) return;
+    const emit = (k) => chemistRef.current.onChemistAction?.(k);
+    if (kind === "grab") {
+      playChemistAction(C, "grab", {
+        onPeak: () => {
+          C.holding = !C.flask.visible;
+          C.flask.visible = C.holding;
+        },
+      });
+    } else if (kind === "inspect") {
+      playChemistAction(C, "inspect", { onPeak: () => emit("inspect") });
+    } else if (kind === "pour") {
+      emit("pour"); // бет pourEvent жібереді → төмендегі құю оқиғасы анимацияны бастайды
+    } else {
+      playChemistAction(C, "grab", { onPeak: () => emit(kind) });
+    }
+  };
 
   /* ---------------- Мақсатты күй ---------------- */
   useEffect(() => {
@@ -989,8 +1151,9 @@ export default function LabRoom3DStage({
     const pours = pourEvent.pours || [];
     // Әр реактив үшін: сынауықты алу → колбаның үстінде еңкейту → құю (сынауық сосын өзі орнына қайтады)
     const phases = [];
+    const fromChemist = Boolean(pourEvent.fromChemist && L.chemist?.flask.visible);
     pours.forEach((p, i) => {
-      const hasTube = Boolean(L.tubes[i]);
+      const hasTube = Boolean(L.tubes[i]) && !fromChemist;
       if (hasTube) {
         phases.push({ type: "fetch", tube: i, label: `${p.formula || "Реактив"} бар сынауық алынды`, dur: 0.95 });
         phases.push({ type: "tilt", tube: i, label: p.label, dur: 0.45 });
@@ -999,6 +1162,14 @@ export default function LabRoom3DStage({
     });
     phases.push({ type: "mix", label: pourEvent.mixLabel || "Ерітінділер араласуда…", dur: 0.9 });
     phases.push({ type: "result", label: pourEvent.resultLabel || "Реакция аяқталды", dur: 2.6 });
+    if (fromChemist) {
+      const C = L.chemist;
+      const total = phases.reduce((a, ph) => a + ph.dur, 0) - 2.4;
+      const ac = L.anchors.reactionCenter;
+      C.pourTarget = ac ? new THREE.Vector3(ac.x, (L.anchors.flaskTop || 1.25) + 0.06, ac.z) : null;
+      setChemistFlaskColor(C, blendColors(pours.map((p) => p.color)).getStyle());
+      playChemistAction(C, "pour", { duration: Math.max(2.5, total), onDone: () => (C.pourTarget = null) });
+    }
     // keepContents: колбада бұрыннан ерітінді бар (хаттаманың келесі қадамы) — үстіне қосамыз
     const keep = Boolean(pourEvent.keepContents);
     const startLevel = keep ? L.cur.reactionLevel : 0.12;
@@ -1132,6 +1303,11 @@ export default function LabRoom3DStage({
           </>
         )}
 
+        {/* Зертханашы: джойстик пен әрекет батырмалары */}
+        {chemistMode && !compactHud && (
+          <ChemistControls ui={chemistUi} live={live} onAction={doChemist} />
+        )}
+
         <div className="stage-hud-bottom">
           <div className={`lab-hud-caption ${liveCaption ? "is-live" : ""}`} aria-live="polite">
             <div className="lab-hud-caption-title">
@@ -1154,6 +1330,88 @@ export default function LabRoom3DStage({
         </div>
       </div>
     </div>
+  );
+}
+
+/* ---------------- Зертханашы басқаруы ---------------- */
+
+const STATION_ACTIONS = {
+  Station_FumeHood: [{ kind: "pour", label: "Колбадан құю (реакция)", needFlask: true }],
+  Station_Titration: [{ kind: "drip", label: "Бюреткадан 1 мл тамызу" }],
+  Station_FlameBunsen: [{ kind: "burner", label: "Жанарғыны жағу / сөндіру" }],
+  Station_Electrochem: [
+    { kind: "wires", label: "Сымдарды жалғау / ажырату" },
+    { kind: "bridge", label: "Тұз көпірін қою / алу" },
+  ],
+  Station_Analytical: [{ kind: "weigh", label: "Таразыда өлшеу" }],
+  Station_Instruments: [{ kind: "study", label: "Аспаптарды зерттеу" }],
+  Station_Analysis: [{ kind: "study", label: "Аспаптарды зерттеу" }],
+  Station_PeriodicTable: [{ kind: "study", label: "Кестені оқу" }],
+};
+
+function ChemistControls({ ui, live, onAction }) {
+  const padRef = useRef(null);
+  const [knob, setKnob] = useState({ x: 0, y: 0, active: false });
+  const setMove = (x, y) => {
+    const C = live.current?.chemist;
+    if (C) C.move.set(x, y);
+  };
+  const handle = (e) => {
+    const r = padRef.current.getBoundingClientRect();
+    const R = r.width / 2;
+    let x = (e.clientX - (r.left + R)) / R;
+    let y = -(e.clientY - (r.top + R)) / R;
+    const l = Math.hypot(x, y);
+    if (l > 1) {
+      x /= l;
+      y /= l;
+    }
+    setKnob({ x, y, active: true });
+    setMove(x, y);
+  };
+  const end = () => {
+    setKnob({ x: 0, y: 0, active: false });
+    setMove(0, 0);
+  };
+  if (ui.status === "loading" || ui.status === "off") {
+    return <div className="chemist-loading">{ui.status === "loading" ? "Зертханашы жүктелуде…" : ""}</div>;
+  }
+  if (ui.status === "error") return <div className="chemist-loading">Зертханашы моделі жүктелмеді</div>;
+  const extra = (STATION_ACTIONS[ui.near] || []).filter((a) => !a.needFlask || ui.holding);
+  return (
+    <>
+      <div
+        ref={padRef}
+        className={`chemist-joystick ${knob.active ? "is-active" : ""}`}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+          handle(e);
+        }}
+        onPointerMove={(e) => knob.active && handle(e)}
+        onPointerUp={end}
+        onPointerCancel={end}
+        aria-label="Джойстик: зертханашыны жүргізу"
+        role="application"
+      >
+        <span className="chemist-knob" style={{ transform: `translate(${knob.x * 34}px, ${-knob.y * 34}px)` }} />
+      </div>
+      <div className="chemist-actions" role="toolbar" aria-label="Зертханашы әрекеттері">
+        <button type="button" disabled={ui.busy} onClick={() => onAction("grab")}>
+          {ui.holding ? "🧪 Колбаны қою" : "✋ Колбаны алу"}
+        </button>
+        {ui.holding && (
+          <button type="button" disabled={ui.busy} onClick={() => onAction("inspect")}>
+            👁 Менискті тексеру
+          </button>
+        )}
+        {extra.map((a) => (
+          <button key={a.kind} type="button" className="is-primary" disabled={ui.busy} onClick={() => onAction(a.kind)}>
+            {a.label}
+          </button>
+        ))}
+        {!ui.near && <span className="chemist-tip">Жұмыс орнына барыңыз — әрекеттер пайда болады</span>}
+      </div>
+    </>
   );
 }
 
@@ -1263,9 +1521,21 @@ function updatePour(L, dt) {
         sz = mouth.z;
       }
       const fade = Math.min(1, P.t / 0.15) * Math.min(1, Math.max(0, ph.dur - P.t) / 0.15);
+      const cm = P.final.fromChemist ? chemistFlaskMouth(L.chemist) : null;
       L.stream.visible = fade > 0.05;
-      L.stream.scale.set(Math.max(0.05, fade), Math.max(0.01, top - surface), Math.max(0.05, fade));
-      L.stream.position.set(sx, (top + surface) / 2, sz);
+      if (cm) {
+        // зертханашы колбасынан — қиғаш ағын
+        const to = new THREE.Vector3(a.reactionCenter.x, surface, a.reactionCenter.z);
+        const dir = to.clone().sub(cm);
+        const len = Math.max(0.01, dir.length());
+        L.stream.position.copy(cm).addScaledVector(dir, 0.5);
+        L.stream.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+        L.stream.scale.set(Math.max(0.05, fade), len, Math.max(0.05, fade));
+      } else {
+        L.stream.quaternion.identity();
+        L.stream.scale.set(Math.max(0.05, fade), Math.max(0.01, top - surface), Math.max(0.05, fade));
+        L.stream.position.set(sx, (top + surface) / 2, sz);
+      }
       L.streamMat.color.set(ph.color || "#e0f2fe");
     }
   } else {
