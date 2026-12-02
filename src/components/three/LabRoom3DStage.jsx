@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { createSafeRenderer } from "./safeRenderer.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { LAB_STATIONS } from "./labStations.js";
 import { applyLabUpgrades, drawLiveDisplay, makeLiveDisplay } from "./labUpgrades.js";
 import { installPeriodicPoster } from "./periodicPoster.js";
@@ -144,6 +145,22 @@ export default function LabRoom3DStage({
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
+    // Шағылысу ортасы тек сапалы (Blender HDRI-мен жасалған) модельдерге: шыны мен металл жылтырайды,
+    // ал бөлменің өз қабырғалары мен үстелдері ағарып кетпейді
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+    const applyEnv = (root, intensity = 0.85) =>
+      root.traverse((o) => {
+        if (!o.isMesh || !o.material) return;
+        [].concat(o.material).forEach((m) => {
+          if (!("envMap" in m)) return;
+          m.envMap = envTex;
+          m.envMapIntensity = intensity;
+          m.needsUpdate = true;
+        });
+      });
+
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0.15, 1.15, -0.45);
     controls.enableDamping = true;
@@ -276,6 +293,7 @@ export default function LabRoom3DStage({
       onPourDone: () => pourDoneRef.current && pourDoneRef.current(),
       scene,
       chemist: null,
+      applyEnv,
       manualRef,
       drag: null, // { type: "tube"|"flask", ... }
       shake: 0, // шайқау қарқыны (0–1+)
@@ -322,6 +340,9 @@ export default function LabRoom3DStage({
         L.meshes = meshMap;
         // қабырғадағы Менделеев кестесі — жазуы бар шынайы плакат
         installPeriodicPoster(model, renderer);
+        model.traverse((o) => {
+          if (o.isMesh && o.userData.upgraded) applyEnv(o);
+        });
         L.stools = [];
         model.traverse((o) => {
           if (/^Stool_/.test(o.name)) L.stools.push(o);
@@ -962,7 +983,8 @@ export default function LabRoom3DStage({
             const q = project(flr.position.x, flr.position.y + 0.25, flr.position.z);
             if (q) grabs.push({ id: "florence", kind: "tube", label: "колбаны жылжыт", ...q });
             const base = L.meshes.Apparatus_BunsenBase;
-            const qb = base && project(base.position.x, base.position.y + 0.02, base.position.z + 0.04);
+            const bw = base && base.getWorldPosition(new THREE.Vector3());
+            const qb = bw && project(bw.x, bw.y + 0.02, bw.z + 0.04);
             if (qb) grabs.push({ id: "burner", kind: "target", label: Tc.burnerOn ? "🔥 түртсең — сөнеді" : "🔥 түртіп жақ", ...qb });
           }
         }
@@ -1024,6 +1046,7 @@ export default function LabRoom3DStage({
       window.removeEventListener("keyup", onKey);
       cancelAnimationFrame(rafId);
       controls.dispose();
+      envTex.dispose();
       renderer.dispose();
       live.current = null;
     };
@@ -1095,6 +1118,8 @@ export default function LabRoom3DStage({
           .then((C) => {
             if (!live.current) return;
             L.chemist = C;
+            L.applyEnv(C.root, 0.6);
+            L.applyEnv(C.flask);
             enter(C);
           })
           .catch(() => setChemistUi((u) => ({ ...u, status: "error" })));

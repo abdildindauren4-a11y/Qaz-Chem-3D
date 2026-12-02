@@ -178,6 +178,21 @@ export const LAB_UPGRADES = [
     rename: { Boiling_Liquid: "Dist_BoilingLiquid", Distillate_Pure: "Dist_Distillate", Condenser_WaterJacket: "Dist_CondenserOuter" },
     prefix: "Dist_",
   },
+  {
+    // Бунзен үстіндегі сфералық колба: Либих жинағындағы дөңгелек түпті колба
+    id: "florence",
+    glb: "liebig_distillation",
+    target: [-0.38, 1.248, 0.5],
+    align: "Boiling_RBF",
+    scale: 1.6,
+    keepOnly: ["Boiling_RBF", "Boiling_Liquid"],
+    hide: ["Active_FlorenceFlask", "Active_FlorenceLiquid"],
+    rename: { Boiling_RBF: "Active_FlorenceFlask", Boiling_Liquid: "Active_FlorenceLiquid" },
+    tint: { Boiling_Liquid: "#5bb8f0" }, // бұрынғыдай көгілдір су ерітіндісі
+    // колбаны штативтен алып-қоюға болады — бөліктер бөлменің өз координатасында болуы керек
+    toRoomSpace: true,
+    prefix: "Florence_",
+  },
   // Жаңа құралдар (бөлмеде бұрын болмаған)
   // «Аспаптар» үстелі — сол жақ қабырға бойында, бөлмеге (+X) қарап тұр
   { id: "hoffmann", glb: "hoffmann_voltameter", target: [-3.86, 0.93, -0.35], rotY: Math.PI / 2, prefix: "Instr_Hoffmann_" },
@@ -288,6 +303,13 @@ export async function applyLabUpgrades(model, base = "/models/apparatus/") {
     if (!src) continue; // жүктелмеді — ескі құрал қалады
     const obj = src.clone(true);
 
+    if (up.keepOnly) {
+      const drop = [];
+      obj.traverse((o) => {
+        if (o.isMesh && !up.keepOnly.includes(o.name)) drop.push(o);
+      });
+      drop.forEach((o) => o.removeFromParent());
+    }
     (up.remove || []).forEach((n) => {
       const m = obj.getObjectByName(n);
       if (m) m.removeFromParent();
@@ -339,6 +361,7 @@ export async function applyLabUpgrades(model, base = "/models/apparatus/") {
       o.castShadow = true;
       o.receiveShadow = true;
       convertMaterial(o);
+      if (up.tint?.[o.name] && o.material?.color) o.material.color.set(up.tint[o.name]);
       let name = (up.rename || {})[o.name];
       if (!name && up.renameRe) {
         for (const [re, rep] of up.renameRe) {
@@ -351,10 +374,92 @@ export async function applyLabUpgrades(model, base = "/models/apparatus/") {
       o.name = name || `${up.prefix || ""}${o.name}`;
     });
     model.add(group);
+    if (up.toRoomSpace) {
+      model.updateMatrixWorld(true);
+      const parts = [];
+      obj.traverse((o) => {
+        if (o.isMesh) parts.push(o);
+      });
+      parts.forEach((o) => model.attach(o));
+      group.removeFromParent();
+    }
     done.push(up.id);
+  }
+  // Сөрелер мен шкафтағы 32 қарапайым бөтелкені сапалы GHS бөтелкелерімен ауыстыру
+  const ghs = loaded.get("ghs_reagent_bottles");
+  if (ghs) {
+    model.updateMatrixWorld(true);
+    if (replaceBottles(model, ghs)) done.push("bottles");
   }
   model.updateMatrixWorld(true);
   return done;
+}
+
+/* GHS жинағынан үш бөлек бөтелке үлгісін (H₂SO₄, CuSO₄, KMnO₄) жасап, ескі бөтелкелердің орнына қою.
+ * Әр жаңа бөтелке ескісінің биіктігіне масштабталып, затбелгісі бөлмеге қарап тұрады. */
+function replaceBottles(model, ghsScene) {
+  const kinds = ["H2SO4", "CuSO4", "KMnO4"];
+  const templates = [];
+  ghsScene.updateMatrixWorld(true);
+  for (const k of kinds) {
+    const g = new THREE.Group();
+    ghsScene.traverse((o) => {
+      if (o.isMesh && new RegExp(`_${k}(_\\d+)?$`).test(o.name)) {
+        const m = o.clone();
+        m.applyMatrix4(o.matrixWorld.clone().multiply(o.matrix.clone().invert()));
+        g.add(m);
+      }
+    });
+    if (!g.children.length) continue;
+    const body = g.children.find((c) => c.name === `Bottle_${k}`) || g;
+    const bb = new THREE.Box3().setFromObject(body);
+    const c = bb.getCenter(new THREE.Vector3());
+    g.children.forEach((m) => {
+      m.position.x -= c.x;
+      m.position.z -= c.z;
+      m.position.y -= bb.min.y;
+    });
+    const full = new THREE.Box3().setFromObject(g);
+    g.userData.h = full.max.y - full.min.y;
+    g.traverse((m) => {
+      if (m.isMesh) {
+        convertMaterial(m);
+        m.castShadow = true;
+        m.receiveShadow = true;
+      }
+    });
+    templates.push(g);
+  }
+  if (!templates.length) return false;
+
+  const olds = [];
+  model.traverse((o) => {
+    if (/^(Reagent|Cab)_Bottle_/.test(o.name)) olds.push(o);
+  });
+  const trash = [];
+  model.traverse((o) => {
+    if (/^(Reagent_(Cap|Label)|Cab_Cap)_/.test(o.name)) trash.push(o);
+  });
+  olds.forEach((old, i) => {
+    const bb = new THREE.Box3().setFromObject(old);
+    const c = bb.getCenter(new THREE.Vector3());
+    const t = templates[i % templates.length];
+    const n = t.clone(true);
+    n.name = `Upgrade_Bottle_${i}`;
+    n.scale.setScalar(((bb.max.y - bb.min.y) / t.userData.h) * 1.08);
+    n.position.set(c.x, bb.min.y, c.z);
+    // шкафтағылар (оң қабырға) бөлмеге −X бағытына қарайды; сөредегілер алға (+Z)
+    n.rotation.y = /^Cab_/.test(old.name) ? -Math.PI / 2 : 0;
+    n.traverse((m) => {
+      if (m.isMesh) {
+        m.userData.upgraded = true;
+        m.name = `Shelf_${m.name}_${i}`;
+      }
+    });
+    model.add(n);
+  });
+  [...olds, ...trash].forEach((o) => o.removeFromParent());
+  return true;
 }
 
 /* ------------------------------------------------------------------------------------------------
