@@ -23,6 +23,7 @@ export const LAB_OBSTACLES = [
   [-4.2, -3.55, -0.75, 2.75], // «Аспаптар» үстелі (сол қабырға)
   [3.55, 4.2, 1.4, 3.0], // «Талдау» үстелі (оң қабырға)
   [3.72, 3.98, 1.08, 1.32], // Дьюар ыдысы
+  [-1.25, 1.2, -2.98, -2.56], // құралдар шкафы
 ];
 
 /* Жұмыс орындарының алдындағы тұратын нүкте және қарайтын бағыт (heading: 0 = +Z, π = −Z) */
@@ -34,6 +35,7 @@ export const STAND_POINTS = {
   Station_Electrochem: { x: 0.86, z: 1.22, heading: Math.PI },
   Station_Distillation: { x: -2.6, z: -1.62, heading: Math.PI },
   Station_PeriodicTable: { x: -0.35, z: -1.35, heading: Math.PI },
+  Station_Storage: { x: -0.02, z: -2.12, heading: Math.PI },
   Station_Instruments: { x: -3.12, z: 1.0, heading: -Math.PI / 2 },
   Station_Analysis: { x: 3.1, z: 2.2, heading: Math.PI / 2 },
 };

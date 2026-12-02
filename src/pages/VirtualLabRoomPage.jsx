@@ -5,6 +5,7 @@ import { hasWebGL2 } from "../components/three/safeRenderer.js";
 import LottieBadge from "../components/common/LottieBadge.jsx";
 import QualitativeDetectivePanel from "../components/lab/QualitativeDetectivePanel.jsx";
 import { LAB_STATIONS } from "../components/three/labStations.js";
+import { LAB_TOOLS, LAB_TOOL_IDS, MODE_TOOL_REQUIREMENTS, toolTitle } from "../data/lab/labTools.js";
 import { guidedPourFor, resolveGuidedVisualState, stationForGuidedStep } from "../data/lab/guidedVisualStates.js";
 
 const FLAME_IONS = [
@@ -170,6 +171,15 @@ export default function VirtualLabRoomPage({
   const [gasTube, setGasTube] = useState(false);
   // «Зертханашы» режимі: бөлмеде 3D химик болып жүру
   const [chemistMode, setChemistMode] = useState(false);
+  // Құралдар шкафы: үстелде тұрған құралдар. Әдепкіде үстел бос — керегін шкафтан шығарады.
+  // Хаттамадан келсе — бәрі орнында; «3D Құралдар» бетінен келсе — сол жұмыс орнының құралдары.
+  const [deployedTools, setDeployedTools] = useState(() =>
+    initialProtocolId ? LAB_TOOL_IDS : initialStation ? LAB_TOOLS.filter((t) => t.station === initialStation).map((t) => t.id) : []
+  );
+  const [toolCommand, setToolCommand] = useState(null);
+  const toolSeq = useRef(0);
+  const hasTool = (id) => deployedTools.includes(id);
+  const titrationReady = deployedTools.includes("burette") && deployedTools.includes("titration_flask");
   const [chemistNote, setChemistNote] = useState("");
   const noteTimer = useRef(0);
   const [burnerOn, setBurnerOn] = useState(true);
@@ -278,8 +288,8 @@ export default function VirtualLabRoomPage({
       buretteRemainingRatio: Math.max(0.04, 1 - addedTitrantMl / 50.0),
       buretteColor: "#eef6fb", // титрант (HCl/NaOH) түссіз; хаттама KMnO₄ болса өзі ауыстырады
       phValue: currentTitrationPoint.ph,
-      flameOn: workbenchTab === "flame" && burnerOn,
-      burnerOn: workbenchTab === "flame" && burnerOn,
+      flameOn: workbenchTab === "flame" && burnerOn && deployedTools.includes("bunsen"),
+      burnerOn: workbenchTab === "flame" && burnerOn && deployedTools.includes("bunsen"),
       florenceOnTripod,
       gasTube,
       gasTubeAvailable: workbenchTab === "mixer",
@@ -291,7 +301,7 @@ export default function VirtualLabRoomPage({
       flameColor: activeFlameIon?.hex || "#38bdf8",
       galvanicColors: activeCell ? [ionColor(activeCell.anode?.ion), ionColor(activeCell.cathode?.ion)] : null,
       // ЭҚК тек тізбек толық тұйықталғанда (екі сым + тұз көпірі)
-      voltage: galvanicWires.zn && galvanicWires.cu && saltBridge ? emf : 0,
+      voltage: deployedTools.includes("daniell") && galvanicWires.zn && galvanicWires.cu && saltBridge ? emf : 0,
     };
     if (workbenchTab === "mixer" && manualMode) {
       // Колбаның түсі мен күйін тек саусақпен құйылғандар анықтайды; деңгейді 3D сахнаның өзі есептейді
@@ -338,6 +348,7 @@ export default function VirtualLabRoomPage({
     }
     return state;
   }, [
+    deployedTools,
     reagentById,
     selectedReagents,
     lastReaction,
@@ -393,8 +404,28 @@ export default function VirtualLabRoomPage({
 
   /* ---------- Әрекеттер ---------- */
 
+  /* ---------- Құралдар шкафы ---------- */
+  const requestTools = (ids, deploy = true) => {
+    toolSeq.current += 1;
+    setToolCommand({ seq: toolSeq.current, items: ids.map((id) => ({ id, deploy })) });
+  };
+  const handleToolChange = (id, deployed) => {
+    setDeployedTools((prev) => (deployed ? [...new Set([...prev, id])] : prev.filter((x) => x !== id)));
+    if (!deployed && id === "daniell") setGalvanicWires({ zn: false, cu: false });
+    if (!deployed && (id === "reaction_flask" || id === "scrubber_beaker")) setGasTube(false);
+    if (!deployed && id === "reaction_flask") setLastReaction(null);
+  };
+  const deployAllNow = () => setDeployedTools(LAB_TOOL_IDS);
+  const storeAllNow = () => {
+    setDeployedTools([]);
+    setGalvanicWires({ zn: false, cu: false });
+    setGasTube(false);
+  };
+
   const switchMode = (modeId) => {
     const mode = LAB_MODES.find((m) => m.id === modeId);
+    // хаттамалар дайын құралдармен жүреді
+    if (modeId === "guided") setDeployedTools(LAB_TOOL_IDS);
     setWorkbenchTab(modeId);
     if (modeId !== "titration") setAutoDrip(false);
     if (modeId === "guided") {
@@ -456,6 +487,7 @@ export default function VirtualLabRoomPage({
 
   // Бюретка шүмегін басып тұру — тамшылау (саусақ көтерілгенде тоқтайды)
   const handleStopcockHold = (down) => {
+    if (down && !titrationReady) return;
     if (down) {
       if (workbenchTab !== "titration") switchMode("titration");
       setAutoDrip(true);
@@ -583,6 +615,11 @@ export default function VirtualLabRoomPage({
 
   /* Зертханашының әрекеттері → бұрынғы химиялық логика */
   const handleChemistAction = (kind) => {
+    const need = { pour: "reaction_flask", drip: "burette", burner: "bunsen", wires: "daniell", bridge: "daniell", weigh: "balance" }[kind];
+    if (need && !hasTool(need)) {
+      showNote(`${toolTitle(need)} шкафта тұр — алдымен «Шкаф» орнына барып, оны шығарыңыз.`);
+      return;
+    }
     if (kind === "pour") {
       if (!resolveMixture || selectedReagents.length < 2 || isPouring) {
         showNote("Колбаға кемінде 2 реактив керек — оң жақтағы тізімнен таңдаңыз");
@@ -617,7 +654,7 @@ export default function VirtualLabRoomPage({
   };
 
   const handleExecuteReaction = () => {
-    if (!resolveMixture || selectedReagents.length < 2 || isPouring) return;
+    if (!resolveMixture || selectedReagents.length < 2 || isPouring || !hasTool("reaction_flask")) return;
     const res = resolveMixture(selectedReagents, { heated: heatEnabled });
     setLastReaction(null);
     playReaction(res, selectedReagents);
@@ -626,6 +663,11 @@ export default function VirtualLabRoomPage({
 
   const handleSelectQuickReaction = (rxn) => {
     if (isPouring) return;
+    if (!hasTool("reaction_flask") && !manualMode) {
+      // колба шкафта — алдымен реактивтерді сөреге қоямыз, колба шыққан соң жүргізуге болады
+      setSelectedReagents(rxn.reactants.slice(0, 3));
+      return;
+    }
     const ids = rxn.reactants.slice(0, 3);
     setSelectedReagents(ids);
     if (manualMode) {
@@ -691,6 +733,14 @@ export default function VirtualLabRoomPage({
           <button type="button" className="btn-secondary" onClick={() => setActiveStation("overview")}>
             Бүкіл зертханаға қарау
           </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => (deployedTools.length === LAB_TOOL_IDS.length ? storeAllNow() : deployAllNow())}
+            title="Мұғалімге: барлық құралды бірден үстелге қою немесе шкафқа жинау"
+          >
+            {deployedTools.length === LAB_TOOL_IDS.length ? "Барлығын шкафқа жинау" : "Барлығын үстелге қою"}
+          </button>
         </div>
       </header>
 
@@ -711,6 +761,9 @@ export default function VirtualLabRoomPage({
             onConnect={handleConnect}
             chemistMode={chemistMode}
             onChemistAction={handleChemistAction}
+            deployedTools={deployedTools}
+            toolCommand={toolCommand}
+            onToolChange={handleToolChange}
             caption={chemistNote || stageCaption}
             showLabels={showHotspots}
           />
@@ -809,6 +862,21 @@ export default function VirtualLabRoomPage({
               </ol>
             </div>
           )}
+          {(() => {
+            const missing = (MODE_TOOL_REQUIREMENTS[workbenchTab] || []).filter((id) => !hasTool(id));
+            if (!missing.length) return null;
+            return (
+              <div className="tool-missing" role="status">
+                <strong>Бұл жұмысқа керек құралдар шкафта тұр: {missing.map(toolTitle).join(", ")}.</strong>
+                <button type="button" className="btn-primary" onClick={() => requestTools(missing)}>
+                  {chemistMode ? "Зертханашы әкелсін" : "Шкафтан шығару"}
+                </button>
+                <button type="button" className="btn-secondary" onClick={() => setDeployedTools((p) => [...new Set([...p, ...missing])])}>
+                  Бірден қою
+                </button>
+              </div>
+            );
+          })()}
           <div className="lab-howto">
             <div className="lab-howto-title">
               <Info size={15} /> Не істеу керек
@@ -903,7 +971,7 @@ export default function VirtualLabRoomPage({
                   <button
                     type="button"
                     className="btn-primary"
-                    disabled={selectedReagents.length < 2 || isPouring}
+                    disabled={selectedReagents.length < 2 || isPouring || !hasTool("reaction_flask")}
                     onClick={handleExecuteReaction}
                   >
                     <Play size={16} />
@@ -1057,7 +1125,7 @@ export default function VirtualLabRoomPage({
               <button
                 type="button"
                 className={autoDrip ? "btn-secondary is-active" : "btn-primary"}
-                disabled={addedTitrantMl >= 50}
+                disabled={addedTitrantMl >= 50 || !titrationReady}
                 onClick={() => {
                   setActiveStation("Station_Titration");
                   setAutoDrip((v) => !v);
@@ -1074,6 +1142,7 @@ export default function VirtualLabRoomPage({
                     type="button"
                     className="btn-secondary chem-mono"
                     style={{ padding: "6px 10px", fontSize: "0.8rem" }}
+                    disabled={!titrationReady}
                     onClick={() => setAddedTitrantMl((v) => Math.min(50, Number((v + dv).toFixed(2))))}
                   >
                     +{dv} мл

@@ -8,6 +8,8 @@ import { LAB_STATIONS } from "./labStations.js";
 import { applyLabUpgrades, drawLiveDisplay, makeLiveDisplay } from "./labUpgrades.js";
 import { installPeriodicPoster } from "./periodicPoster.js";
 import { convertMaterial } from "./labUpgrades.js";
+import { buildStorageCabinet, initTools, openStorage, requestToolMove, syncTools, toolShown, updateTools } from "./labStorage.js";
+import { LAB_TOOLS } from "../../data/lab/labTools.js";
 import {
   chemistFlaskMouth,
   chemistWalkTo,
@@ -92,6 +94,10 @@ export default function LabRoom3DStage({
   // «Зертханашы» режимі: бөлмеде жүретін 3D химик
   chemistMode = false,
   onChemistAction,
+  // Құралдар шкафы: қай құралдар үстелде, шығару/қайтару бұйрықтары
+  deployedTools = null,
+  toolCommand = null,
+  onToolChange,
   caption = "",
   showLabels = true,
   compactHud = false,
@@ -106,6 +112,12 @@ export default function LabRoom3DStage({
   useEffect(() => {
     chemistRef.current = { chemistMode, onChemistAction };
   }, [chemistMode, onChemistAction]);
+  const toolRef = useRef({ deployedTools, onToolChange });
+  useEffect(() => {
+    toolRef.current = { deployedTools, onToolChange };
+  }, [deployedTools, onToolChange]);
+  const [storagePanel, setStoragePanel] = useState(false);
+  const [movingTool, setMovingTool] = useState(null);
   useEffect(() => {
     selectRef.current = onSelectStation;
     pourDoneRef.current = onPourDone;
@@ -343,6 +355,10 @@ export default function LabRoom3DStage({
         model.traverse((o) => {
           if (o.isMesh && o.userData.upgraded) applyEnv(o);
         });
+        // құралдар шкафы және шкафтағы құралдар (үстелде тек шығарылғандары тұрады)
+        L.storage = buildStorageCabinet(model);
+        initTools(L, model);
+        if (toolRef.current.deployedTools) syncTools(L, toolRef.current.deployedTools);
         L.stools = [];
         model.traverse((o) => {
           if (/^Stool_/.test(o.name)) L.stools.push(o);
@@ -463,7 +479,7 @@ export default function LabRoom3DStage({
       if (L.pour || !Object.keys(L.meshes).length) return;
       setRay(e);
       const hits = raycaster.intersectObjects(scene.children, true);
-      const first = hits.find((h) => h.object.visible && h.object.name);
+      const first = hits.find((h) => isShown(h.object) && h.object.name);
       const nm = first?.object?.name || "";
 
       // Бюретка шүмегі — басып тұрғанда тамшылайды (кез келген режимде)
@@ -615,13 +631,27 @@ export default function LabRoom3DStage({
       [/Instr_|Bench_Instruments/, "Station_Instruments"],
       [/Anal_|Bench_Analysis/, "Station_Analysis"],
       [/^PT_/, "Station_PeriodicTable"],
+      [/^Storage_/, "Station_Storage"],
     ];
+    // жасырылған (шкафтағы) құралдар басылмасын
+    const isShown = (o) => {
+      for (let p = o; p; p = p.parent) if (!p.visible) return false;
+      return true;
+    };
     const onPointerUp = (e) => {
       const wasDrag = L.drag && L.drag.type !== "stopcock";
       endDrag(e);
       if (wasDrag || Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
       setRay(e);
-      const hitsUp = raycaster.intersectObjects(scene.children, true);
+      const hitsUp = raycaster.intersectObjects(scene.children, true).filter((h) => isShown(h.object));
+      // Шкафты басса — есіктері ашылып, құралдар тізімі шығады
+      if (hitsUp[0] && /^Storage_/.test(hitsUp[0].object.name || "")) {
+        openStorage(L.storage, 8);
+        setStoragePanel(true);
+        if (chemistRef.current.chemistMode && L.chemist) chemistWalkToStation(L.chemist, "Station_Storage");
+        if (selectRef.current) selectRef.current("Station_Storage");
+        return;
+      }
       // Түрту: түтік/сымды ажырату, тұз көпірі, жанарғы
       const upNames = hitsUp.filter((h) => h.object.visible).map((h) => h.object.name || "");
       if (connectionTap(L, upNames.slice(0, 3), targetRef.current, manualRef.current.onConnect)) return;
@@ -690,6 +720,11 @@ export default function LabRoom3DStage({
         controls.target.lerpVectors(fl.startTarget, fl.endTarget, ease);
         if (fl.progress >= 1) L.flight = null;
       }
+
+      // Құралдарды шкафтан шығару / қайтару
+      updateTools(L, dt, chemistRef.current.chemistMode && Boolean(L.chemist?.root.visible), (st) => {
+        if (!chemistRef.current.chemistMode && selectRef.current) selectRef.current(st);
+      });
 
       // Зертханашы: жүріс/анимация және камераның артынан еруі
       const CH = L.chemist;
@@ -936,8 +971,8 @@ export default function LabRoom3DStage({
         const near = (p, d) => p && camera.position.distanceTo(p) < d;
         const readouts = r
           ? {
-              ph: near(r.ph, 2.6) ? project(r.ph.x, r.ph.y, r.ph.z) : null,
-              voltage: near(r.voltage, 2.6) ? project(r.voltage.x, r.voltage.y, r.voltage.z) : null,
+              ph: toolShown(L, "ph_meter") && near(r.ph, 2.6) ? project(r.ph.x, r.ph.y, r.ph.z) : null,
+              voltage: toolShown(L, "daniell") && near(r.voltage, 2.6) ? project(r.voltage.x, r.voltage.y, r.voltage.z) : null,
               heat: near(r.heat, 3.2) ? project(r.heat.x, r.heat.y, r.heat.z) : null,
             }
           : {};
@@ -964,7 +999,7 @@ export default function LabRoom3DStage({
           if (q) grabs.push({ id: "target-terminal", kind: "target", label: L.drag.which === "zn" ? "↓ «−» клемма" : "↓ «+» клемма", ...q });
         }
         if (C && !L.drag) {
-          if (Tc.gasTubeAvailable && !Tc.gasTube && nearCam(C.anchors.gasFrom)) {
+          if (Tc.gasTubeAvailable && !Tc.gasTube && toolShown(L, "reaction_flask") && toolShown(L, "scrubber_beaker") && nearCam(C.anchors.gasFrom)) {
             const q = project(C.anchors.gasFrom.x, C.anchors.gasFrom.y + 0.05, C.anchors.gasFrom.z);
             if (q) grabs.push({ id: "gas", kind: "link", label: "🔗 түтікті стақанға тарт", ...q });
           }
@@ -973,7 +1008,7 @@ export default function LabRoom3DStage({
             ["cu", "⚡ Cu сымы → «+»"],
           ].forEach(([w, label], i) => {
             const p = C.anchors[w];
-            if (p && !(Tc.galvanicWires || {})[w] && nearCam(p, 1.6)) {
+            if (p && toolShown(L, "daniell") && !(Tc.galvanicWires || {})[w] && nearCam(p, 1.6)) {
               const q = project(p.x, p.y + 0.04, p.z);
               if (q) grabs.push({ id: `wire-${w}`, kind: "link", label, x: q.x, y: q.y - i * 24 });
             }
@@ -985,7 +1020,7 @@ export default function LabRoom3DStage({
             const base = L.meshes.Apparatus_BunsenBase;
             const bw = base && base.getWorldPosition(new THREE.Vector3());
             const qb = bw && project(bw.x, bw.y + 0.02, bw.z + 0.04);
-            if (qb) grabs.push({ id: "burner", kind: "target", label: Tc.burnerOn ? "🔥 түртсең — сөнеді" : "🔥 түртіп жақ", ...qb });
+            if (qb && toolShown(L, "bunsen")) grabs.push({ id: "burner", kind: "target", label: Tc.burnerOn ? "🔥 түртсең — сөнеді" : "🔥 түртіп жақ", ...qb });
           }
         }
         if (manualRef.current.manualMode && !L.drag && L.anchors.reactionCenter && camera.position.distanceTo(L.anchors.reactionCenter) < 2.2) {
@@ -1245,6 +1280,29 @@ export default function LabRoom3DStage({
     resetTubes(L);
   }, [manualResetId]);
 
+  /* ---------------- Құралдар: беттің күйі және бұйрықтары ---------------- */
+  useEffect(() => {
+    const L = live.current;
+    if (L?.tools && deployedTools) syncTools(L, deployedTools);
+  }, [deployedTools, loadStatus]);
+
+  const runToolMove = (id, deploy) => {
+    const L = live.current;
+    if (!L?.tools) return;
+    setMovingTool(id);
+    requestToolMove(L, id, deploy, (doneId, deployed) => {
+      setMovingTool((m) => (m === doneId ? null : m));
+      toolRef.current.onToolChange?.(doneId, deployed);
+    });
+  };
+
+  const cmdSeq = toolCommand?.seq;
+  useEffect(() => {
+    if (!toolCommand || loadStatus !== "ready") return;
+    toolCommand.items.forEach((it) => runToolMove(it.id, it.deploy));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cmdSeq, loadStatus]);
+
   const currentStationObj = LAB_STATIONS.find((s) => s.id === activeStation) || LAB_STATIONS[0];
   const shownCaption = liveCaption || caption;
   const vs = labVisualState || {};
@@ -1328,6 +1386,17 @@ export default function LabRoom3DStage({
           </>
         )}
 
+        {/* Құралдар шкафы: тізім */}
+        {storagePanel && !compactHud && (
+          <StoragePanel
+            deployed={deployedTools || []}
+            moving={movingTool}
+            chemist={chemistMode}
+            onMove={runToolMove}
+            onClose={() => setStoragePanel(false)}
+          />
+        )}
+
         {/* Зертханашы: джойстик пен әрекет батырмалары */}
         {chemistMode && !compactHud && (
           <ChemistControls ui={chemistUi} live={live} onAction={doChemist} />
@@ -1353,6 +1422,41 @@ export default function LabRoom3DStage({
             </button>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Құралдар шкафының тізімі ---------------- */
+function StoragePanel({ deployed, moving, chemist, onMove, onClose }) {
+  const set = new Set(deployed);
+  const inCab = LAB_TOOLS.filter((t) => !set.has(t.id)).length;
+  return (
+    <div className="storage-panel" role="dialog" aria-label="Құралдар шкафы">
+      <div className="storage-head">
+        <strong>Құралдар шкафы</strong>
+        <span>{inCab} құрал шкафта</span>
+        <button type="button" className="storage-close" onClick={onClose} aria-label="Жабу">
+          ×
+        </button>
+      </div>
+      <p className="storage-hint">
+        {chemist ? "«Шығару» басылса — зертханашы құралды алып, жұмыс орнына апарып қояды." : "«Шығару» басылса — құрал жұмыс орнындағы өз орнына қойылады."}
+      </p>
+      <div className="storage-grid">
+        {LAB_TOOLS.map((t) => {
+          const out = set.has(t.id);
+          const busy = moving === t.id;
+          return (
+            <div key={t.id} className={`storage-item ${out ? "is-out" : ""}`}>
+              <img src={t.thumb} alt="" loading="lazy" width="480" height="360" />
+              <span className="storage-title">{t.title_kk}</span>
+              <button type="button" disabled={Boolean(moving)} onClick={() => onMove(t.id, !out)}>
+                {busy ? "Тасылуда…" : out ? "Шкафқа қайтару" : "Шығару"}
+              </button>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

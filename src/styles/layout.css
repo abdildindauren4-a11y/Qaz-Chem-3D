@@ -1512,3 +1512,122 @@
     padding: 7px 10px;
   }
 }
+
+/* ---------- Құралдар шкафы панелі ---------- */
+.storage-panel {
+  position: absolute;
+  top: 58px;
+  right: 10px;
+  bottom: 70px;
+  z-index: 14;
+  width: min(360px, calc(100% - 20px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background-color: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f1f5f9;
+}
+
+.storage-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.storage-head span {
+  flex: 1;
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+
+.storage-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #f1f5f9;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.storage-hint {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
+.storage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.storage-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.storage-item.is-out {
+  border-color: rgba(45, 212, 191, 0.6);
+}
+
+.storage-item img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.storage-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+  min-height: 2.5em;
+}
+
+.storage-item button {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: none;
+  background-color: #0d9488;
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.storage-item.is-out button {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.storage-item button:disabled {
+  opacity: 0.5;
+}
+
+.tool-missing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--accent-amber-soft);
+  border: 1px solid var(--accent-amber);
+  font-size: 0.84rem;
+  color: var(--ink-primary);
+}
+
+.tool-missing strong {
+  flex-basis: 100%;
+}

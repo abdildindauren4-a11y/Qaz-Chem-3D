@@ -228,7 +228,9 @@ export function updateConnections(L, dt, T, t) {
   // Газ түтігі
   if (C.gasTube) {
     const dragging = D?.type === "gas";
-    C.stopper.visible = dragging || Boolean(T.gasTube) || Boolean(T.gasTubeAvailable);
+    // колба шкафта тұрса — тығын да, түтік те жоқ
+    const flaskOut = L.tools?.reaction_flask ? L.tools.reaction_flask.shown : true;
+    C.stopper.visible = flaskOut && (dragging || Boolean(T.gasTube) || Boolean(T.gasTubeAvailable));
     if (dragging) setCable(C.gasTube, C.anchors.gasFrom, D.end, 0.06, 0.08);
     else if (T.gasTube) {
       if (!C.gasConnected) setCable(C.gasTube, C.anchors.gasFrom, C.anchors.gasTo, 0.06, 0.12);
