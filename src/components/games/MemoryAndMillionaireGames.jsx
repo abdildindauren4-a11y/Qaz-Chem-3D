@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Eye, HelpCircle, Percent, RotateCcw, Trophy, Users } from "lucide-react";
-import Game3DVisual from "../three/Game3DVisual.jsx";
 import { playSoundEffect } from "../../engines/gameSoundEngine.js";
 
 function shuffleArray(arr) {
@@ -269,19 +268,13 @@ export function MillionaireLadderGame({
           <div style={{ textAlign: "center", padding: "24px 0" }}>
             <h3 style={{ color: "var(--accent-coral)" }}>Қате жауап! Дұрыс нұсқа: {String.fromCharCode(65 + curQ.correct_index)}) {curQ.options[curQ.correct_index]}</h3>
             <p style={{ marginTop: "6px" }}>{curQ.hint_kk}</p>
-            <div style={{ maxWidth: "320px", margin: "14px auto 0" }}>
-              <Game3DVisual questionText={curQ.question_kk} answerText={curQ.options[curQ.correct_index]} revealed height={200} />
-            </div>
             <button type="button" className="btn-primary" style={{ marginTop: "14px" }} onClick={() => { setStep(0); setStatus("playing"); setHiddenOpts([]); setUsed5050(false); setUsedHint(false); setUsedPoll(false); }}>
               <RotateCcw size={16} /> Қайтадан бастау
             </button>
           </div>
         ) : (
           <>
-            <div className="game-q-with-3d">
-              <h2 style={{ fontSize: "clamp(1.2rem, 1.9vw, 1.55rem)", lineHeight: 1.4 }}>{curQ.question_kk}</h2>
-              <Game3DVisual questionText={curQ.question_kk} height={220} />
-            </div>
+            <h2 style={{ fontSize: "clamp(1.2rem, 1.9vw, 1.55rem)", lineHeight: 1.4 }}>{curQ.question_kk}</h2>
 
             {showHintText && (
               <div style={{ padding: "12px 14px", borderRadius: "var(--radius-sm)", backgroundColor: "var(--accent-primary-soft)", border: "1px solid var(--accent-primary)", fontSize: "0.92rem" }}>
@@ -299,7 +292,7 @@ export function MillionaireLadderGame({
               </div>
             )}
 
-            <div className="mobile-stack" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
               {curQ.options.map((opt, idx) => {
                 const hidden = hiddenOpts.includes(idx);
                 return (

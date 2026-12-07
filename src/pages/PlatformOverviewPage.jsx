@@ -4,6 +4,7 @@ import {
   Atom,
   BookOpenCheck,
   Calculator,
+  Download,
   FlaskConical,
   Gamepad2,
   Orbit,
@@ -48,16 +49,21 @@ export default function PlatformOverviewPage({
               <FlaskConical size={18} />
               3D Зертхананы ашу
             </button>
-            <button type="button" className="btn-secondary" onClick={() => onNavigate("periodic")}>
-              <Atom size={17} />
-              Менделеев кестесі
-            </button>
+            <a
+              href="/QazChem_3D_Platform.zip"
+              download="QazChem_3D_Platform.zip"
+              className="btn-secondary"
+              style={{ textDecoration: "none" }}
+            >
+              <Download size={17} />
+              Сайттың ZIP файлын жүктеу (67.4 МБ)
+            </a>
           </div>
 
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))",
+              gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
               gap: "14px",
               paddingTop: "18px",
               marginTop: "4px",
@@ -65,7 +71,7 @@ export default function PlatformOverviewPage({
             }}
           >
             <div>
-              <div className="chem-mono" style={{ fontSize: "1.3rem", fontWeight: 800, whiteSpace: "nowrap", color: "var(--accent-primary)" }}>
+              <div className="chem-mono" style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--accent-primary)" }}>
                 {lessonCount * 10} слайд
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--ink-muted)", fontWeight: 600 }}>
@@ -73,7 +79,7 @@ export default function PlatformOverviewPage({
               </div>
             </div>
             <div>
-              <div className="chem-mono" style={{ fontSize: "1.3rem", fontWeight: 800, whiteSpace: "nowrap", color: "var(--accent-secondary)" }}>
+              <div className="chem-mono" style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--accent-secondary)" }}>
                 5 формат
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--ink-muted)", fontWeight: 600 }}>
@@ -81,7 +87,7 @@ export default function PlatformOverviewPage({
               </div>
             </div>
             <div>
-              <div className="chem-mono" style={{ fontSize: "1.3rem", fontWeight: 800, whiteSpace: "nowrap", color: "var(--accent-amber)" }}>
+              <div className="chem-mono" style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--accent-amber)" }}>
                 {reactionCount}
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--ink-muted)", fontWeight: 600 }}>
@@ -89,7 +95,7 @@ export default function PlatformOverviewPage({
               </div>
             </div>
             <div>
-              <div className="chem-mono" style={{ fontSize: "1.3rem", fontWeight: 800, whiteSpace: "nowrap", color: "var(--accent-emerald)" }}>
+              <div className="chem-mono" style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--accent-emerald)" }}>
                 {elementCount}
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--ink-muted)", fontWeight: 600 }}>
@@ -195,6 +201,31 @@ export default function PlatformOverviewPage({
             <img
               src="/illustrations/smartboard_arena.jpg"
               alt="Тақта ойындары"
+              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+            />
+          </button>
+
+          <button
+            type="button"
+            className="interactive-card"
+            style={{ padding: 0, display: "grid", gridTemplateColumns: "minmax(0, 1.2fr) 150px" }}
+            onClick={() => onNavigate("apparatus")}
+          >
+            <div style={{ padding: "20px", display: "flex", flexDirection: "column", gap: "8px" }}>
+              <div>
+                <span className="tag-badge teal">Blender 4.0 · PBR Атлас</span>
+              </div>
+              <h3 style={{ fontSize: "1.18rem" }}>23 Зертханалық 3D Модель & Химик</h3>
+              <p style={{ fontSize: "0.86rem" }}>
+                Халаттағы 3D зертханашы кейіпкері, Гофман электролизері, Сокслет, Ротавапор, Спектрофотометр мен Кипп аппаратын 360° зерттеу.
+              </p>
+              <span className="card-link-cta" style={{ paddingTop: "6px" }}>
+                3D Атласты ашу <ArrowRight size={15} />
+              </span>
+            </div>
+            <img
+              src="/models/apparatus/renders/lab_chemist_character.png"
+              alt="23 3D Құрал-жабдықтар мен Зертханашы"
               style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
             />
           </button>

@@ -361,10 +361,3 @@ a:hover {
     scroll-behavior: auto !important;
   }
 }
-
-/* overflow-x: clip жоқ ескі браузерлерде (Chrome < 90, Safari < 16) көлденең жылжуды осылай жабамыз */
-@supports not (overflow-x: clip) {
-  body {
-    overflow-x: hidden;
-  }
-}

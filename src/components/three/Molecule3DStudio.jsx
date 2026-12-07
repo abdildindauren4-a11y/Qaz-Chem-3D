@@ -1,9 +1,75 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { createSafeRenderer } from "./safeRenderer.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
-import { CPK_COLORS, COVALENT_RADII_ANG } from "./atomStyle.js";
+const CPK_COLORS = {
+  H: "#f8fafc",
+  He: "#d9ffff",
+  Li: "#cc80ff",
+  Be: "#c2ff00",
+  B: "#ffb5b5",
+  C: "#475569",
+  N: "#3b82f6",
+  O: "#ef4444",
+  F: "#84cc16",
+  Ne: "#b3e3f5",
+  Na: "#ab5cf2",
+  Mg: "#8aff00",
+  Al: "#bfa6a6",
+  Si: "#f0c8a0",
+  P: "#f97316",
+  S: "#eab308",
+  Cl: "#22c55e",
+  K: "#8f40d4",
+  Ca: "#3dff00",
+  Ti: "#bfc2c7",
+  Cr: "#8a99c7",
+  Mn: "#9c7ac7",
+  Fe: "#e06633",
+  Co: "#f090a0",
+  Ni: "#50d050",
+  Cu: "#c88033",
+  Zn: "#7d80b0",
+  Br: "#a62929",
+  Ag: "#c0c0c0",
+  I: "#940094",
+  Xe: "#429eb0",
+  Cs: "#57178f",
+  Ba: "#00c900",
+  Pt: "#d0d0e0",
+  Au: "#ffd123",
+  Hg: "#b8b8d0",
+  Pb: "#575961",
+};
+
+const COVALENT_RADII_ANG = {
+  H: 0.31,
+  C: 0.76,
+  N: 0.71,
+  O: 0.66,
+  F: 0.57,
+  P: 1.07,
+  S: 1.05,
+  Cl: 1.02,
+  Br: 1.20,
+  I: 1.39,
+  Na: 1.66,
+  K: 2.03,
+  Ca: 1.76,
+  Mg: 1.41,
+  Al: 1.21,
+  Si: 1.11,
+  Fe: 1.32,
+  Cu: 1.32,
+  Zn: 1.22,
+  Co: 1.26,
+  Pt: 1.36,
+  Cs: 2.44,
+  Ti: 1.60,
+  Xe: 1.40,
+  B: 0.84,
+  Be: 0.96,
+};
 
 export default function Molecule3DStudio({ molecules = [] }) {
   const [search, setSearch] = useState("");
@@ -80,8 +146,7 @@ export default function Molecule3DStudio({ molecules = [] }) {
     scene.background = new THREE.Color(0x090e15);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 120);
-    const renderer = createSafeRenderer(container, { antialias: true });
-    if (!renderer) return undefined; // WebGL2 жоқ — орнына түсіндірме көрсетілді
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -236,12 +301,10 @@ export default function Molecule3DStudio({ molecules = [] }) {
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
     };
-    // Контейнер өлшемі өзгергенде (терезе немесе бүйір панель жиылғанда) сахнаны қайта өлшеу
-    const resizeObserver = new ResizeObserver(onResize);
-    resizeObserver.observe(container);
+    window.addEventListener("resize", onResize);
 
     return () => {
-      resizeObserver.disconnect();
+      window.removeEventListener("resize", onResize);
       renderer.domElement.removeEventListener("pointerdown", onDown);
       renderer.domElement.removeEventListener("pointerup", onUp);
       cancelAnimationFrame(rafId);

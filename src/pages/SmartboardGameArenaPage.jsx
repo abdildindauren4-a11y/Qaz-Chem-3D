@@ -164,10 +164,10 @@ export default function SmartboardGameArenaPage({
 
         {/* Step 1: Clean Single-Row Grade + Topic Picker */}
         <section
-          className="surface-panel mobile-stack"
+          className="surface-panel"
           style={{
             display: "grid",
-            gridTemplateColumns: "auto minmax(0, 1fr)",
+            gridTemplateColumns: "auto minmax(260px, 1fr)",
             gap: "16px",
             alignItems: "center",
             padding: "16px 20px",

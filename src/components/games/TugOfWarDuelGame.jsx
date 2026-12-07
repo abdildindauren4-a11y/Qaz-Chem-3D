@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { RotateCcw, Trophy } from "lucide-react";
-import Game3DVisual from "../three/Game3DVisual.jsx";
 import { playSoundEffect } from "../../engines/gameSoundEngine.js";
 
 export default function TugOfWarDuelGame({
@@ -137,7 +136,6 @@ export default function TugOfWarDuelGame({
             <span className="chem-mono" style={{ fontSize: "0.8rem", color: "var(--ink-muted)" }}>Сұрақ #{leftIdx + 1}</span>
           </div>
           <div style={{ fontSize: "1.05rem", fontWeight: 600, minHeight: "56px" }}>{leftQ.prompt_kk}</div>
-          <Game3DVisual questionText={leftQ.prompt_kk} height={170} compact />
           <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
             {leftQ.options.map((opt, idx) => (
               <button
@@ -162,7 +160,6 @@ export default function TugOfWarDuelGame({
             <span className="chem-mono" style={{ fontSize: "0.8rem", color: "var(--ink-muted)" }}>Сұрақ #{rightIdx + 1}</span>
           </div>
           <div style={{ fontSize: "1.05rem", fontWeight: 600, minHeight: "56px" }}>{rightQ.prompt_kk}</div>
-          <Game3DVisual questionText={rightQ.prompt_kk} height={170} compact />
           <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
             {rightQ.options.map((opt, idx) => (
               <button
