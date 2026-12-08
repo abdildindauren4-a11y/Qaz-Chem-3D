@@ -10,6 +10,7 @@ import { installPeriodicPoster } from "./periodicPoster.js";
 import { convertMaterial } from "./labUpgrades.js";
 import { buildStorageCabinet, initTools, openStorage, requestToolMove, syncTools, toolShown, updateTools } from "./labStorage.js";
 import { LAB_TOOLS } from "../../data/lab/labTools.js";
+import { apparatusFocus, apparatusMeta, createApparatusRunner } from "./apparatusRunner.js";
 import {
   chemistFlaskMouth,
   chemistWalkTo,
@@ -103,6 +104,9 @@ export default function LabRoom3DStage({
   deployedTools = null,
   toolCommand = null,
   onToolChange,
+  // Аспаптардың дайын тәжірибелері: { expId, apparatus, seq, cmd } (cmd: "start" | "stop" | "pause" | "resume" | "skip")
+  apparatusRun = null,
+  onApparatusRun,
   caption = "",
   showLabels = true,
   compactHud = false,
@@ -117,6 +121,10 @@ export default function LabRoom3DStage({
   useEffect(() => {
     chemistRef.current = { chemistMode, onChemistAction };
   }, [chemistMode, onChemistAction]);
+  const apparatusCbRef = useRef(onApparatusRun);
+  useEffect(() => {
+    apparatusCbRef.current = onApparatusRun;
+  }, [onApparatusRun]);
   const toolRef = useRef({ deployedTools, onToolChange });
   useEffect(() => {
     toolRef.current = { deployedTools, onToolChange };
@@ -451,6 +459,7 @@ export default function LabRoom3DStage({
           ph: meshMap[M.phScreen]?.userData.upgraded ? makeLiveDisplay(meshMap[M.phScreen], "pH") : null,
         };
         L.apparatusMech = attachLiveMechanics(scene, scene);
+        L.runner = createApparatusRunner(L.apparatusMech, scene);
 
         setLoadStatus("ready");
           }),
@@ -710,6 +719,20 @@ export default function LabRoom3DStage({
       const T = targetRef.current;
       const meshes = L.meshes;
 
+      if (L.runner) {
+        L.runner.update(dt);
+        L.runnerEmit = (L.runnerEmit || 0) + dt;
+        if (L.runner.active && L.runnerEmit > 0.2) {
+          L.runnerEmit = 0;
+          const snap = L.runner.snapshot();
+          const cap = snap.done ? `✓ ${snap.result?.conclusion || "Тәжірибе аяқталды"}` : `${snap.stepIdx + 1}/${snap.stepCount} · ${snap.stepText}`;
+          if (cap !== L.runnerCap) {
+            L.runnerCap = cap;
+            L.setCaption(cap);
+          }
+          apparatusCbRef.current?.(snap);
+        }
+      }
       updateApparatusMechanics(L.apparatusMech, dt, t);
 
       // Камераның жұмыс орнына ұшуы
@@ -1303,6 +1326,56 @@ export default function LabRoom3DStage({
     toolCommand.items.forEach((it) => runToolMove(it.id, it.deploy));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cmdSeq, loadStatus]);
+
+  /* ---------------- Аспаптың дайын тәжірибесі ---------------- */
+  const runSeq = apparatusRun?.seq;
+  useEffect(() => {
+    const L = live.current;
+    if (!L?.runner || loadStatus !== "ready" || !apparatusRun) return;
+    const { cmd = "start", expId, apparatus } = apparatusRun;
+    if (cmd === "stop") {
+      L.runner.stop();
+      L.runnerCap = "";
+      L.setCaption("");
+      apparatusCbRef.current?.(null);
+      return;
+    }
+    if (cmd === "pause" || cmd === "resume") {
+      L.runner.setPaused(cmd === "pause");
+      apparatusCbRef.current?.(L.runner.snapshot());
+      return;
+    }
+    if (cmd === "skip") {
+      L.runner.skip();
+      apparatusCbRef.current?.(L.runner.snapshot());
+      return;
+    }
+    const go = () => {
+      const f = apparatusFocus(L.apparatusMech, apparatus, L.scene);
+      if (f) {
+        L.flight = {
+          progress: 0,
+          startPos: L.camera.position.clone(),
+          endPos: f.pos,
+          startTarget: L.controls.target.clone(),
+          endTarget: f.target,
+        };
+      }
+      L.runner.start(expId);
+      apparatusCbRef.current?.(L.runner.snapshot());
+    };
+    // аспап шкафта тұрса — алдымен үстелге шығарамыз
+    const tool = apparatusMeta(apparatus)?.tool;
+    if (tool && L.tools && !toolShown(L, tool)) {
+      setMovingTool(tool);
+      requestToolMove(L, tool, true, (doneId, deployed) => {
+        setMovingTool((m) => (m === doneId ? null : m));
+        toolRef.current.onToolChange?.(doneId, deployed);
+        go();
+      });
+    } else go();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runSeq, loadStatus]);
 
   const currentStationObj = LAB_STATIONS.find((s) => s.id === activeStation) || LAB_STATIONS[0];
   const shownCaption = liveCaption || caption;

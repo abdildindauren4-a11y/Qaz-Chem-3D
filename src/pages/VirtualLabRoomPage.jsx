@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { BatteryCharging, Droplets, Eye, Flame, FlaskConical, Hand, Info, ListChecks, Pause, PersonStanding, Play, RotateCcw } from "lucide-react";
+import { BatteryCharging, Droplets, Microscope, Eye, Flame, FlaskConical, Hand, Info, ListChecks, Pause, PersonStanding, Play, RotateCcw } from "lucide-react";
 import LabRoom3DStage from "../components/three/LabRoom3DStage.jsx";
 import { hasWebGL2 } from "../components/three/safeRenderer.js";
 import LottieBadge from "../components/common/LottieBadge.jsx";
 import QualitativeDetectivePanel from "../components/lab/QualitativeDetectivePanel.jsx";
+import ApparatusExperimentsPanel from "../components/lab/ApparatusExperimentsPanel.jsx";
+import { APPARATUS_EXPERIMENTS } from "../data/lab/apparatusExperiments.js";
 import { LAB_STATIONS } from "../components/three/labStations.js";
 import { LAB_TOOLS, LAB_TOOL_IDS, MODE_TOOL_REQUIREMENTS, toolTitle } from "../data/lab/labTools.js";
 import { guidedPourFor, resolveGuidedVisualState, stationForGuidedStep } from "../data/lab/guidedVisualStates.js";
@@ -99,6 +101,18 @@ const LAB_MODES = [
     ],
   },
   {
+    id: "apparatus",
+    label: "Аспаптар",
+    sub: `13 аспап · ${APPARATUS_EXPERIMENTS.length} тәжірибе`,
+    icon: Microscope,
+    station: null,
+    steps: [
+      "Аспапты, содан кейін оның дайын тәжірибесін таңдаңыз.",
+      "«Бастау» — аспап шкафтан үстелге шығып, камера соған барады, тәжірибе 3D-де қадамма-қадам жүреді.",
+      "Көрсеткіштер нақты формулалармен есептеледі; соңында нәтиже кестесі мен қорытынды шығады.",
+    ],
+  },
+  {
     id: "guided",
     label: "Хаттамалар",
     sub: "14 дайын тәжірибе",
@@ -173,6 +187,15 @@ export default function VirtualLabRoomPage({
   // Барлық 20+ 3D құрал бірден жұмыс үстелдерінде тұрады!
   const [deployedTools, setDeployedTools] = useState(() => LAB_TOOL_IDS);
   const [toolCommand, setToolCommand] = useState(null);
+  // «Аспаптар» режимі: дайын тәжірибелер
+  const [apparatusId, setApparatusId] = useState("kipp");
+  const [apparatusExpId, setApparatusExpId] = useState("");
+  const [apparatusRun, setApparatusRun] = useState(null);
+  const [apparatusSnap, setApparatusSnap] = useState(null);
+  const apparatusCommand = (cmd, exp) => {
+    setApparatusRun((r) => ({ cmd, expId: exp?.id, apparatus: exp?.apparatus, seq: (r?.seq || 0) + 1 }));
+    if (cmd === "start" && exp) setApparatusExpId(exp.id);
+  };
   const toolSeq = useRef(0);
   const hasTool = (id) => deployedTools.includes(id);
   const titrationReady = deployedTools.includes("burette") && deployedTools.includes("titration_flask");
@@ -422,6 +445,7 @@ export default function VirtualLabRoomPage({
     const mode = LAB_MODES.find((m) => m.id === modeId);
     // хаттамалар дайын құралдармен жүреді
     if (modeId === "guided") setDeployedTools(LAB_TOOL_IDS);
+    if (workbenchTab === "apparatus" && modeId !== "apparatus" && apparatusSnap) apparatusCommand("stop");
     setWorkbenchTab(modeId);
     if (modeId !== "titration") setAutoDrip(false);
     if (modeId === "guided") {
@@ -436,7 +460,7 @@ export default function VirtualLabRoomPage({
   const handleSelectStation = (stationId) => {
     setActiveStation(stationId);
     const mode = MODE_BY_STATION[stationId];
-    if (mode && workbenchTab !== "guided" && mode !== workbenchTab) {
+    if (mode && workbenchTab !== "guided" && workbenchTab !== "apparatus" && mode !== workbenchTab) {
       setWorkbenchTab(mode);
       if (mode !== "titration") setAutoDrip(false);
     }
@@ -753,6 +777,8 @@ export default function VirtualLabRoomPage({
             deployedTools={deployedTools}
             toolCommand={toolCommand}
             onToolChange={handleToolChange}
+            apparatusRun={apparatusRun}
+            onApparatusRun={setApparatusSnap}
             caption={chemistNote || stageCaption}
             showLabels={showHotspots}
           />
@@ -1212,6 +1238,21 @@ export default function VirtualLabRoomPage({
                 )}
               </div>
             </div>
+          )}
+
+          {/* Аспаптардың дайын тәжірибелері */}
+          {workbenchTab === "apparatus" && (
+            <ApparatusExperimentsPanel
+              apparatusId={apparatusId}
+              onApparatus={(id) => {
+                setApparatusId(id);
+                setApparatusExpId("");
+              }}
+              expId={apparatusExpId}
+              onExp={setApparatusExpId}
+              snap={apparatusSnap}
+              onCommand={apparatusCommand}
+            />
           )}
 
           {/* TAB 4: 14 Step-by-Step School Lab Protocols */}

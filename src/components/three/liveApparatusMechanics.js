@@ -102,6 +102,8 @@ export function attachLiveMechanics(root, sceneForParticles) {
     refs: {},
     lcds: {},
     emitters: [],
+    // Тәжірибе параметрлері (дайын тәжірибелер өз мәндерін береді; әйтпесе әдепкі мәндер)
+    p: {},
   };
 
   // 1. KIPP'S APPARATUS (Zn + 2HCl -> ZnCl2 + H2↑)
@@ -220,6 +222,7 @@ export function attachLiveMechanics(root, sceneForParticles) {
       centTubes,
       lidBaseRotX: centLid ? centLid.rotation.x : 0,
       lidBaseY: centLid ? centLid.position.y : 0,
+      lidBaseX: centLid ? centLid.position.x : 0,
     };
   }
 
@@ -305,8 +308,16 @@ export function attachLiveMechanics(root, sceneForParticles) {
  */
 export function triggerApparatusClick(state, hitNames = [], muted = false) {
   if (!state || !hitNames.length) return null;
-  const joined = hitNames.join(" ");
+  // Тек ең алдыңғы тиген бөлік шешеді: бұрын барлық 5 тиген атау бірге тексерілетін, сондықтан
+  // калориметрді басқанда артындағы ротавапор қосылатын
+  for (const name of hitNames) {
+    const r = handleApparatusHit(state, name, muted);
+    if (r) return r;
+  }
+  return null;
+}
 
+function handleApparatusHit(state, joined, muted) {
   // 1. Kipp's Apparatus
   if (/Kipp_|Kipps_|Gas_Valve|Gas_Stopcock|Granule_/.test(joined) && state.refs.kipp) {
     state.kippOpen = !state.kippOpen;
@@ -533,20 +544,21 @@ export function updateApparatusMechanics(state, dt, elapsed) {
   if (state.refs.hoffmann) {
     const { hoffH2, hoffO2, hoffRes, bH2, bO2, bRes, bubH2, bubO2 } = state.refs.hoffmann;
     if (state.hoffmannOn) {
-      state.hoffmannProgress = Math.min(1, state.hoffmannProgress + dt * 0.09);
+      state.hoffmannProgress = Math.min(1, state.hoffmannProgress + dt * (state.p.hoffRate ?? 0.09));
     }
     setLiquidFill(hoffH2, bH2, 1.0 - state.hoffmannProgress * 0.68); // 2 volumes H2!
-    setLiquidFill(hoffO2, bO2, 1.0 - state.hoffmannProgress * 0.34); // 1 volume O2!
+    setLiquidFill(hoffO2, bO2, 1.0 - state.hoffmannProgress * 0.68 * (state.p.hoffAnodeRatio ?? 0.5)); // 1 volume O2!
     setLiquidFill(hoffRes, bRes, 0.55 + state.hoffmannProgress * 0.45);
     if (bubH2) bubH2.visible = state.hoffmannOn && state.hoffmannProgress < 0.99;
     if (bubO2) bubO2.visible = state.hoffmannOn && state.hoffmannProgress < 0.99;
     if (state.lcds.hoffmann) {
-      const h2Ml = (state.hoffmannProgress * 24).toFixed(1);
-      const o2Ml = (state.hoffmannProgress * 12).toFixed(1);
+      const full = state.p.hoffFullMl ?? 24;
+      const h2Ml = (state.hoffmannProgress * full).toFixed(1);
+      const o2Ml = (state.hoffmannProgress * full * (state.p.hoffAnodeRatio ?? 0.5)).toFixed(1);
       drawLiveDisplay(
         state.lcds.hoffmann,
-        state.hoffmannOn ? "12.0 V" : "0.0 V",
-        `H2:${h2Ml} O2:${o2Ml}mL`
+        state.hoffmannOn ? `${(state.p.hoffVolt ?? 12).toFixed(1)} V` : "0.0 V",
+        `H2:${h2Ml} ${state.p.hoffAnodeGas || "O2"}:${o2Ml}mL`
       );
     }
   }
@@ -566,7 +578,7 @@ export function updateApparatusMechanics(state, dt, elapsed) {
   if (state.refs.buchner) {
     const { buchFiltrate, buchCake, bFil, bCake } = state.refs.buchner;
     if (state.buchnerOn && state.buchnerProgress < 1) {
-      state.buchnerProgress = Math.min(1, state.buchnerProgress + dt * 0.25);
+      state.buchnerProgress = Math.min(1, state.buchnerProgress + dt * (state.p.buchRate ?? 0.25));
     }
     setLiquidFill(buchFiltrate, bFil, 0.12 + state.buchnerProgress * 0.85);
     setLiquidFill(buchCake, bCake, 0.08 + state.buchnerProgress * 0.92);
@@ -576,16 +588,16 @@ export function updateApparatusMechanics(state, dt, elapsed) {
   if (state.refs.rotavap) {
     const { rotaFlask, rotaSolvent, rotaRec, bSol, bRec } = state.refs.rotavap;
     if (state.rotavapOn) {
-      if (rotaFlask) rotaFlask.rotation.y += dt * 7.5;
-      state.rotavapProgress = Math.min(1, state.rotavapProgress + dt * 0.1);
+      if (rotaFlask) rotaFlask.rotation.y += dt * 7.5 * ((state.p.rotaRpm ?? 180) / 180);
+      state.rotavapProgress = Math.min(1, state.rotavapProgress + dt * (state.p.rotaRate ?? 0.1));
     }
     setLiquidFill(rotaSolvent, bSol, 1.0 - state.rotavapProgress * 0.55);
     setLiquidFill(rotaRec, bRec, 0.1 + state.rotavapProgress * 0.85);
     if (state.lcds.rotavap) {
       drawLiveDisplay(
         state.lcds.rotavap,
-        state.rotavapOn ? "180" : "OFF",
-        state.rotavapOn ? "60°C · 120mbar" : "STANDBY"
+        state.rotavapOn ? `${state.p.rotaRpm ?? 180}` : "OFF",
+        state.rotavapOn ? `${state.p.rotaBath ?? 60}°C · ${state.p.rotaMbar ?? 120}mbar` : "STANDBY"
       );
     }
   }
@@ -605,22 +617,27 @@ export function updateApparatusMechanics(state, dt, elapsed) {
   // 7. UV-Vis Spectrophotometer
   if (state.refs.uv) {
     const { uvBeam } = state.refs.uv;
-    const absVals = ["0.000", "0.284", "0.568", "0.852"];
+    const absVals = state.p.uvAbs || ["0.000", "0.284", "0.568", "0.852"];
     if (uvBeam?.material) {
       uvBeam.material.opacity = 0.45 + Math.sin(elapsed * 8) * 0.18;
     }
     if (state.lcds.uv) {
-      drawLiveDisplay(state.lcds.uv, `A=${absVals[state.uvIndex]}`, `525nm · #${state.uvIndex + 1}`);
+      const shown = state.p.uvLive != null ? state.p.uvLive : absVals[state.uvIndex];
+      drawLiveDisplay(state.lcds.uv, `A=${shown}`, `${state.p.uvNm ?? 525}nm · #${state.uvIndex + 1}`);
     }
   }
 
   // 8. Lab Centrifuge
   if (state.refs.centrifuge) {
     const { centRotor, centTubes } = state.refs.centrifuge;
-    const targetRpm = state.centrifugeOn ? 4000 : 0;
+    const targetRpm = state.centrifugeOn ? state.p.centRpm ?? 4000 : 0;
     state.centrifugeRpm += (targetRpm - state.centrifugeRpm) * Math.min(1, dt * 2.2);
     if (state.centrifugeRpm > 5) {
       const angVel = (state.centrifugeRpm / 4000) * 26 * dt;
+      // теңгерілмеген ротор — бүкіл аспап дірілдейді
+      if (state.p.centImbalance && state.refs.centrifuge.centLid) {
+        state.refs.centrifuge.centLid.position.x = state.refs.centrifuge.lidBaseX + Math.sin(elapsed * 60) * 0.004 * (state.centrifugeRpm / 1500);
+      }
       if (centRotor) centRotor.rotation.y += angVel;
       centTubes.forEach((t) => {
         if (t.parent !== centRotor) t.rotation.y += angVel;
@@ -630,7 +647,7 @@ export function updateApparatusMechanics(state, dt, elapsed) {
       drawLiveDisplay(
         state.lcds.centrifuge,
         `${Math.round(state.centrifugeRpm)}`,
-        state.centrifugeOpen ? "LID OPEN" : "RPM · RCF"
+        state.p.centImbalance && state.centrifugeRpm > 300 ? "IMBALANCE!" : state.centrifugeOpen ? "LID OPEN" : "RPM · RCF"
       );
     }
   }
@@ -639,7 +656,7 @@ export function updateApparatusMechanics(state, dt, elapsed) {
   if (state.refs.calorimeter) {
     const { calStirrer, baseY } = state.refs.calorimeter;
     if (state.calorimeterFired) {
-      state.calorimeterTemp += (27.84 - state.calorimeterTemp) * Math.min(1, dt * 1.4);
+      state.calorimeterTemp += ((state.p.calTarget ?? 27.84) - state.calorimeterTemp) * Math.min(1, dt * (state.p.calRate ?? 1.4));
       if (calStirrer) {
         calStirrer.position.y = baseY + Math.sin(elapsed * 10) * 0.012;
       }
@@ -648,7 +665,7 @@ export function updateApparatusMechanics(state, dt, elapsed) {
       drawLiveDisplay(
         state.lcds.calorimeter,
         `${state.calorimeterTemp.toFixed(2)}°`,
-        state.calorimeterFired ? "dT +5.84 K" : "READY"
+        state.calorimeterFired ? `dT +${(state.calorimeterTemp - (state.p.calStart ?? 22)).toFixed(2)} K` : "READY"
       );
     }
   }
@@ -698,7 +715,7 @@ export function updateApparatusMechanics(state, dt, elapsed) {
   if (state.refs.distill) {
     const { distMantle, distBoil, distPure, bBoil, bPure } = state.refs.distill;
     if (state.distillOn) {
-      state.distillProgress = Math.min(1, state.distillProgress + dt * 0.12);
+      state.distillProgress = Math.min(1, state.distillProgress + dt * (state.p.distRate ?? 0.12));
     }
     if (distMantle?.material?.emissive) {
       const g = state.distillOn ? 0.7 : 0;
