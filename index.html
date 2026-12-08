@@ -11,6 +11,151 @@
   </head>
   <body>
     <div id="root"></div>
+    <div
+      id="boot"
+      style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; font: 600 18px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f766e; background: #f5f7fb"
+    >
+      QazChem 3D жүктелуде…
+    </div>
+    <script>
+      /* Қолданбадан бұрын қарапайым скрипт ретінде іске қосылады, сондықтан ескі браузерлерде де жұмыс істейді
+         (интерактивті тақталарда көбіне ескі Android WebView, телефондарда ескі iOS Safari болады).
+         1) Қолданба пайдаланатын бірнеше жаңа функцияны толтырады;
+         2) сайт 15 секундта іске қосылмаса, «жүктелуде…» деп тұрып қалудың орнына себебін көрсетеді
+            (браузер нұсқасы, WebGL2, бірінші қате). Тәсіл GeoHis 3D Globus жобасынан алынды. */
+      (function () {
+        var A = Array.prototype;
+        function at(n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return n < 0 || n >= this.length ? undefined : this[n]; }
+        if (!A.at) Object.defineProperty(A, 'at', { value: at, writable: true, configurable: true });
+        if (!String.prototype.at) Object.defineProperty(String.prototype, 'at', { value: at, writable: true, configurable: true });
+        if (window.Int8Array) ['Int8Array', 'Uint8Array', 'Uint8ClampedArray', 'Int16Array', 'Uint16Array', 'Int32Array', 'Uint32Array', 'Float32Array', 'Float64Array'].forEach(function (k) {
+          var P = window[k] && window[k].prototype; if (P && !P.at) Object.defineProperty(P, 'at', { value: at, writable: true, configurable: true }); });
+        if (!A.flat) Object.defineProperty(A, 'flat', { writable: true, configurable: true, value: function (d) {
+          d = d === undefined ? 1 : Math.floor(d) || 0; var out = [];
+          (function walk(arr, lvl) { for (var i = 0; i < arr.length; i++) { if (!(i in arr)) continue; if (Array.isArray(arr[i]) && lvl > 0) walk(arr[i], lvl - 1); else out.push(arr[i]); } })(this, d);
+          return out; } });
+        if (!A.flatMap) Object.defineProperty(A, 'flatMap', { writable: true, configurable: true, value: function (f, t) { return A.map.call(this, f, t).flat(); } });
+        if (!A.findLast) Object.defineProperty(A, 'findLast', { value: function (f, t) { for (var i = this.length - 1; i >= 0; i--) if (f.call(t, this[i], i, this)) return this[i]; }, writable: true, configurable: true });
+        if (!A.findLastIndex) Object.defineProperty(A, 'findLastIndex', { value: function (f, t) { for (var i = this.length - 1; i >= 0; i--) if (f.call(t, this[i], i, this)) return i; return -1; }, writable: true, configurable: true });
+        if (!Object.hasOwn) Object.hasOwn = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+        if (!Object.fromEntries) Object.fromEntries = function (it) { var o = {}; Array.from(it).forEach(function (p) { o[p[0]] = p[1]; }); return o; };
+        if (!String.prototype.replaceAll) String.prototype.replaceAll = function (a, b) {
+          return typeof a === 'string' ? this.split(a).join(typeof b === 'function' ? b(a) : b) : this.replace(a, b); };
+        if (!String.prototype.matchAll) String.prototype.matchAll = function (re) {
+          var r = new RegExp(re.source, re.flags.indexOf('g') < 0 ? re.flags + 'g' : re.flags), s = String(this), out = [], m;
+          while ((m = r.exec(s))) { out.push(m); if (m[0] === '') r.lastIndex++; }
+          return out[Symbol.iterator](); };
+        if (!window.structuredClone) window.structuredClone = function (v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); };
+        if (!window.queueMicrotask) window.queueMicrotask = function (cb) { Promise.resolve().then(cb); };
+        if (!window.globalThis) window.globalThis = window;
+        if (window.Promise && !Promise.allSettled) Promise.allSettled = function (list) {
+          return Promise.all(Array.from(list, function (p) { return Promise.resolve(p).then(
+            function (v) { return { status: 'fulfilled', value: v }; }, function (e) { return { status: 'rejected', reason: e }; }); })); };
+        // three.js (r187) рендерері жадыны WeakRef/FinalizationRegistry арқылы бақылайды; Chrome < 84 мен
+        // Safari < 14.1-де олар жоқ, сондықтан 3D бірінші кадрда тоқтайтын еді. Қарапайым нұсқасы жеткілікті.
+        if (!window.WeakRef) window.WeakRef = function (t) { this.deref = function () { return t; }; };
+        if (!window.FinalizationRegistry) {
+          window.FinalizationRegistry = function () {};
+          FinalizationRegistry.prototype.register = function () {};
+          FinalizationRegistry.prototype.unregister = function () { return false; };
+        }
+        if (window.AbortSignal && !AbortSignal.timeout) AbortSignal.timeout = function (ms) { var c = new AbortController(); setTimeout(function () { c.abort(); }, ms); return c.signal; };
+        [window.Element, window.Document, window.DocumentFragment].forEach(function (C) {
+          if (C && !C.prototype.replaceChildren) Object.defineProperty(C.prototype, 'replaceChildren', { configurable: true, writable: true,
+            value: function () { while (this.lastChild) this.removeChild(this.lastChild); this.append.apply(this, arguments); } }); });
+
+        // Ескі Safari (< 13.1) мен Firefox (< 69): ResizeObserver жоқ — 3D сахналар өлшемін осымен бақылайды
+        if (!window.ResizeObserver) {
+          var obs = [];
+          var check = function () { obs.forEach(function (o) { var ch = false;
+            o.els.forEach(function (r) { var w = r.el.clientWidth, h = r.el.clientHeight; if (w !== r.w || h !== r.h) { r.w = w; r.h = h; ch = true; } });
+            if (ch) try { o.cb([], o); } catch (e) { setTimeout(function () { throw e; }); } }); };
+          window.ResizeObserver = function (cb) { this.cb = cb; this.els = []; };
+          ResizeObserver.prototype.observe = function (el) { if (obs.indexOf(this) < 0) obs.push(this); this.els.push({ el: el, w: -1, h: -1 }); setTimeout(check, 0); };
+          ResizeObserver.prototype.unobserve = function (el) { this.els = this.els.filter(function (r) { return r.el !== el; }); };
+          ResizeObserver.prototype.disconnect = function () { this.els = []; var i = obs.indexOf(this); if (i >= 0) obs.splice(i, 1); };
+          window.addEventListener('resize', check); setInterval(check, 250);
+        }
+
+        // Android-тағы Firefox < 79 (Android 8 тақталары): Pointer Events жоқ. 3D сахналарды айналдыру
+        // (OrbitControls) соларды тыңдайды, сондықтан саусақ ештеңе істемейтін еді. Мұнда touch пен
+        // тінтуір оқиғалары pointer оқиғаларына айналдырылады.
+        if (!window.PointerEvent) (function () {
+          var PE = function (type, o) {
+            o = o || {}; var e = document.createEvent('MouseEvents');
+            e.initMouseEvent(type, o.bubbles !== false, o.cancelable !== false, window, 0, o.screenX || 0, o.screenY || 0, o.clientX || 0, o.clientY || 0,
+              false, false, false, false, o.button || 0, null);
+            var x = { pointerId: o.pointerId || 1, pointerType: o.pointerType || 'mouse', isPrimary: o.isPrimary !== false, width: 1, height: 1, pressure: o.buttons ? 0.5 : 0 };
+            for (var k in x) try { Object.defineProperty(e, k, { value: x[k] }); } catch (err) {}
+            try { Object.defineProperty(e, 'buttons', { value: o.buttons || 0 }); } catch (err) {}
+            return e;
+          };
+          window.PointerEvent = PE;
+          var EP = Element.prototype;
+          if (!EP.setPointerCapture) { EP.setPointerCapture = function () {}; EP.releasePointerCapture = function () {}; EP.hasPointerCapture = function () { return false; }; }
+          var held = {}, mouseBlockUntil = 0;
+          function fire(target, type, src, id, kind, primary, buttons) {
+            if (!target || !target.dispatchEvent) return true;
+            var e = PE(type, { clientX: src.clientX, clientY: src.clientY, screenX: src.screenX, screenY: src.screenY, pointerId: id, pointerType: kind,
+              isPrimary: primary, button: type === 'pointermove' ? -1 : 0, buttons: buttons });
+            return target.dispatchEvent(e);
+          }
+          function touch(type) {
+            return function (ev) {
+              mouseBlockUntil = Date.now() + 800;
+              var ts = ev.changedTouches;
+              for (var i = 0; i < ts.length; i++) {
+                var t = ts[i], id = 2 + t.identifier, primary = ev.touches.length <= 1 && i === 0;
+                if (type === 'pointerdown') held[id] = t.target;
+                var tg = held[id] || t.target;
+                var ok = fire(tg, type, t, id, 'touch', primary, type === 'pointerup' || type === 'pointercancel' ? 0 : 1);
+                if (type === 'pointerup' || type === 'pointercancel') delete held[id];
+                // кенепті сүйреу бетті емес, 3D сахнаны қозғайды
+                if (type === 'pointermove' && (!ok || (tg.closest && tg.closest('canvas'))) && ev.cancelable) ev.preventDefault();
+              }
+            };
+          }
+          var opt = { capture: true, passive: false };
+          document.addEventListener('touchstart', touch('pointerdown'), opt);
+          document.addEventListener('touchmove', touch('pointermove'), opt);
+          document.addEventListener('touchend', touch('pointerup'), opt);
+          document.addEventListener('touchcancel', touch('pointercancel'), opt);
+          var mdown = null;
+          function mouse(type) {
+            return function (ev) {
+              if (Date.now() < mouseBlockUntil) return;
+              if (type === 'pointerdown') mdown = ev.target;
+              fire(type === 'pointerdown' ? ev.target : (mdown || ev.target), type, ev, 1, 'mouse', true, ev.buttons);
+              if (type === 'pointerup') mdown = null;
+            };
+          }
+          document.addEventListener('mousedown', mouse('pointerdown'), true);
+          document.addEventListener('mousemove', mouse('pointermove'), true);
+          document.addEventListener('mouseup', mouse('pointerup'), true);
+        })();
+
+        // Ескі браузерде түсіндірме экраны
+        var firstError = '';
+        window.addEventListener('error', function (e) { if (!firstError) firstError = (e.message || 'error') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : ''); });
+        window.addEventListener('unhandledrejection', function (e) { if (!firstError) firstError = String(e.reason && (e.reason.message || e.reason)); });
+        setTimeout(function () {
+          var b = document.getElementById('boot'); if (!b || window.__qazchemStarted) return;
+          var ua = navigator.userAgent, chrome = ua.match(/Chrom(e|ium)\/(\d+)/), safari = !chrome && ua.match(/Version\/(\d+)[.\d]* .*Safari/), gl2 = false;
+          try { gl2 = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+          var old = (chrome && +chrome[2] < 73) ? 'Chrome ' + chrome[2] : (safari && +safari[1] < 13) ? 'Safari ' + safari[1] : '';
+          if (!old && !firstError && gl2) {
+            b.textContent = 'QazChem 3D модульдері жүктелуде… Күте тұрыңыз.';
+            return;
+          }
+          b.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;padding:24px;font:16px/1.5 sans-serif;color:#0f172a;background:#f5f7fb;text-align:center';
+          b.innerHTML = '<div style="max-width:640px"><div style="font-size:22px;font-weight:700;margin-bottom:10px">QazChem 3D ашылмай тұр</div>' +
+            '<div>' + (old ? 'Бұл құрылғының браузері тым ескі (' + old + '). Chrome немесе Android System WebView-ті жаңартыңыз.' : 'Жүктеу кезінде қате орын алды. Бетті қайта жүктеп көріңіз.') + '</div>' +
+            '<div style="margin-top:14px;font-size:12px;color:#64748b;word-break:break-all">' + ua.replace(/</g, '&lt;') +
+            '<br>WebGL2: ' + (gl2 ? 'иә' : 'жоқ') + (firstError ? '<br>' + firstError.replace(/</g, '&lt;') : '') + '</div>' +
+            '<button onclick="location.reload()" style="margin-top:16px;padding:10px 22px;font-size:16px;border-radius:10px;border:0;background:#0d9488;color:#fff;cursor:pointer">Қайта жүктеу</button></div>';
+        }, 45000);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

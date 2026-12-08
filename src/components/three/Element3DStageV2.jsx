@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { createSafeRenderer } from "./safeRenderer.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 function evalOrbitalDensity(l, x, y, z) {
@@ -87,7 +88,8 @@ export default function Element3DStageV2({ element, temperatureK = 298 }) {
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(0, 1.45, 5.2);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createSafeRenderer(container, { antialias: true, alpha: true });
+    if (!renderer) return undefined; // WebGL2 жоқ — орнына түсіндірме көрсетілді
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -445,10 +447,12 @@ export default function Element3DStageV2({ element, temperatureK = 298 }) {
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
     };
-    window.addEventListener("resize", onResize);
+    // Контейнер өлшемі өзгергенде (терезе немесе бүйір панель жиылғанда) сахнаны қайта өлшеу
+    const resizeObserver = new ResizeObserver(onResize);
+    resizeObserver.observe(container);
 
     return () => {
-      window.removeEventListener("resize", onResize);
+      resizeObserver.disconnect();
       cancelAnimationFrame(rafId);
       controls.dispose();
       renderer.dispose();

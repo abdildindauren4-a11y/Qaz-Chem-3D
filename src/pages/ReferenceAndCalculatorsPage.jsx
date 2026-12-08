@@ -83,15 +83,10 @@ export default function ReferenceAndCalculatorsPage({
 
   return (
     <div>
-      <div style={{ marginBottom: "22px" }}>
-        <h1 style={{ fontSize: "clamp(1.5rem, 2.3vw, 2.05rem)" }}>
-          Анықтамалық Кестелер, Схемалар және Есептегіштер
-        </h1>
-        <p style={{ marginTop: "6px", maxWidth: "66ch", fontSize: "0.95rem" }}>
-          Ерігіштік кестесі (432 қосылыс), Бекетов электрохимиялық кернеу қатары, теңдеу теңестіргіш және молярлық/газ есептегіштері.
-        </p>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "18px" }}>
+        <h1 style={{ fontSize: "1.45rem" }}>Кесте & Есептегіш</h1>
 
-        <div className="underline-tabs" role="tablist" aria-label="Анықтамалық бөлімдер" style={{ marginTop: "16px" }}>
+        <div className="underline-tabs" role="tablist" aria-label="Анықтамалық бөлімдер" style={{ marginTop: 0 }}>
           {[
             { id: "calculators", label: "Химиялық калькуляторлар (4)" },
             { id: "solubility", label: "Ерігіштік кестесі (24×18)" },
@@ -544,9 +539,9 @@ export default function ReferenceAndCalculatorsPage({
                     gap: "6px",
                   }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <strong>{ind.name_kk}</strong>
-                    <span className="chem-mono" style={{ fontSize: "0.82rem", color: "var(--accent-primary)" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "4px 10px" }}>
+                    <strong style={{ minWidth: 0, overflowWrap: "anywhere" }}>{ind.name_kk}</strong>
+                    <span className="chem-mono" style={{ fontSize: "0.82rem", color: "var(--accent-primary)", whiteSpace: "nowrap" }}>
                       pH {ind.ph_low} – {ind.ph_high}
                     </span>
                   </div>

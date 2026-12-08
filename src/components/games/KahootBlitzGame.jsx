@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Award, CheckCircle2, Flame, Play, RotateCcw, Timer, XCircle } from "lucide-react";
+import Game3DVisual from "../three/Game3DVisual.jsx";
 import { playSoundEffect } from "../../engines/gameSoundEngine.js";
 
 const TILE_THEMES = [
@@ -191,9 +192,16 @@ export default function KahootBlitzGame({
         </div>
 
         {/* Giant Smartboard Question Prompt */}
-        <h2 style={{ fontSize: "clamp(1.3rem, 2.3vw, 1.85rem)", lineHeight: 1.35, marginTop: "18px", textAlign: "center", padding: "10px 8px" }}>
-          {currentQ.question_kk}
-        </h2>
+        <div className="game-q-with-3d" style={{ marginTop: "18px" }}>
+          <h2 style={{ fontSize: "clamp(1.3rem, 2.3vw, 1.85rem)", lineHeight: 1.35, textAlign: "center", padding: "10px 8px" }}>
+            {currentQ.question_kk}
+          </h2>
+          <Game3DVisual
+            questionText={currentQ.question_kk}
+            answerText={currentQ.options?.[currentQ.correct_index]}
+            revealed={pickedIdx !== null}
+          />
+        </div>
       </div>
 
       {/* 4 Signature Geometric Smartboard Touch Tiles */}

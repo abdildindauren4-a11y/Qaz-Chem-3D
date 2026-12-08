@@ -186,7 +186,7 @@ export default function QualitativeDetectivePanel() {
 
       <hr className="panel-divider" />
 
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.3fr) minmax(280px, 1fr)", gap: "16px" }}>
+      <div className="detective-split">
         <div>
           <div style={{ fontSize: "0.88rem", marginBottom: "10px" }}>
             <strong>Бастапқы сипаты ({sample.code}):</strong> {sample.initialAppearance_kk}
@@ -232,7 +232,7 @@ export default function QualitativeDetectivePanel() {
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "10px", borderLeft: "1px solid var(--border-subtle)", paddingLeft: "16px" }}>
+        <div className="detective-answer">
           <h4 style={{ fontSize: "0.96rem" }}>Қорытынды жауабыңызды тексеру</h4>
           <div>
             <label style={{ fontSize: "0.78rem", color: "var(--ink-muted)" }}>Катион таңдаңыз</label>

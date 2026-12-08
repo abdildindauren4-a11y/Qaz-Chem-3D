@@ -1,0 +1,1905 @@
+/* ============================================================================
+   QazChem 3D — Clean Full-Viewport 3D Architecture & Studio Styles
+   ============================================================================ */
+
+/* 1. IMMERSIVE FULL-SCREEN 3D CONTAINER (Zero header/footer bloat) */
+.page-container.is-immersive {
+  max-width: none;
+  padding: 12px 14px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 2. CLEAN OVERVIEW 4-CARD GRID */
+.clean-overview-4grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.clean-nav-card {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  text-align: left;
+}
+
+.clean-nav-card h3 {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.clean-nav-card p {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.clean-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clean-card-icon.teal {
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+}
+.clean-card-icon.blue {
+  background: var(--accent-secondary-soft);
+  color: var(--accent-secondary);
+}
+.clean-card-icon.amber {
+  background: rgba(217, 119, 6, 0.12);
+  color: var(--accent-amber);
+}
+.clean-card-icon.emerald {
+  background: rgba(5, 150, 105, 0.12);
+  color: var(--accent-emerald);
+}
+
+/* 3. REAL-3D INTERACTIVE WORKBENCH (NOBOOK + BEAKER IN 100% REAL 3D) */
+.wb3d-viewport {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: calc(100vh - 24px);
+  min-height: 580px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #141b26;
+  border: 1px solid var(--border-subtle);
+}
+
+.wb3d-canvas-mount {
+  width: 100%;
+  height: 100%;
+}
+
+.wb3d-top-left {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 6;
+}
+
+.wb3d-mode-pill {
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.84);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.wb3d-mode-pill button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wb3d-mode-pill button.is-active {
+  background: #0d9488;
+  color: #ffffff;
+}
+
+.wb3d-mode-pill.light {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+.wb3d-mode-pill.light button {
+  color: var(--ink-secondary);
+}
+
+.wb3d-mode-pill.light button.is-active {
+  background: var(--accent-primary);
+  color: #ffffff;
+}
+
+.room3d-slim-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Top-Center Minimal BEAKER Stoichiometry HUD */
+.wb3d-beaker-hud {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #f8fafc;
+  z-index: 5;
+  pointer-events: none;
+  max-width: calc(100% - 340px);
+}
+
+.wb3d-hud-metrics {
+  display: flex;
+  gap: 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.wb3d-hud-metrics .is-hot {
+  color: #fb923c;
+}
+
+.wb3d-hud-metrics .is-cold {
+  color: #38bdf8;
+}
+
+.wb3d-hud-species {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.wb3d-sp-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+
+.wb3d-sp-chip strong {
+  color: #5eead4;
+}
+
+.wb3d-hud-eq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: #f8fafc;
+}
+
+.wb3d-hud-eq em {
+  font-style: normal;
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.wb3d-hud-eq em.exo {
+  background: rgba(249, 115, 22, 0.22);
+  color: #fdba74;
+}
+
+.wb3d-hud-eq em.endo {
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+}
+
+/* Bottom-Left Tactile Controls */
+.wb3d-bottom-left {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  display: flex;
+  gap: 8px;
+  z-index: 6;
+}
+
+.wb3d-ctrl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.84);
+  backdrop-filter: blur(8px);
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wb3d-ctrl-pill:hover {
+  border-color: #14b8a6;
+}
+
+.wb3d-ctrl-pill.is-on {
+  background: #0d9488;
+  border-color: #14b8a6;
+  color: #ffffff;
+}
+
+/* Live Toast */
+.wb3d-toast {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(20, 184, 166, 0.5);
+  color: #99f6e4;
+  font-size: 0.8rem;
+  font-weight: 600;
+  z-index: 7;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* 3D Glass Shatter Modal */
+.wb3d-shatter-card {
+  position: absolute;
+  top: 52%;
+  left: 44%;
+  transform: translate(-50%, -50%);
+  width: min(410px, calc(100% - 40px));
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(251, 146, 60, 0.6);
+  color: #f8fafc;
+  text-align: center;
+  z-index: 8;
+}
+
+.wb3d-shatter-card strong {
+  display: block;
+  color: #fdba74;
+  font-size: 0.98rem;
+  margin-bottom: 6px;
+}
+
+.wb3d-shatter-card p {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+  margin-bottom: 12px;
+}
+
+.wb3d-shatter-card button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: #0d9488;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Right Collapsible Drawer */
+.wb3d-drawer-toggle {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 8;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.wb3d-drawer {
+  position: absolute;
+  top: 56px;
+  right: 14px;
+  bottom: 14px;
+  width: 266px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 6;
+  transform: translateX(290px);
+  transition: transform 0.2s ease;
+}
+
+.wb3d-drawer.is-open {
+  transform: translateX(0);
+}
+
+.wb3d-drawer-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: rgba(30, 41, 59, 0.9);
+  padding: 3px;
+  border-radius: 9px;
+}
+
+.wb3d-drawer-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 4px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wb3d-drawer-tabs button.is-active {
+  background: #0d9488;
+  color: #ffffff;
+}
+
+.wb3d-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #94a3b8;
+}
+
+.wb3d-search input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #f8fafc;
+  font-size: 0.78rem;
+  outline: none;
+}
+
+.wb3d-cat-strip {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.wb3d-cat-strip button {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wb3d-cat-strip button.is-active {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.wb3d-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.wb3d-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(30, 41, 59, 0.65);
+  color: #f1f5f9;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wb3d-item:hover {
+  border-color: #14b8a6;
+  background: rgba(30, 41, 59, 0.95);
+}
+
+.wb3d-formula {
+  min-width: 48px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border-left: 3px solid #14b8a6;
+  background: rgba(15, 23, 42, 0.85);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: center;
+  color: #f8fafc;
+}
+
+.wb3d-thumb {
+  width: 38px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 5px;
+  background: #0f172a;
+  flex-shrink: 0;
+}
+
+.wb3d-name {
+  font-size: 0.76rem;
+  line-height: 1.25;
+  color: #e2e8f0;
+}
+
+.wb3d-exp-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(30, 41, 59, 0.68);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wb3d-exp-card.is-active {
+  border-color: #14b8a6;
+  background: rgba(13, 148, 136, 0.22);
+}
+
+.wb3d-exp-card strong {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.wb3d-exp-card span {
+  display: block;
+  font-size: 0.68rem;
+  color: #5eead4;
+  margin-top: 2px;
+}
+
+/* ============================================================================
+   4. STUDYFETCH FULL-VIEWPORT 3-COLUMN 3D MOLECULE STUDIO
+   ============================================================================ */
+.sf-mol-studio-grid {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr) 326px;
+  gap: 12px;
+  align-items: stretch;
+  height: calc(100vh - 24px);
+  min-height: 580px;
+}
+
+.sf-left-panel,
+.sf-right-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 13px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  height: 100%;
+  overflow-y: auto;
+}
+
+.sf-left-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+}
+
+.sf-left-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sf-left-tab.is-active {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.sf-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+}
+
+.sf-search-box input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.sf-library-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.sf-lib-group-header {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+  padding: 0 4px;
+}
+
+.sf-lib-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 0.81rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sf-lib-item:hover {
+  background: var(--bg-elevated);
+}
+
+.sf-lib-item.is-active {
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+
+.sf-lib-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sf-lib-formula {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.sf-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.sf-dot.mastered {
+  background: #10b981;
+}
+.sf-dot.review {
+  background: #f59e0b;
+}
+
+.sf-builder-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sf-label {
+  display: block;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.sf-el-grid,
+.sf-bond-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.sf-el-btn,
+.sf-bond-btn {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  font-weight: 700;
+  font-size: 0.81rem;
+  cursor: pointer;
+}
+
+.sf-el-btn.is-active,
+.sf-bond-btn.is-active {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+}
+
+.sf-center-stage {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  height: 100%;
+}
+
+.sf-webgl-mount {
+  width: 100%;
+  height: 100%;
+}
+
+.skeletal-2d-card {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 196px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  z-index: 4;
+}
+
+.skeletal-2d-title {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+
+.skeletal-2d-svg {
+  width: 100%;
+  height: 104px;
+  display: block;
+}
+
+.sf-stage-top-right {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 4;
+}
+
+.sf-measure-pill {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  color: #5eead4;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.sf-icon-pill {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.9);
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sf-bottom-pill-bar {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  z-index: 4;
+}
+
+.sf-seg-group {
+  display: inline-flex;
+  background: #e2e8f0;
+  padding: 3px;
+  border-radius: 999px;
+}
+
+.sf-seg-group button {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sf-seg-group button.is-active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.sf-toggle-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sf-toggle-pill.is-on {
+  background: #0d9488;
+  border-color: #0d9488;
+  color: #ffffff;
+}
+
+.sf-mastery-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sf-mastery-pills {
+  display: flex;
+  gap: 4px;
+}
+
+.sf-status-pill {
+  padding: 4px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--ink-muted);
+  font-size: 0.64rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sf-status-pill.explored.is-active {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: #2563eb;
+  color: #2563eb;
+}
+.sf-status-pill.mastered.is-active {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: #059669;
+  color: #059669;
+}
+.sf-status-pill.review.is-active {
+  background: rgba(217, 119, 6, 0.16);
+  border-color: #d97706;
+  color: #d97706;
+}
+
+.sf-quiz-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: none;
+  background: var(--accent-secondary);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sf-mol-title {
+  font-size: 1.18rem;
+  line-height: 1.24;
+}
+
+.sf-mol-subtitle {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.sf-metrics-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sf-metric-box {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sf-metric-box span {
+  font-size: 0.69rem;
+  color: var(--ink-muted);
+}
+
+.sf-metric-box strong {
+  font-size: 0.85rem;
+  color: var(--ink-primary);
+}
+
+.sf-info-block {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sf-info-block.stereocenter {
+  border-color: rgba(217, 119, 6, 0.4);
+}
+.sf-info-block.stereocenter p {
+  font-size: 0.78rem;
+  line-height: 1.42;
+}
+
+.sf-block-header {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.sf-block-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sf-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sf-fg-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.sf-walk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-primary);
+  background: transparent;
+  color: var(--accent-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sf-walk-btn.is-active {
+  background: var(--accent-primary);
+  color: #ffffff;
+}
+
+.sf-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sf-step-card {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sf-step-card.is-current {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.16);
+}
+
+.sf-step-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sf-step-detail {
+  font-size: 0.75rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+  margin-top: 4px;
+}
+
+.sf-quiz-card {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--accent-secondary);
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sf-quiz-q {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.sf-quiz-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sf-quiz-opt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 0.79rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sf-quiz-opt.is-correct {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+.sf-quiz-opt.is-wrong {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+}
+
+.sf-quiz-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
+.sf-mol-desc {
+  font-size: 0.79rem;
+  line-height: 1.46;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 1180px) {
+  .sf-mol-studio-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .sf-center-stage,
+  .sf-webgl-mount {
+    min-height: 460px;
+  }
+}
+
+@media (max-width: 760px) {
+  .wb3d-beaker-hud {
+    max-width: calc(100% - 110px);
+    top: 54px;
+  }
+  .wb3d-drawer,
+  .nb3d-drawer {
+    width: calc(100% - 28px);
+    transform: translateX(110%);
+  }
+}
+
+/* ============================================================================
+   5. PHOTOREALISTIC STUDIO MODES — NOBOOK (v3_06s) & BEAKER WHITE (v4_06s)
+   ============================================================================ */
+
+.wb3d-viewport.mode-nobook {
+  background: #212630;
+}
+
+.wb3d-viewport.mode-beaker {
+  background: #eef2f7;
+}
+
+.wb3d-mode-pill.light-glass {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+
+.wb3d-mode-pill.light-glass button {
+  color: #334155;
+}
+
+.wb3d-mode-pill.light-glass button.is-active {
+  background: #181c24;
+  color: #ffffff;
+}
+
+/* Move shared audio/ions/reset pills to top-right in BEAKER mode so bottom bar stays 100% clean! */
+.wb3d-viewport.mode-beaker .wb3d-bottom-left {
+  top: 14px;
+  right: 14px;
+  bottom: auto;
+  left: auto;
+}
+
+.wb3d-viewport.mode-beaker .wb3d-ctrl-pill {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #1e293b;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.wb3d-viewport.mode-beaker .wb3d-ctrl-pill.is-on {
+  background: #181c24;
+  border-color: #181c24;
+  color: #ffffff;
+}
+
+/* ---------------- A. BEAKER / CHEMIST WHITE STUDIO HUD (v4_06s & v4_18s) ---------------- */
+
+.bk3d-folder-wrap {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px, calc(100% - 360px));
+  min-width: 310px;
+  z-index: 6;
+}
+
+.bk3d-folder-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding-left: 14px;
+}
+
+.bk3d-tab {
+  padding: 5px 15px 6px;
+  border-radius: 10px 10px 0 0;
+  border: 1.5px solid #f43f5e;
+  border-bottom: none;
+  background: rgba(255, 255, 255, 0.94);
+  color: #e11d48;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.bk3d-tab.is-active {
+  background: #1c2029;
+  border-color: #1c2029;
+  color: #fb7185;
+  padding-top: 7px;
+}
+
+.bk3d-folder-card {
+  background: #1c2029;
+  color: #f8fafc;
+  border-radius: 14px;
+  padding: 11px 16px;
+  min-height: 82px;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+  border-right: 3px solid #f43f5e;
+}
+
+.bk3d-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.bk3d-table th {
+  text-align: left;
+  color: #fb7185;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding-bottom: 4px;
+}
+
+.bk3d-table td {
+  padding: 2px 4px 2px 0;
+  color: #f1f5f9;
+}
+
+.bk3d-empty {
+  color: #94a3b8;
+  font-size: 0.78rem;
+  padding: 14px 0;
+  text-align: center;
+}
+
+.bk3d-rxns {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bk3d-rxn-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: #f8fafc;
+}
+
+.bk3d-rxn-row em {
+  font-style: normal;
+  color: #fb7185;
+  font-weight: 700;
+}
+
+/* Left Vertical Capsule (+ 1.0 - & Temp/pH) — exact v4_06s! */
+.bk3d-left-pills {
+  position: absolute;
+  left: 18px;
+  top: 52%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  z-index: 6;
+}
+
+.bk3d-pill-capsule {
+  width: 42px;
+  padding: 8px 0;
+  border-radius: 999px;
+  background: #262a34;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+}
+
+.bk3d-pill-capsule button {
+  width: 30px;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #fb7185;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.bk3d-pill-capsule button:hover {
+  background: rgba(251, 113, 133, 0.16);
+}
+
+.bk3d-pill-capsule span {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.bk3d-pill-readout {
+  padding: 8px 9px;
+  border-radius: 16px;
+  background: #262a34;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+}
+
+.bk3d-pill-readout span:first-child {
+  color: #fb7185;
+}
+
+/* Right Vertical Heater Slider — exact v4_06s! */
+.bk3d-right-slider {
+  position: absolute;
+  right: 20px;
+  top: 52%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  backdrop-filter: blur(8px);
+  color: #e11d48;
+  z-index: 6;
+}
+
+.bk3d-right-slider input[type="range"] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  height: 136px;
+  width: 22px;
+  accent-color: #f43f5e;
+  cursor: pointer;
+}
+
+/* Bottom Dark Strip with Slide-Up Chemical Swatches + 7 White Category Pills — exact v4_06s! */
+.bk3d-bottom-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to top, #1f232c 0%, #2b303c 62%, rgba(43, 48, 60, 0.92) 100%);
+  padding: 8px 16px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 6;
+}
+
+.bk3d-chem-swatches {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  justify-content: center;
+}
+
+.bk3d-swatch-btn {
+  position: relative;
+  flex-shrink: 0;
+  min-width: 84px;
+  padding: 8px 10px 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #181b22;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.bk3d-swatch-btn:hover {
+  border-color: var(--sw, #38bdf8);
+  transform: translateY(-1px);
+}
+
+.bk3d-sw-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  background: var(--sw, #38bdf8);
+}
+
+.bk3d-swatch-btn strong {
+  font-size: 0.82rem;
+  color: #ffffff;
+}
+
+.bk3d-swatch-btn small {
+  font-size: 0.65rem;
+  color: #94a3b8;
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bk3d-white-pills {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bk3d-white-pill {
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: none;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.bk3d-white-pill.is-active {
+  background: #ffffff;
+  color: #e11d48;
+  box-shadow: 0 0 0 2.5px #fb7185;
+}
+
+/* Shattered Glass Center Pink Circular ↻ Reset (exact v4_18s.jpg!) */
+.bk3d-shatter-center {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 9;
+  text-align: center;
+}
+
+.bk3d-pink-reset {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: none;
+  background: #f43f5e;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 14px 34px rgba(244, 63, 94, 0.45);
+  transition: transform 0.18s ease;
+}
+
+.bk3d-pink-reset:hover {
+  transform: scale(1.08) rotate(-25deg);
+}
+
+.bk3d-shatter-center p {
+  max-width: 340px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(24, 28, 36, 0.9);
+  color: #fda4af;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* ---------------- B. NOBOOK DARK-SLATE HUD & 2-COLUMN ICON-RAIL DRAWER (v3_06s & v2_12s) ---------------- */
+
+.nb3d-vessel-tag {
+  position: absolute;
+  top: 62px;
+  left: 18px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(24, 29, 38, 0.58);
+  backdrop-filter: blur(6px);
+  border-left: 2.5px solid #38bdf8;
+  color: rgba(248, 250, 252, 0.92);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.nb3d-vessel-tag .nb3d-eq {
+  margin-top: 3px;
+  color: #5eead4;
+  font-weight: 700;
+}
+
+.nb3d-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 332px;
+  background: rgba(38, 44, 56, 0.96);
+  backdrop-filter: blur(14px);
+  border-left: 1px solid rgba(148, 163, 184, 0.18);
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  z-index: 6;
+  transform: translateX(340px);
+  transition: transform 0.22s ease;
+}
+
+.nb3d-drawer.is-open {
+  transform: translateX(0);
+}
+
+.wb3d-viewport.mode-nobook .wb3d-drawer-toggle {
+  top: 12px;
+  right: 344px;
+  transition: right 0.22s ease;
+}
+
+.wb3d-viewport.mode-nobook:has(.nb3d-drawer:not(.is-open)) .wb3d-drawer-toggle {
+  right: 14px;
+}
+
+/* Left Vertical Category Icon Rail (exact v3_06s blue square active tab!) */
+.nb3d-icon-rail {
+  background: #202530;
+  border-right: 1px solid rgba(148, 163, 184, 0.14);
+  padding: 14px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.nb3d-icon-rail button {
+  width: 56px;
+  padding: 9px 4px;
+  border-radius: 11px;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nb3d-icon-rail button:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.nb3d-icon-rail button.is-active {
+  background: #0ea5e9;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
+}
+
+/* Right 2-Column Square Tile Grid (exact v3_06s!) */
+.nb3d-grid-pane {
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.nb3d-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #1c212b;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #94a3b8;
+}
+
+.nb3d-search input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #f8fafc;
+  font-size: 0.78rem;
+  outline: none;
+}
+
+.nb3d-2col-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.nb3d-square-card {
+  padding: 10px 6px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: #323947;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  min-height: 106px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.nb3d-square-card:hover {
+  border-color: #38bdf8;
+  background: #3b4354;
+}
+
+.nb3d-square-card img {
+  width: 64px;
+  height: 58px;
+  object-fit: contain;
+  border-radius: 6px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+}
+
+.nb3d-square-card span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #f1f5f9;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Mini Stoppered Glass Bottle Visual Preview inside NOBOOK Reagent Cards */
+.nb3d-bottle-preview {
+  position: relative;
+  width: 44px;
+  height: 54px;
+  margin-top: 4px;
+  border-radius: 9px 9px 6px 6px;
+  border: 1.5px solid rgba(226, 232, 240, 0.55);
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.06) 42%,
+    var(--c, #38bdf8) 42%,
+    var(--c, #38bdf8) 100%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 3px 0 6px rgba(255, 255, 255, 0.25);
+}
+
+.nb3d-bottle-preview::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  width: 18px;
+  height: 7px;
+  border-radius: 3px 3px 0 0;
+  background: rgba(226, 232, 240, 0.72);
+}
+
+.nb3d-bottle-preview strong {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  font-size: 0.62rem;
+  font-weight: 800;
+  max-width: 40px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nb3d-preset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* Live Pour Mass Readout ("42.0g" floating above pouring bottle — exact NOBOOK video_2!) */
+.wb3d-pour-badge {
+  position: absolute;
+  top: 23%;
+  left: 48%;
+  transform: translate(-50%, -50%);
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 4px 18px rgba(15, 23, 42, 0.72), 0 1px 3px rgba(15, 23, 42, 0.9);
+  pointer-events: none;
+  z-index: 8;
+}
+
+.wb3d-viewport.mode-beaker .wb3d-pour-badge {
+  top: 25%;
+  left: 50%;
+  color: #0f172a;
+  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.95);
+}
+
+/* Sleek Top-Center Quick Preset Pill Bar in NOBOOK 3D Mode */
+.nb3d-quick-strip {
+  position: absolute;
+  top: 14px;
+  left: 405px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(18, 22, 30, 0.76);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  backdrop-filter: blur(10px);
+  z-index: 6;
+}
+
+.nb3d-quick-strip button {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.nb3d-quick-strip button:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.nb3d-quick-strip button.is-active {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.45);
+}
+
+/* Fuel Cell Bottom Pill Bar: [⏸ | Реакция | Ток өндіру | Тепе-теңдік] (exact NOBOOK video_3 00:08!) */
+.nb3d-fc-pillbar {
+  position: absolute;
+  bottom: 18px;
+  left: 46%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(18, 22, 30, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(12px);
+  z-index: 7;
+}
+
+.nb3d-fc-pillbar button {
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.nb3d-fc-pillbar button.fc-pause-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.nb3d-fc-pillbar button.is-active {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+}
+
+/* StudyFetch Molecule Lab Top-Center Title/Formula & Top-Right CPK Legend (video_1!) */
+.sf-stage-top-center {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  pointer-events: none;
+  z-index: 4;
+  text-align: center;
+}
+
+.sf-stage-class {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.sf-stage-top-center strong {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.sf-stage-top-center em {
+  font-style: normal;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #0d9488;
+}
+
+.sf-center-stage.is-dark .sf-stage-top-center strong {
+  color: #f8fafc;
+}
+
+.sf-center-stage.is-dark .sf-stage-class {
+  color: #94a3b8;
+}
+
+.sf-cpk-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  backdrop-filter: blur(8px);
+}
+
+.sf-center-stage.is-dark .sf-cpk-legend {
+  background: rgba(15, 23, 42, 0.82);
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+.sf-cpk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.sf-center-stage.is-dark .sf-cpk-chip {
+  color: #e2e8f0;
+}
+
+.sf-cpk-chip i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  display: inline-block;
+}
+
+@media (max-width: 1100px) {
+  .nb3d-quick-strip,
+  .sf-stage-top-center {
+    display: none;
+  }
+}
+
+

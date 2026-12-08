@@ -152,22 +152,14 @@ export default function SmartboardGameArenaPage({
   if (!playingMode) {
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-        <header className="section-mast" style={{ marginBottom: 0 }}>
-          <div>
-            <h1>Сынып Тақта Ойындары</h1>
-            <p>
-              Алдымен сынып пен сабақ тақырыбын таңдап, төмендегі 5 ойын форматының бірін интерактивті тақтада іске қосыңыз.
-            </p>
-          </div>
-          <span className="tag-badge teal">Барлық 32 сабаққа дайын сұрақтар</span>
-        </header>
+        <h1 style={{ fontSize: "1.45rem" }}>Тақта ойындары</h1>
 
         {/* Step 1: Clean Single-Row Grade + Topic Picker */}
         <section
-          className="surface-panel"
+          className="surface-panel mobile-stack"
           style={{
             display: "grid",
-            gridTemplateColumns: "auto minmax(260px, 1fr)",
+            gridTemplateColumns: "auto minmax(0, 1fr)",
             gap: "16px",
             alignItems: "center",
             padding: "16px 20px",

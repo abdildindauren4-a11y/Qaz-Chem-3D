@@ -103,15 +103,10 @@ export default function CurriculumAndOlympiadPage({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
       {/* Clean Page Header + Borderless Underline Tabs */}
-      <div>
-        <h1 style={{ fontSize: "clamp(1.55rem, 2.3vw, 2.05rem)" }}>
-          7–11 Сынып Сабақтары, ҚМЖ және ҰБТ Тренажері
-        </h1>
-        <p style={{ marginTop: "6px", maxWidth: "68ch", fontSize: "0.95rem" }}>
-          ҚР Оқу-ағарту министрлігі бағдарламасы бойынша І–ІV тоқсан сабақтары, № 130 бұйрық ҚМЖ жоспарлары және {quizBank.length} есептік ҰБТ/олимпиада базасы.
-        </p>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+        <h1 style={{ fontSize: "1.45rem" }}>Сабақтар 7–11</h1>
 
-        <div className="underline-tabs" role="tablist" style={{ marginTop: "16px" }}>
+        <div className="underline-tabs" role="tablist" style={{ marginTop: 0 }}>
           <button
             type="button"
             role="tab"

@@ -143,6 +143,7 @@ export default function LessonSlideDeckPlayer({ deck, onOpenLabProtocol }) {
 
       {/* 2. Full-Bleed 16:9 High-Resolution Image Slide Stage */}
       <div
+        className="ratio-16x9"
         style={{
           position: "relative",
           width: "100%",

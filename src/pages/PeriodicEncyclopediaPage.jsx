@@ -153,14 +153,9 @@ export default function PeriodicEncyclopediaPage({
     <div>
       {/* Compact Scientific Masthead */}
       <header className="section-mast">
-        <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-          <LottieBadge src="/lottie/orbital_spin.json" size={44} />
-          <div>
-            <h1>Д.И. Менделеевтің 118 элемент энциклопедиясы</h1>
-            <p>
-              IUPAC 2021 атомдық массалары, NIST атомдық спектрлері, кванттық орбитальдар, изотоптар және 3D кристаллографиялық деректер қоры.
-            </p>
-          </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          <LottieBadge src="/lottie/orbital_spin.json" size={34} />
+          <h1 style={{ fontSize: "1.45rem" }}>Менделеев кестесі (118)</h1>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
           <div className="seg-track" role="group" aria-label="Кесте пішімі">
