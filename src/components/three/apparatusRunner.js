@@ -77,6 +77,10 @@ export function createApparatusRunner(M, scene) {
   };
 
   const h = {
+    // оқушы қателігі туралы ескерту (бір рет)
+    warn(v, msg) {
+      if (!v.warn.includes(msg)) v.warn.push(msg);
+    },
     color(o, c) {
       if (!o?.material?.color) return;
       remember(o);
@@ -138,6 +142,19 @@ export function createApparatusRunner(M, scene) {
       const list = M.refs.balance?.balCrystals || [];
       list.forEach((c, i) => (c.visible = i < Math.round(frac * list.length)));
     },
+    // шарды Дьюарға батыру (dy < 0) немесе шығару
+    balloonDip(down) {
+      if (!balloon) return;
+      if (balloon.userData.y0 == null) balloon.userData.y0 = balloon.position.y;
+      const st = M.refs.dewar?.dewarStopper;
+      const hgt = st ? new THREE.Box3().setFromObject(st).getSize(new THREE.Vector3()).y : 0.05;
+      gsap.to(balloon.position, { y: balloon.userData.y0 - (down ? hgt * 3.2 : 0), duration: 0.5, ease: "power2.out" });
+    },
+    tilt(o, dx) {
+      if (!o) return;
+      remember(o);
+      o.rotation.z = touched.get(o).rot.z + Math.max(-0.3, Math.min(0.3, dx / 40));
+    },
     balloon(s) {
       const st = M.refs.dewar?.dewarStopper;
       if (!st) return;
@@ -158,24 +175,73 @@ export function createApparatusRunner(M, scene) {
     },
   };
 
+  /* Қадам түрлері (step.do):
+   *   жоқ    — уақыт бойынша өзі жүреді (dur секунд)
+   *   click  — оқушы 3D-дегі нысананы басқанша күтеді, басқанда start() орындалып, қадам жүреді
+   *   until  — start() бірден орындалады, үдеріс уақыт бойынша жүре береді (p > 1 болуы мүмкін);
+   *            оқушы нысананы қайта басқанда (немесе «Дайын») тоқтайды — нәтиже соған байланысты
+   *   hold   — нысананы басып тұрғанда ғана жүреді (бюретка шүмегі сияқты); free — жібергенде аяқталады,
+   *            end — басқа нысананы басқанда аяқталады (мыс. таразы есігі)
+   *   shake  — нысананы ұстап оңға-солға сүйрегенде жүреді (колбаны шайқау сияқты)
+   * Көрсетілім режимінде барлығы уақыт бойынша өзі жүреді. */
   const run = {
     exp: null,
     stepIdx: -1,
     stepT: 0,
+    p: 0,
     totalT: 0,
     done: false,
     paused: false,
+    manual: false,
+    waiting: false,
+    holding: false,
     v: {},
   };
+  const glowOn = new Set();
 
+  const textOf = (t) => (typeof t === "function" ? t(run.v) : t || "");
+  const matchTarget = (names, re) => Boolean(re) && names.some((n) => re.test(n));
+  const curStep = () => run.exp?.steps[run.stepIdx];
+
+  const runStart = (s) => {
+    if (s?.start) s.start(M, h, run.v);
+  };
   const enterStep = (i) => {
     run.stepIdx = i;
     run.stepT = 0;
+    run.p = 0;
+    run.holding = false;
     const s = run.exp.steps[i];
-    if (s?.start) s.start(M, h, run.v);
+    run.waiting = Boolean(run.manual && s?.do?.type === "click");
+    if (!run.waiting) runStart(s);
+    setGlow(run.manual ? s?.do?.target : null, s?.do?.end);
+  };
+  const nextStep = () => {
+    const s = curStep();
+    if (s?.finish) s.finish(M, h, run.v, run.p);
+    if (run.stepIdx + 1 < run.exp.steps.length) enterStep(run.stepIdx + 1);
+    else {
+      run.done = true;
+      setGlow(null);
+    }
   };
 
+  // Оқушы басуы керек бөлікті жыпылықтатып көрсетеміз
+  function setGlow(re, re2) {
+    glowOn.forEach((o) => o.material?.emissive && o.material.emissive.setRGB(0, 0, 0));
+    glowOn.clear();
+    if (!re && !re2) return;
+    scene.traverse((o) => {
+      if (!o.isMesh || !o.material?.emissive) return;
+      if ((re && re.test(o.name)) || (re2 && re2.test(o.name))) {
+        remember(o);
+        glowOn.add(o);
+      }
+    });
+  }
+
   const restore = () => {
+    setGlow(null);
     touched.forEach((rec, o) => {
       gsap.killTweensOf(o.position);
       gsap.killTweensOf(o.rotation);
@@ -230,13 +296,21 @@ export function createApparatusRunner(M, scene) {
     h.crystals(1);
   };
 
+  // dt — қадамның «уақыт баламасы» (секунд): интегралдап есептеу үшін (газ көлемі, масса т.б.)
+  const tickStep = (s, dt) => {
+    if (s.tick) s.tick(M, h, run.v, run.p, dt);
+  };
+  const capOf = (s) => s.do?.max ?? (s.do?.type === "until" || s.do?.type === "hold" ? 3 : 1);
+
   return {
-    start(expId) {
+    start(expId, opts = {}) {
       const exp = APPARATUS_EXPERIMENTS.find((e) => e.id === expId);
       if (!exp) return false;
       this.stop();
       run.exp = exp;
-      run.v = {};
+      run.manual = Boolean(opts.manual);
+      run.v = { P: {}, warn: [], manual: run.manual };
+      (exp.params || []).forEach((pr) => (run.v.P[pr.key] = opts.params?.[pr.key] ?? pr.def));
       run.totalT = 0;
       run.done = false;
       run.paused = false;
@@ -252,51 +326,164 @@ export function createApparatusRunner(M, scene) {
       run.exp = null;
       run.stepIdx = -1;
       run.done = false;
+      run.waiting = false;
+      run.holding = false;
     },
     setPaused(p) {
       run.paused = Boolean(p);
     },
-    // Келесі қадамға бірден өту (оқушы «Келесі» басса)
+    // Тәжірибе кезінде параметрді өзгерту (қысым, айн/мин, λ т.б.)
+    setParam(key, val) {
+      if (!run.exp) return;
+      run.v.P[key] = val;
+      run.exp.onParam?.(M, h, run.v, key, val);
+    },
+    // Келесі қадамға бірден өту / «Дайын» (оқушы өзі тоқтатады)
     skip() {
       if (!run.exp || run.done) return;
-      const s = run.exp.steps[run.stepIdx];
-      // қалған бөлігін аралық нүктелермен «өткізіп» жібереміз — есептеулер (максимум, т.б.) дұрыс қалады
-      if (s?.tick) for (let q = Math.min(1, run.stepT / s.dur); q < 1; q += 0.02) s.tick(M, h, run.v, q);
-      if (s?.tick) s.tick(M, h, run.v, 1);
-      if (run.stepIdx + 1 < run.exp.steps.length) enterStep(run.stepIdx + 1);
-      else run.done = true;
+      const s = curStep();
+      if (run.waiting) {
+        run.waiting = false;
+        runStart(s);
+      }
+      const t = run.manual ? s.do?.type : null;
+      // «Дайын»: оқушы тоқтатқан жердегі мән қалады; әлі ештеңе істемесе — толық орындалады
+      const target = t === "until" || t === "hold" ? (run.p > 0.02 ? run.p : 1) : t === "shake" ? Math.max(1, run.p) : Math.max(1, run.p);
+      // қалған бөлігін аралық нүктелермен өткіземіз — есептеулер (максимум, т.б.) дұрыс қалады
+      if (s.tick) {
+        for (let q = Math.min(run.p, target); q < target; q += 0.02) {
+          run.p = q;
+          tickStep(s, 0.02 * s.dur);
+        }
+        run.p = Math.max(run.p, target);
+        tickStep(s, 0);
+      }
+      nextStep();
+    },
+    get canFinish() {
+      const s = curStep();
+      return Boolean(run.manual && s?.do && (s.do.type === "until" || s.do.type === "hold") && run.p > 0.02);
+    },
+    /* ---- 3D әрекеттер (сахна осы функцияларды шақырады) ---- */
+    // Басып тұру / шайқау басталуы. true — ұсталды (камераны бұғаттау керек)
+    pointerDown(names) {
+      const s = curStep();
+      if (!run.manual || !s?.do || run.done || run.paused) return false;
+      if ((s.do.type === "hold" || s.do.type === "shake") && matchTarget(names, s.do.target)) {
+        run.holding = true;
+        if (s.do.type === "hold") s.onHold?.(M, h, run.v, true);
+        return true;
+      }
+      return false;
+    },
+    pointerMove(dx) {
+      const s = curStep();
+      if (!run.holding || s?.do?.type !== "shake") return;
+      const inc = Math.abs(dx) / ((s.dur || 4) * 90);
+      run.p = Math.min(capOf(s), run.p + inc);
+      run.v.shakeDx = dx;
+      tickStep(s, inc * s.dur);
+    },
+    pointerUp() {
+      const s = curStep();
+      if (!run.holding) return;
+      run.holding = false;
+      if (s?.do?.type === "hold") s.onHold?.(M, h, run.v, false);
+      if (s?.do?.free && run.p > 0.03) nextStep();
+      else if (s?.do?.type === "shake" && run.p >= 1) nextStep();
+    },
+    // Басу. true — тәжірибе басуды қолданды (ескі «қос/өшір» әрекеті іске қосылмауы керек)
+    click(names) {
+      const s = curStep();
+      if (!run.exp || run.done || !run.manual || run.paused) return false;
+      if (run.waiting && matchTarget(names, s.do.target)) {
+        run.waiting = false;
+        runStart(s);
+        setGlow(null);
+        return true;
+      }
+      if (s?.do?.type === "until" && matchTarget(names, s.do.target) && run.p > 0.02) {
+        nextStep();
+        return true;
+      }
+      if (s?.do?.type === "hold" && s.do.end && matchTarget(names, s.do.end) && run.p > 0.02) {
+        nextStep();
+        return true;
+      }
+      return false;
     },
     update(dt) {
       if (!run.exp || run.done || run.paused) return;
-      const s = run.exp.steps[run.stepIdx];
-      run.stepT += dt;
+      const s = curStep();
       run.totalT += dt;
-      const p = Math.min(1, run.stepT / s.dur);
-      if (s.tick) s.tick(M, h, run.v, p);
-      if (p >= 1) {
-        if (run.stepIdx + 1 < run.exp.steps.length) enterStep(run.stepIdx + 1);
-        else run.done = true;
+      // жыпылықтау
+      if (glowOn.size) {
+        const k = 0.25 + 0.25 * Math.sin(run.totalT * 6);
+        glowOn.forEach((o) => o.material.emissive.setRGB(k * 0.1, k * 0.75, k * 0.65));
       }
+      if (run.waiting) return;
+      const type = run.manual ? s.do?.type : null;
+      if (type === "shake") return; // тек сүйрегенде жүреді
+      if (type === "hold") {
+        if (!run.holding) return;
+        run.p = Math.min(capOf(s), run.p + dt / s.dur);
+        run.stepT += dt;
+        tickStep(s, dt);
+        if (run.p >= capOf(s)) nextStep();
+        return;
+      }
+      run.stepT += dt;
+      if (type === "until") {
+        run.p = Math.min(capOf(s), run.p + dt / s.dur);
+        tickStep(s, dt);
+        if (run.p >= capOf(s)) nextStep();
+        return;
+      }
+      // көрсетілім режимі немесе әрекетсіз қадам
+      run.p = Math.min(1, run.stepT / s.dur) * (s.do?.auto ?? 1);
+      tickStep(s, dt);
+      if (run.stepT >= s.dur) nextStep();
     },
     snapshot() {
       const e = run.exp;
       if (!e) return null;
-      const s = e.steps[run.stepIdx];
+      const s = curStep();
+      // басу қадамы басылғаннан кейін өзі жүреді — нұсқау көрсетілмейді
+      const doType = run.manual && s?.do && !(s.do.type === "click" && !run.waiting) ? s.do.type : null;
+      const cap = s ? capOf(s) : 1;
       return {
         id: e.id,
         apparatus: e.apparatus,
+        manual: run.manual,
         stepIdx: run.stepIdx,
         stepCount: e.steps.length,
-        stepText: s?.text || "",
-        stepProgress: s ? Math.min(1, run.stepT / s.dur) : 1,
+        // басуды күтіп тұрғанда — не істеу керегі (қадам мәтіні әрекеттің нәтижесін сипаттайды)
+        stepText: !s ? "" : run.waiting ? `→ ${textOf(s.do.hint)}` : textOf(s.text),
+        stepProgress: !s ? 1 : doType && doType !== "click" ? Math.min(1, run.p / Math.max(1, Math.min(cap, 1))) : Math.min(1, run.stepT / s.dur),
+        doType: run.waiting ? "click" : doType,
+        waiting: run.waiting,
+        holding: run.holding,
+        hint: run.manual && s?.do ? textOf(s.do.hint) : "",
+        target: run.manual && s?.do?.target ? s.do.target.source : "",
+        endTarget: run.manual && s?.do?.end ? s.do.end.source : "",
+        canFinish: this.canFinish,
         done: run.done,
         paused: run.paused,
+        params: run.v.P,
+        warnings: [...(run.v.warn || [])],
         readings: e.readings ? e.readings(M, run.v) : [],
         result: run.done && e.result ? e.result(run.v) : null,
       };
     },
     get active() {
       return Boolean(run.exp);
+    },
+    // «Өзім істеймін» жүріп жатыр — аспаптардың ескі қос/өшір әрекеті тәжірибеге араласпасын
+    get manualActive() {
+      return Boolean(run.exp && run.manual && !run.done);
+    },
+    get capturing() {
+      return run.holding;
     },
   };
 }

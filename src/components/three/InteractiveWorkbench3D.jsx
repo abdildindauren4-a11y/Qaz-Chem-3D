@@ -843,6 +843,15 @@ export default function InteractiveWorkbench3D({
       raycaster.setFromCamera(pointer, camera);
     };
 
+    // three.js жасырын мештерді де «тиді» дейді — аспап тәжірибесі үшін тек көрінетіндерін аламыз
+    const shownNames = (hits) =>
+      hits
+        .filter((h) => {
+          for (let q = h.object; q; q = q.parent) if (!q.visible) return false;
+          return true;
+        })
+        .slice(0, 6)
+        .map((h) => h.object.name || "");
     const findAncestor = (obj, pred) => {
       for (let p = obj; p; p = p.parent) if (pred(p)) return p;
       return null;
@@ -902,6 +911,14 @@ export default function InteractiveWorkbench3D({
       const hits = raycaster.intersectObjects(scene.children, true);
       if (!hits.length) return;
 
+      // «Өзім істеймін»: аспап тәжірибесінде басып тұру / шайқау
+      if (S.runner?.manualActive && S.runner.pointerDown(shownNames(hits))) {
+        controls.enabled = false;
+        S.drag = { type: "runner", id: e.pointerId, lx: e.clientX };
+        renderer.domElement.setPointerCapture?.(e.pointerId);
+        return;
+      }
+
       const camN = camera.getWorldDirection(new THREE.Vector3()).negate();
       camN.y = 0;
       camN.normalize();
@@ -953,6 +970,11 @@ export default function InteractiveWorkbench3D({
     const onPointerMove = (e) => {
       const D = S.drag;
       if (!D || D.id !== e.pointerId) return;
+      if (D.type === "runner") {
+        S.runner?.pointerMove(e.clientX - D.lx);
+        D.lx = e.clientX;
+        return;
+      }
       setRay(e);
       if (!raycaster.ray.intersectPlane(dragPlane, hitPt)) return;
 
@@ -1035,6 +1057,10 @@ export default function InteractiveWorkbench3D({
       if (D) {
         S.drag = null;
         controls.enabled = true;
+        if (D.type === "runner") {
+          S.runner?.pointerUp();
+          return;
+        }
         if (D.type === "bottle") {
           if (isTap) {
             autoPourBottle(D.bottle);
@@ -1105,6 +1131,9 @@ export default function InteractiveWorkbench3D({
           playLabSound("pour", liveFlags.current.muted, 0.5);
           return;
         }
+        // «Өзім істеймін»: басуды тәжірибе қадамы қабылдайды
+        if (S.runner?.active && S.runner.click(shownNames(hits))) return;
+        if (S.runner?.manualActive) return;
         if (S.extraMech) {
           const msg = triggerApparatusClick(S.extraMech, names.slice(0, 5), liveFlags.current.muted);
           if (msg) showToast(msg);
@@ -1740,9 +1769,14 @@ export default function InteractiveWorkbench3D({
 
   /* ---------------- Аспаптың дайын тәжірибесі: модельді үстелге қойып, қадамдарды жүргізу ---------------- */
   const appxCommand = useCallback(
-    (cmd, exp) => {
+    (cmd, exp, opts) => {
       const S = SRef.current;
       if (!S) return;
+      if (cmd === "param") {
+        S.runner?.setParam(opts?.key, opts?.val);
+        if (S.runner) setAppxSnap(S.runner.snapshot());
+        return;
+      }
       if (cmd === "stop") {
         S.runner?.stop();
         setAppxSnap(null);
@@ -1782,7 +1816,7 @@ export default function InteractiveWorkbench3D({
           gsap.to(S.camera.position, { x: c.x + sx + d * 0.1, y: c.y + d * 0.22, z: c.z + d, duration: 0.6, ease: "power2.out" });
           gsap.to(S.controls.target, { x: c.x + sx, y: c.y, z: c.z, duration: 0.6, ease: "power2.out" });
         }
-        S.runner.start(exp.id);
+        S.runner.start(exp.id, opts || {});
         setAppxSnap(S.runner.snapshot());
       };
       if (S.extraGlbId === glbId && S.runner) go();

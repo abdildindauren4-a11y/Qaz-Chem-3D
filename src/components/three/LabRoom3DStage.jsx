@@ -497,6 +497,17 @@ export default function LabRoom3DStage({
       const first = hits.find((h) => isShown(h.object) && h.object.name);
       const nm = first?.object?.name || "";
 
+      // «Өзім істеймін»: аспап тәжірибесінде басып тұру / шайқау
+      if (L.runner?.manualActive) {
+        const names = hits.filter((h) => isShown(h.object)).slice(0, 6).map((h) => h.object.name || "");
+        if (L.runner.pointerDown(names)) {
+          L.drag = { type: "runner", id: e.pointerId, lx: e.clientX };
+          controls.enabled = false;
+          capturePointer(e);
+          return;
+        }
+      }
+
       // Бюретка шүмегі — басып тұрғанда тамшылайды (кез келген режимде)
       if (/Burette_Stopcock|Active_Burette$/.test(nm) && MR.onStopcockHold) {
         L.drag = { type: "stopcock", id: e.pointerId };
@@ -587,6 +598,11 @@ export default function LabRoom3DStage({
     const onPointerMove = (e) => {
       const D = L.drag;
       if (!D || D.id !== e.pointerId) return;
+      if (D.type === "runner") {
+        L.runner.pointerMove(e.clientX - D.lx);
+        D.lx = e.clientX;
+        return;
+      }
       if (D.type === "gas" || D.type === "wire" || D.type === "florence") {
         D.lastX = e.clientX;
         D.lastY = e.clientY;
@@ -618,6 +634,7 @@ export default function LabRoom3DStage({
         L.returning.push({ tube: D.tube, t: 0, fromPos: D.tube.pivot.position.clone(), fromRot: D.tube.pivot.rotation.z });
       }
       if (D.type === "stopcock") manualRef.current.onStopcockHold?.(false);
+      if (D.type === "runner") L.runner?.pointerUp();
       if (D.type === "gas" || D.type === "wire" || D.type === "florence") {
         const rect = renderer.domElement.getBoundingClientRect();
         const screenDist = (p) => {
@@ -668,6 +685,12 @@ export default function LabRoom3DStage({
         return;
       }
       // Тірі 3D аспаптар: Кипп, Гофман, Бөлгіш воронка, Бюхнер, Ротавапор, Сокслет, УФ, Центрифуга, Калориметр, Келі, Дьюар, Таразы, Дистилляция
+      // «Өзім істеймін» жүріп жатса — басуды тәжірибе қадамы қабылдайды, аспаптың ескі қос/өшірі араласпайды
+      if (L.runner?.active && L.runner.click(upNames.slice(0, 6))) {
+        L.runnerEmit = 1;
+        return;
+      }
+      if (L.runner?.manualActive) return;
       const mechMsg = triggerApparatusClick(L.apparatusMech, upNames.slice(0, 5), false);
       if (mechMsg) {
         L.setCaption(mechMsg);
@@ -1332,7 +1355,12 @@ export default function LabRoom3DStage({
   useEffect(() => {
     const L = live.current;
     if (!L?.runner || loadStatus !== "ready" || !apparatusRun) return;
-    const { cmd = "start", expId, apparatus } = apparatusRun;
+    const { cmd = "start", expId, apparatus, opts } = apparatusRun;
+    if (cmd === "param") {
+      L.runner.setParam(opts?.key, opts?.val);
+      apparatusCbRef.current?.(L.runner.snapshot());
+      return;
+    }
     if (cmd === "stop") {
       L.runner.stop();
       L.runnerCap = "";
@@ -1361,7 +1389,7 @@ export default function LabRoom3DStage({
           endTarget: f.target,
         };
       }
-      L.runner.start(expId);
+      L.runner.start(expId, opts || {});
       apparatusCbRef.current?.(L.runner.snapshot());
     };
     // аспап шкафта тұрса — алдымен үстелге шығарамыз

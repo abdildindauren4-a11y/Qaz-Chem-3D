@@ -1,12 +1,44 @@
-import React, { useMemo } from "react";
-import { Pause, Play, RotateCcw, SkipForward, Square } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AlertTriangle, Check, Hand, MousePointerClick, MoveHorizontal, Pause, Play, RotateCcw, SkipForward, Square } from "lucide-react";
 import { APPARATUS_LIST, experimentDuration, experimentsFor } from "../../data/lab/apparatusExperiments.js";
 
-/* «Аспаптар» режимі: аспап → дайын тәжірибе → 3D-де қадамдар, тірі өлшемдер, нәтиже кестесі */
+const DO_HINT = {
+  click: { icon: MousePointerClick, label: "3D-де жыпылықтаған бөлікті басыңыз" },
+  until: { icon: MousePointerClick, label: "Жүріп жатыр — өзіңіз тоқтатасыз" },
+  hold: { icon: Hand, label: "Басып тұрыңыз" },
+  shake: { icon: MoveHorizontal, label: "Ұстап, оңға-солға шайқаңыз" },
+};
+
+/* «Аспаптар» режимі: аспап → дайын тәжірибе → 3D-де қадамдар, тірі өлшемдер, нәтиже кестесі.
+ * «Өзім істеймін» — әр қадамды оқушы 3D-де өзі орындайды; «Көрсетілім» — өзі жүреді.
+ * onCommand(cmd, exp, opts): start {manual, params} · param {key, val} · skip · pause · resume · stop */
 export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, expId, onExp, snap, onCommand }) {
   const list = useMemo(() => experimentsFor(apparatusId), [apparatusId]);
   const exp = list.find((e) => e.id === expId) || list[0];
   const running = snap && snap.id === exp?.id;
+  const [manual, setManual] = useState(true);
+  const stepRef = useRef(null);
+  // жаңа қадам басталғанда — нұсқау көрінетіндей панельді жылжытамыз
+  const stepKey = running ? `${snap.id}:${snap.stepIdx}:${snap.done}` : "";
+  useEffect(() => {
+    if (stepKey) stepRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [stepKey]);
+  // параметрлер тәжірибеге байланады: тәжірибе ауысқанда бастапқы мәндер алынады
+  const [saved, setSaved] = useState({ id: null, vals: {} });
+  const params = useMemo(() => {
+    const d = {};
+    (exp?.params || []).forEach((pr) => (d[pr.key] = pr.def));
+    return saved.id === exp?.id ? { ...d, ...saved.vals } : d;
+  }, [exp, saved]);
+  const shownParams = running ? { ...params, ...snap.params } : params;
+  const setParam = (pr, val) => {
+    setSaved({ id: exp?.id, vals: { ...params, [pr.key]: val } });
+    if (running && pr.live && !snap.done) onCommand("param", exp, { key: pr.key, val });
+  };
+  const start = () => onCommand("start", exp, { manual, params });
+  const hint = running && !snap.done && snap.manual && snap.doType ? DO_HINT[snap.doType] : null;
+  // 3D-де басу қиын болса (кішкентай экран т.б.) — қадамды батырмамен орындауға болады
+  const canFallback = Boolean(hint && (snap.waiting || ((snap.doType === "hold" || snap.doType === "shake") && !snap.canFinish)));
 
   return (
     <div className="appx-panel">
@@ -51,15 +83,69 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
           </div>
           <div className="chem-mono appx-eq">{exp.eq}</div>
 
+          <div className="appx-mode" role="radiogroup" aria-label="Жүргізу тәсілі">
+            {[
+              [true, "Өзім істеймін"],
+              [false, "Көрсетілім"],
+            ].map(([m, label]) => (
+              <button
+                key={label}
+                type="button"
+                role="radio"
+                aria-checked={manual === m}
+                className={`appx-mode-btn ${manual === m ? "is-active" : ""}`}
+                onClick={() => setManual(m)}
+                disabled={Boolean(running && !snap.done)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {(exp.params || []).length > 0 && (
+            <div className="appx-params">
+              {exp.params.map((pr) => {
+                const val = shownParams[pr.key] ?? pr.def;
+                const locked = Boolean(running && !snap.done && !pr.live);
+                if (pr.type === "toggle")
+                  return (
+                    <label key={pr.key} className="appx-param appx-param-toggle">
+                      <input type="checkbox" checked={Boolean(val)} disabled={locked} onChange={(e) => setParam(pr, e.target.checked)} />
+                      <span>{pr.label}</span>
+                    </label>
+                  );
+                return (
+                  <label key={pr.key} className="appx-param">
+                    <span className="appx-param-head">
+                      <span>{pr.label}</span>
+                      <b className="chem-mono">
+                        {val} {pr.unit}
+                      </b>
+                    </span>
+                    <input
+                      type="range"
+                      min={pr.min}
+                      max={pr.max}
+                      step={pr.step}
+                      value={val}
+                      disabled={locked}
+                      onChange={(e) => setParam(pr, Number(e.target.value))}
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          )}
+
           {!running && (
-            <button type="button" className="btn-primary appx-start" onClick={() => onCommand("start", exp)}>
-              <Play size={15} /> Тәжірибені 3D-де бастау
+            <button type="button" className="btn-primary appx-start" onClick={start}>
+              <Play size={15} /> {manual ? "Тәжірибені өзім жүргіземін" : "Көрсетілімді бастау"}
             </button>
           )}
 
           {running && (
             <>
-              <div className="appx-step">
+              <div className="appx-step" ref={stepRef}>
                 <div className="appx-step-head">
                   <span className="tag-badge teal">
                     {snap.done ? "Аяқталды" : `Қадам ${snap.stepIdx + 1} / ${snap.stepCount}`}
@@ -70,8 +156,40 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
                     </span>
                   )}
                 </div>
-                <p>{snap.stepText}</p>
+                {!snap.waiting && <p>{snap.stepText}</p>}
+                {hint && (
+                  <div className={`appx-hint is-${snap.doType} ${snap.holding ? "is-holding" : ""}`}>
+                    <hint.icon size={16} aria-hidden="true" />
+                    <span>
+                      <b>{hint.label}:</b> {snap.hint}
+                    </span>
+                  </div>
+                )}
+                {running && !snap.done && snap.manual && (snap.canFinish || canFallback) && (
+                  <div className="appx-act">
+                    {snap.canFinish && (
+                      <button type="button" className="btn-primary" onClick={() => onCommand("skip", exp)}>
+                        <Check size={14} /> Дайын — тоқтату
+                      </button>
+                    )}
+                    {canFallback && (
+                      <button type="button" className="appx-link" onClick={() => onCommand("skip", exp)}>
+                        3D-сіз орындау
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
+
+              {snap.warnings?.length > 0 && (
+                <ul className="appx-warn" aria-label="Ескертулер">
+                  {snap.warnings.map((w) => (
+                    <li key={w}>
+                      <AlertTriangle size={14} aria-hidden="true" /> {w}
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               <table className="appx-readings" aria-label="Аспаптың тірі көрсеткіштері">
                 <tbody>
@@ -85,7 +203,7 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
               </table>
 
               <div className="appx-controls">
-                {!snap.done && (
+                {!snap.done && !snap.manual && (
                   <>
                     <button type="button" className="btn-secondary" onClick={() => onCommand(snap.paused ? "resume" : "pause", exp)}>
                       {snap.paused ? <Play size={14} /> : <Pause size={14} />} {snap.paused ? "Жалғастыру" : "Кідірту"}
@@ -95,7 +213,7 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
                     </button>
                   </>
                 )}
-                <button type="button" className="btn-secondary" onClick={() => onCommand("start", exp)}>
+                <button type="button" className="btn-secondary" onClick={start}>
                   <RotateCcw size={14} /> Қайта
                 </button>
                 <button type="button" className="btn-secondary" onClick={() => onCommand("stop", exp)}>

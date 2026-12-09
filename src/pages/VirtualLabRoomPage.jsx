@@ -192,8 +192,8 @@ export default function VirtualLabRoomPage({
   const [apparatusExpId, setApparatusExpId] = useState("");
   const [apparatusRun, setApparatusRun] = useState(null);
   const [apparatusSnap, setApparatusSnap] = useState(null);
-  const apparatusCommand = (cmd, exp) => {
-    setApparatusRun((r) => ({ cmd, expId: exp?.id, apparatus: exp?.apparatus, seq: (r?.seq || 0) + 1 }));
+  const apparatusCommand = (cmd, exp, opts) => {
+    setApparatusRun((r) => ({ cmd, expId: exp?.id, apparatus: exp?.apparatus, opts, seq: (r?.seq || 0) + 1 }));
     if (cmd === "start" && exp) setApparatusExpId(exp.id);
   };
   const toolSeq = useRef(0);
