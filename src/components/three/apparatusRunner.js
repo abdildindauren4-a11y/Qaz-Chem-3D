@@ -196,6 +196,8 @@ export function createApparatusRunner(M, scene) {
     waiting: false,
     holding: false,
     v: {},
+    series: [],
+    lastSample: -1,
   };
   const glowOn = new Set();
 
@@ -300,6 +302,27 @@ export function createApparatusRunner(M, scene) {
   const tickStep = (s, dt) => {
     if (s.tick) s.tick(M, h, run.v, run.p, dt);
   };
+  // Тірі график: тәжірибе chart.sample(M, v) → [x, y] береді (x жоқ болса — уақыт)
+  const sampleChart = (force) => {
+    const ch = run.exp?.chart;
+    if (!ch?.sample) return;
+    if (!force && run.totalT - run.lastSample < 0.2) return;
+    run.lastSample = run.totalT;
+    let pt = ch.sample(M, run.v);
+    if (typeof pt === "number") pt = [Math.round(run.totalT * 10) / 10, pt];
+    if (!pt || !pt.every(Number.isFinite)) return;
+    const ser = run.series;
+    const last = ser[ser.length - 1];
+    if (last && last[0] === pt[0] && last[1] === pt[1]) return;
+    if (ch.sortX) {
+      // спектр сияқты: бір x үшін бір нүкте, x бойынша реттелген
+      const i = ser.findIndex((q) => q[0] === pt[0]);
+      if (i >= 0) ser[i] = pt;
+      else ser.push(pt);
+      ser.sort((a, b) => a[0] - b[0]);
+    } else ser.push(pt);
+    if (ser.length > 400) ser.splice(0, ser.length - 400);
+  };
   const capOf = (s) => s.do?.max ?? (s.do?.type === "until" || s.do?.type === "hold" ? 3 : 1);
 
   return {
@@ -312,6 +335,9 @@ export function createApparatusRunner(M, scene) {
       run.v = { P: {}, warn: [], manual: run.manual };
       (exp.params || []).forEach((pr) => (run.v.P[pr.key] = opts.params?.[pr.key] ?? pr.def));
       run.totalT = 0;
+      run.lastSample = -1;
+      run.series = [];
+      run.runId = (run.runId || 0) + 1;
       run.done = false;
       run.paused = false;
       exp.setup?.(M, h, run.v);
@@ -354,10 +380,13 @@ export function createApparatusRunner(M, scene) {
         for (let q = Math.min(run.p, target); q < target; q += 0.02) {
           run.p = q;
           tickStep(s, 0.02 * s.dur);
+          run.totalT += 0.02 * s.dur;
+          sampleChart();
         }
         run.p = Math.max(run.p, target);
         tickStep(s, 0);
       }
+      sampleChart(true);
       nextStep();
     },
     get canFinish() {
@@ -416,6 +445,7 @@ export function createApparatusRunner(M, scene) {
       if (!run.exp || run.done || run.paused) return;
       const s = curStep();
       run.totalT += dt;
+      sampleChart();
       // жыпылықтау
       if (glowOn.size) {
         const k = 0.25 + 0.25 * Math.sin(run.totalT * 6);
@@ -473,6 +503,15 @@ export function createApparatusRunner(M, scene) {
         warnings: [...(run.v.warn || [])],
         readings: e.readings ? e.readings(M, run.v) : [],
         result: run.done && e.result ? e.result(run.v) : null,
+        runId: run.runId,
+        chart: e.chart
+          ? {
+              x: e.chart.x,
+              y: e.chart.y,
+              series: run.series.slice(),
+              points: e.chart.points ? e.chart.points(run.v) : null,
+            }
+          : null,
       };
     },
     get active() {

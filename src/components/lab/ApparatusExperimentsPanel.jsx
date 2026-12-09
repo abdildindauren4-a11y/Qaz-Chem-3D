@@ -1,6 +1,26 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Check, Hand, MousePointerClick, MoveHorizontal, Pause, Play, RotateCcw, SkipForward, Square } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { AlertTriangle, Check, ClipboardCopy, Hand, MousePointerClick, MoveHorizontal, Pause, Play, RotateCcw, SkipForward, Square, Star } from "lucide-react";
 import { APPARATUS_LIST, experimentDuration, experimentsFor } from "../../data/lab/apparatusExperiments.js";
+import { bestScore, clearJournal, journalStore, runAsText, saveRun, scoreOf } from "../../data/lab/apparatusJournal.js";
+import ApparatusChart from "./ApparatusChart.jsx";
+import ApparatusQuiz from "./ApparatusQuiz.jsx";
+
+const Stars = ({ n, label }) => (
+  <span className="appx-stars" role="img" aria-label={label || `${n} / 5`}>
+    {[1, 2, 3, 4, 5].map((i) => (
+      <Star key={i} size={12} className={i <= n ? "is-on" : ""} aria-hidden="true" />
+    ))}
+  </span>
+);
+
+const copyText = async (text) => {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 const DO_HINT = {
   click: { icon: MousePointerClick, label: "3D-де жыпылықтаған бөлікті басыңыз" },
@@ -40,6 +60,30 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
   // 3D-де басу қиын болса (кішкентай экран т.б.) — қадамды батырмамен орындауға болады
   const canFallback = Boolean(hint && (snap.waiting || ((snap.doType === "hold" || snap.doType === "shake") && !snap.canFinish)));
 
+  // Журнал: аяқталған әр жүріс бір рет жазылады
+  const journal = useSyncExternalStore(journalStore.subscribe, journalStore.get, journalStore.get);
+  const [copied, setCopied] = useState("");
+  const doneKey = running && snap.done && snap.result ? `${snap.id}:${snap.runId}:${snap.manual}` : "";
+  useEffect(() => {
+    if (!doneKey || !exp) return;
+    saveRun({
+      key: `${doneKey}:${Date.now() >> 12}`,
+      expId: exp.id,
+      apparatus: exp.apparatus,
+      title: exp.title,
+      ts: Date.now(),
+      manual: snap.manual,
+      score: snap.manual ? scoreOf(snap.warnings) : 0,
+      params: (exp.params || []).map((pr) => [pr.label, pr.type === "toggle" ? (snap.params[pr.key] ? "иә" : "жоқ") : `${snap.params[pr.key]} ${pr.unit}`]),
+      warnings: snap.warnings,
+      rows: snap.result.rows,
+      conclusion: snap.result.conclusion,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doneKey]);
+  const lastRun = doneKey ? journal.runs.find((r) => r.expId === exp?.id) : null;
+  const copyRun = async (r) => setCopied((await copyText(runAsText(r))) ? r.key : "");
+
   return (
     <div className="appx-panel">
       <div className="appx-chips" role="tablist" aria-label="Аспаптар">
@@ -70,6 +114,7 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
             <span className="appx-exp-n">{i + 1}</span>
             <span className="appx-exp-body">
               <span className="appx-exp-title">{e.title}</span>
+              {bestScore(journal.runs, e.id) > 0 && <Stars n={bestScore(journal.runs, e.id)} label={`Ең жақсы баға: ${bestScore(journal.runs, e.id)} / 5`} />}
               <span className="appx-exp-meta">
                 {e.level} · {e.steps.length} қадам · ~{Math.round(experimentDuration(e))} с
               </span>
@@ -204,6 +249,8 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
                 </tbody>
               </table>
 
+              <ApparatusChart chart={snap.chart} />
+
               <div className="appx-controls">
                 {!snap.done && !snap.manual && (
                   <>
@@ -225,7 +272,15 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
 
               {snap.result && (
                 <div className="appx-result">
-                  <div className="appx-result-title">Нәтиже және есептеу</div>
+                  <div className="appx-result-title">
+                    Нәтиже және есептеу
+                    {snap.manual && <Stars n={scoreOf(snap.warnings)} label={`Баға: ${scoreOf(snap.warnings)} / 5`} />}
+                  </div>
+                  {snap.manual && (
+                    <p className="appx-score-note">
+                      {snap.warnings.length ? `Баға ${scoreOf(snap.warnings)}/5: ескертулерді ескеріп, тәжірибені қайталап көріңіз.` : "Баға 5/5: тәжірибе қатесіз орындалды!"}
+                    </p>
+                  )}
                   <table>
                     <tbody>
                       {snap.result.rows.map(([k, v]) => (
@@ -239,11 +294,56 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
                   <p>
                     <strong>Қорытынды:</strong> {snap.result.conclusion}
                   </p>
+                  {lastRun && (
+                    <button type="button" className="btn-secondary appx-copy" onClick={() => copyRun(lastRun)}>
+                      <ClipboardCopy size={14} /> {copied === lastRun.key ? "Көшірілді" : "Есепті көшіру"}
+                    </button>
+                  )}
                 </div>
               )}
+              {snap.done && <ApparatusQuiz key={`${snap.id}:${snap.runId}`} apparatus={exp.apparatus} best={journal.quiz[exp.apparatus]} />}
             </>
           )}
         </div>
+      )}
+
+      {journal.runs.length > 0 && (
+        <details className="appx-journal">
+          <summary>
+            Менің журналым <span className="chem-mono">({journal.runs.length})</span>
+          </summary>
+          <ul>
+            {journal.runs.slice(0, 20).map((r) => (
+              <li key={r.key}>
+                <details>
+                  <summary>
+                    <span className="appx-j-title">{r.title}</span>
+                    <span className="appx-j-meta">
+                      {new Date(r.ts).toLocaleDateString("kk-KZ")} · {r.manual ? <Stars n={r.score} /> : "көрсетілім"}
+                    </span>
+                  </summary>
+                  <table>
+                    <tbody>
+                      {r.rows.map(([k, v]) => (
+                        <tr key={k}>
+                          <th scope="row">{k}</th>
+                          <td className="chem-mono">{v}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {r.warnings.length > 0 && <p className="appx-j-warn">⚠ {r.warnings.join(" · ")}</p>}
+                  <button type="button" className="appx-link" onClick={() => copyRun(r)}>
+                    {copied === r.key ? "Көшірілді" : "Есепті көшіру"}
+                  </button>
+                </details>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="appx-link" onClick={() => window.confirm("Журналды толық өшіреміз бе?") && clearJournal()}>
+            Журналды тазалау
+          </button>
+        </details>
       )}
     </div>
   );

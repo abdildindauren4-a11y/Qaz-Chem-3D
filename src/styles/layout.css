@@ -1720,3 +1720,50 @@
 .appx-warn { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
 .appx-warn li { display: flex; gap: 6px; align-items: flex-start; padding: 7px 9px; border-radius: 8px; font-size: 0.79rem; line-height: 1.35; background-color: rgba(245, 158, 11, 0.13); border: 1px solid rgba(245, 158, 11, 0.45); color: var(--ink-primary); }
 .appx-warn svg { flex: none; margin-top: 2px; color: #d97706; }
+.appx-chart { margin: 0; padding: 8px 8px 6px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background-color: var(--bg-input); }
+.appx-chart figcaption { font-size: 0.76rem; font-weight: 600; color: var(--ink-secondary); margin-bottom: 4px; }
+.appx-chart.is-empty p { font-size: 0.76rem; color: var(--ink-muted); margin: 0; }
+.appx-chart svg { display: block; width: 100%; height: auto; }
+.appx-chart-grid { stroke: var(--border-subtle); stroke-width: 1; }
+.appx-chart-frame { stroke: var(--ink-muted); stroke-width: 1; }
+.appx-chart-tick { font-size: 9px; fill: var(--ink-muted); font-family: var(--font-mono, monospace); }
+.appx-chart-axis { font-size: 9.5px; fill: var(--ink-secondary); }
+.appx-chart-line { fill: none; stroke: var(--accent-primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.appx-chart-dot { fill: var(--accent-primary); stroke: var(--bg-input); stroke-width: 1.5; }
+.appx-chart-pt { fill: var(--accent-primary); stroke: var(--bg-input); stroke-width: 1.5; }
+.appx-chart-fit { stroke: var(--ink-muted); stroke-width: 1.3; stroke-dasharray: 4 3; }
+.appx-chart-guide { stroke: #d97706; stroke-width: 1; stroke-dasharray: 3 3; }
+.appx-chart-mark { fill: #d97706; stroke: var(--bg-input); stroke-width: 1.5; }
+.appx-chart-now { font-size: 0.72rem; color: var(--ink-secondary); margin-top: 2px; }
+.appx-stars { display: inline-flex; gap: 1px; vertical-align: middle; }
+.appx-stars svg { color: var(--border-strong); }
+.appx-stars svg.is-on { color: #f59e0b; fill: #f59e0b; }
+.appx-exp-body .appx-stars { margin-top: 1px; }
+.appx-result-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.appx-score-note { font-size: 0.8rem; margin: 0 0 6px; color: var(--ink-secondary); }
+.appx-copy { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; padding: 6px 10px; margin-top: 8px; }
+.appx-quiz { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); }
+.appx-quiz-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.86rem; }
+.appx-quiz-head b { font-weight: 600; font-size: 0.78rem; color: var(--ink-secondary); }
+.appx-q { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.appx-q legend { font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; padding: 0; }
+.appx-opt { display: flex; align-items: center; gap: 6px; text-align: left; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border-subtle); background-color: var(--bg-input); color: var(--ink-primary); font-size: 0.8rem; cursor: pointer; }
+.appx-opt:not(:disabled):hover { border-color: var(--accent-primary); }
+.appx-opt:disabled { cursor: default; }
+.appx-opt.is-right { border-color: #16a34a; background-color: rgba(22, 163, 74, 0.12); }
+.appx-opt.is-right svg { color: #16a34a; flex: none; }
+.appx-opt.is-wrong { border-color: #dc2626; background-color: rgba(220, 38, 38, 0.1); }
+.appx-opt.is-wrong svg { color: #dc2626; flex: none; }
+.appx-opt.is-dim { opacity: 0.55; }
+.appx-why { font-size: 0.78rem; color: var(--ink-secondary); margin: 2px 0 0; padding-left: 8px; border-left: 3px solid var(--accent-primary); }
+.appx-journal { border-top: 1px solid var(--border-subtle); padding-top: 8px; font-size: 0.82rem; }
+.appx-journal > summary { cursor: pointer; font-weight: 700; }
+.appx-journal ul { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 4px; }
+.appx-journal li > details { padding: 6px 8px; border-radius: 8px; background-color: var(--bg-input); }
+.appx-journal li summary { cursor: pointer; display: flex; flex-direction: column; gap: 1px; }
+.appx-j-title { font-weight: 600; font-size: 0.8rem; }
+.appx-j-meta { font-size: 0.72rem; color: var(--ink-muted); display: inline-flex; align-items: center; gap: 4px; }
+.appx-journal table { width: 100%; border-collapse: collapse; font-size: 0.76rem; margin: 6px 0; }
+.appx-journal th { text-align: left; font-weight: 500; color: var(--ink-muted); padding: 2px 6px 2px 0; width: 42%; vertical-align: top; }
+.appx-journal td { overflow-wrap: anywhere; }
+.appx-j-warn { font-size: 0.74rem; color: #b45309; margin: 4px 0; }

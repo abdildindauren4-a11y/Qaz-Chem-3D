@@ -82,9 +82,11 @@ const kippGas = ({ id, title, level, goal, eq, solid, solidColor, gasColor, mola
   goal,
   eq,
   params: [{ key: "c", label: "HCl концентрациясы", min: 5, max: 30, step: 1, def: 20, unit: "%", live: true }],
+  chart: { x: "t, с", y: `V(${gasName}), мл`, sample: (M, v) => [Math.round(v.t * 10) / 10, Math.round(v.V * 10) / 10] },
   setup(M, h, v) {
     M.kippOpen = false;
     v.V = 0;
+    v.t = 0;
     h.colorAll(/Granule_/, solidColor);
     const bub = M.refs.kipp?.bubbles;
     if (bub) bub.children.forEach((b) => b.material?.color?.set(gasColor));
@@ -104,6 +106,7 @@ const kippGas = ({ id, title, level, goal, eq, solid, solidColor, gasColor, mola
       tick: (M, h, v, p, dt) => {
         // реакция жылдамдығы қышқыл концентрациясына тура пропорционал
         v.V += rateMl * (v.P.c / 20) * dt;
+        v.t += dt;
         if (v.P.c < 8) h.warn(v, "Қышқыл тым сұйылтылған — газ өте баяу бөлінеді.");
       },
     },
@@ -193,6 +196,7 @@ const KIPP = [
     level: "9-сынып",
     goal: "Шүмекті өзіңіз ашып-жауып, қышқыл деңгейі мен реакцияның қалай өзгеретінін бақылау.",
     eq: "Zn + 2HCl → ZnCl₂ + H₂↑",
+    chart: { x: "t, с", y: "Қышқыл деңгейі, %", sample: (M) => Math.round((M.kippLevel || 0) * 100) },
     setup(M, h, v) {
       M.kippOpen = false;
       v.cycles = 0;
@@ -238,6 +242,7 @@ const hoffRun = ({ id, title, level, goal, eq, defU, ud, anodeGas, anodeRatio, a
     goal,
     eq,
     params: [{ key: "U", label: "Ток көзінің кернеуі", min: 2, max: 14, step: 0.5, def: defU, unit: "В", live: true }],
+    chart: { x: "t, мин", y: "V(H₂), мл", sample: (M, v) => [Math.round((v.t / 60) * 100) / 100, Math.round(Math.min(50, (v.q / F / 2) * VM * 1000) * 10) / 10] },
     setup(M, h, v) {
       M.hoffmannOn = false;
       M.hoffmannProgress = 0;
@@ -369,6 +374,7 @@ const sepRun = ({ id, title, level, goal, eq, orgName, orgDensity, orgOnTop, K, 
     goal,
     eq,
     params: [{ key: "vOrg", label: `${orgName} көлемі`, min: 10, max: 50, step: 5, def: defOrg, unit: "мл" }],
+    chart: { x: "Шайқалу, %", y: `${solute} орг. фазада, %`, sortX: true, sample: (M, v) => [Math.round(Math.min(1, v.s || 0) * 100), Math.round(eff(v) * 1000) / 10] },
     setup(M, h, v) {
       M.sepShaken = false;
       M.sepOpen = false;
@@ -506,6 +512,7 @@ const buchRun = ({ id, title, level, goal, eq, cake, filtrate, cV, cM, molar, co
     level,
     goal,
     eq,
+    chart: { x: "t, с", y: "Фильтрат, мл", sample: (M) => Math.round(Math.min(1, M.buchnerProgress || 0) * cV * 2) },
     setup(M, h, v) {
       M.buchnerOn = false;
       M.buchnerProgress = 0;
@@ -578,6 +585,7 @@ const rotaRun = ({ id, solvent, bp, psat, color, level, conclusionExtra }) => ({
   goal: "Вакуумда еріткіштің қайнау температурасы төмендейтінін пайдаланып, оны жұмсақ жағдайда (бу 40 °C) буландыру.",
   eq: `${solvent}: t(қайнау) = ${bp} °C (1013 мбар);  p°(40 °C) = ${psat} мбар`,
   params: [{ key: "P", label: "Вакуум қысымы", min: 20, max: 1013, step: 1, def: 1013, unit: "мбар", live: true }],
+  chart: { x: "t, с", y: `Буланған ${solvent.toLowerCase()}, мл`, sample: (M, v) => Math.round(v.evap) },
   setup(M, h, v) {
     M.rotavapOn = false;
     M.rotavapProgress = 0;
@@ -651,6 +659,7 @@ const soxRun = ({ id, title, level, goal, sample, mSample, solvent, bp, cycles, 
     goal,
     eq: `${product} (${sample}) —(${solvent}, t(қайнау) = ${bp} °C)→ ерітіндіге`,
     params: [{ key: "T", label: "Қыздырғыш температурасы", min: 30, max: 140, step: 1, def: bp + 15, unit: "°C", live: true }],
+    chart: { x: "Сифон циклі", y: `${product}, г`, sample: (M, v) => [Math.round(v.cyc * 10) / 10, Math.round(extracted(v) * 1000) / 1000] },
     setup(M, h, v) {
       M.soxhletOn = false;
       v.cyc = 0;
@@ -716,6 +725,18 @@ const uvCalib = ({ id, title, level, goal, eq, nm, eps, unit, stds, unkRange, un
   level,
   goal,
   eq,
+  chart: {
+    x: `c, ${unit}`,
+    y: "A",
+    // стандарттар + градуирлеу түзуі + белгісіз ерітінді
+    points(v) {
+      const pts = v.pts.filter(Boolean).map((p) => [p.c, p.A]);
+      if (!pts.length) return null;
+      const k = pts.reduce((a, p) => a + p[0] * p[1], 0) / pts.reduce((a, p) => a + p[0] * p[0], 0);
+      const cMax = Math.max(...stds) * 1.15;
+      return { pts, line: pts.length > 1 ? [[0, 0], [cMax, k * cMax]] : null, mark: v.unkA != null && pts.length > 1 ? [v.unkA / k, v.unkA] : null };
+    },
+  },
   setup(M, h, v) {
     M.uvIndex = 0;
     v.unkC = unkRange[0] + Math.random() * (unkRange[1] - unkRange[0]);
@@ -799,6 +820,7 @@ const UV = [
     goal: "Толқын ұзындығын өзгертіп, заттың қай жарықты көп жұтатынын (λmax) анықтау.",
     eq: "A(λ) = ε(λ)·l·c",
     params: [{ key: "nm", label: "Толқын ұзындығы λ", min: 400, max: 700, step: 1, def: 400, unit: "нм", live: true }],
+    chart: { x: "λ, нм", y: "A", sortX: true, sample: (M, v) => (v.scanned ? [v.P.nm, Math.round(uvAbs(v.P.nm) * 1000) / 1000] : null) },
     setup(M, h, v) {
       M.uvIndex = 2;
       v.max = null;
@@ -882,6 +904,7 @@ const centRun = ({ id, title, level, goal, eq, defRpm, needSep, ppt, sup, imbala
     { key: "rpm", label: "Айналу жылдамдығы", min: 500, max: 4000, step: 100, def: defRpm, unit: "айн/мин" },
     { key: "bal", label: "Сынауықтар қарама-қарсы (теңгерілген)", type: "toggle", def: !imbalance },
   ],
+  chart: { x: "t, мин", y: "Бөліну, %", sample: (M, v) => [Math.round((v.t / 60) * 100) / 100, Math.round(Math.min(1, v.sep) * 100)] },
   setup(M, h, v) {
     M.centrifugeOn = false;
     M.centrifugeOpen = true;
@@ -964,6 +987,7 @@ const calRun = ({ id, title, level, goal, eq, sample, defM, qPerG, molar, calib,
     goal,
     eq,
     params: [{ key: "m", label: `${sample} массасы`, min: 0.3, max: 1.5, step: 0.05, def: defM, unit: "г" }],
+    chart: { x: "t, с", y: "T, °C", sample: (M) => Math.round(M.calorimeterTemp * 1000) / 1000 },
     setup(M, h, v) {
       M.calorimeterFired = false;
       M.calorimeterTemp = 22.0;
@@ -1060,6 +1084,7 @@ const heatRun = ({ id, title, level, goal, eq, m0, crucible, lossMax, colorA, co
     level,
     goal,
     eq,
+    chart: { x: "Қыздыру уақыты (сал.)", y: "Тигель + зат, г", sortX: true, sample: (M, v) => [Math.round(v.heat * 100) / 100, Math.round(mass(v) * 10000) / 10000] },
     setup(M, h, v) {
       M.crucibleHeated = false;
       v.heat = 0;
@@ -1102,6 +1127,7 @@ const MORTAR = [
     level: "8-сынып",
     goal: "Келсаппен өзіңіз үгітіп, бөлшек кішірейгенде бет ауданы мен еру жылдамдығы қалай өзгеретінін көру.",
     eq: "S ~ 1 / d (бөлшек өлшемі кішірейсе, беті артады)",
+    chart: { x: "Үгіту, %", y: "d, мм", sortX: true, sample: (M, v) => [Math.round(Math.min(1.5, v.g) * 100), Math.round(2 * Math.exp(-3 * v.g) * 100) / 100] },
     setup(M, h, v) {
       M.mortarGrinding = 0;
       v.g = 0;
@@ -1204,6 +1230,7 @@ const DEWAR = [
     level: "8–10-сынып",
     goal: "Шарды өзіңіз батырып, тұрақты қысымда газ көлемі абсолют температураға тура пропорционал екенін көру.",
     eq: "V₁ / T₁ = V₂ / T₂",
+    chart: { x: "T, K", y: "V, л", sample: (M, v) => [Math.round(v.T), Math.round(((2 * v.T) / 293) * 100) / 100] },
     setup(M, h, v) {
       M.dewarOpen = false;
       v.T = 293;
@@ -1264,6 +1291,7 @@ const DEWAR = [
     level: "10-сынып",
     goal: "Тығын ашық тұрғанда қанша азот буланатынын өлшеп, жұтылған жылуды есептеу.",
     eq: "N₂(с) → N₂(г);  ΔHбул = 199 Дж/г, tқайн = −196 °C",
+    chart: { x: "t, мин", y: "Буланған N₂, г", sample: (M, v) => [Math.round((v.t / 60) * 100) / 100, Math.round(v.lost * 10) / 10] },
     setup(M, h, v) {
       M.dewarOpen = false;
       v.lost = 0;
@@ -1319,6 +1347,7 @@ const balRun = ({ id, title, level, goal, salt, molar, c, V }) => {
     level,
     goal,
     eq: `m = c · V · M = ${c} · ${V / 1000} · ${molar} = ${f(m, 4)} г`,
+    chart: { x: "t, с", y: "Көрсеткіш, г", sample: (M) => Math.round((M.balanceMass || 0) * 10000) / 10000 },
     setup(M, h, v) {
       M.balanceMass = 0;
       M.balanceOpen = false;
@@ -1395,6 +1424,7 @@ const LIEBIG = [
     level: "8-сынып",
     goal: "Ерітіндіден еріткішті айдап, колбаны құрғатпай уақытында тоқтату және дистилляттың тазалығын тексеру.",
     eq: "H₂O(с, тұзды) —(100 °C)→ H₂O(бу) → H₂O(с, таза)",
+    chart: { x: "t, с", y: "Бу температурасы, °C", sample: (M, v) => Math.round(v.T * 10) / 10 },
     setup(M, h, v) {
       distReset(M, h, "#60a5fa", "#f8fafc");
       v.T = 22;
@@ -1449,6 +1479,8 @@ const LIEBIG = [
     level: "10-сынып",
     goal: "Термометрді бақылап, қабылдағышты өзіңіз дер кезінде ауыстырып, екі фракцияны бөлу.",
     eq: "t(C₂H₅OH) = 78.4 °C,  t(H₂O) = 100 °C",
+    // айдау қисығы: жиналған дистиллят көлеміне қарай бу температурасы
+    chart: { x: "Дистиллят, мл", y: "T, °C", sample: (M, v) => [Math.round((v.V1 + v.V2) * 10) / 10, Math.round(v.T * 10) / 10] },
     setup(M, h, v) {
       distReset(M, h, "#fde68a", "#fef9c3");
       Object.assign(v, { T: 22, V1: 0, E1: 0, V2: 0, E2: 0, tp: 0 });
