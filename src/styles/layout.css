@@ -1634,18 +1634,22 @@
 
 /* ---------- 3D зертхана: «Аспаптар» — дайын тәжірибелер ---------- */
 .appx-panel { display: flex; flex-direction: column; gap: 10px; }
-.appx-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.appx-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 6px; }
 .appx-chip {
-  padding: 5px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-input);
-  color: var(--ink-secondary);
-  font-size: 0.76rem;
-  font-weight: 600;
+  display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 3px 3px 5px; min-width: 0;
+  border: 1px solid var(--border-subtle); border-radius: 10px; background-color: var(--bg-input);
+  color: var(--ink-secondary); text-align: center; cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
-.appx-chip:hover { border-color: var(--border-strong); color: var(--ink-primary); }
-.appx-chip.is-active { border-color: var(--accent-primary); background-color: var(--accent-primary-soft); color: var(--accent-primary); }
+.appx-chip img {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: 7px; background-color: var(--bg-input);
+}
+.appx-chip span { font-size: 0.64rem; letter-spacing: -0.01em; overflow-wrap: break-word; font-weight: 600; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
+.appx-chip small { font-size: 0.62rem; color: var(--ink-muted); }
+.appx-chip:hover { border-color: var(--border-strong); color: var(--ink-primary); transform: translateY(-1px); }
+.appx-chip.is-active { border-color: var(--accent-primary); background-color: var(--accent-primary-soft); color: var(--accent-primary); box-shadow: 0 0 0 1px var(--accent-primary); }
+.appx-chip:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 .appx-exps { display: flex; flex-direction: column; gap: 5px; }
 .appx-exp {
   display: flex;

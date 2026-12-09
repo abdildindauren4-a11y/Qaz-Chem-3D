@@ -52,7 +52,9 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
             className={`appx-chip ${a.id === apparatusId ? "is-active" : ""}`}
             onClick={() => onApparatus(a.id)}
           >
-            {a.title_kk}
+            <img src={`/illustrations/apparatus/${a.glb}.webp`} alt="" loading="lazy" width="480" height="360" />
+            <span>{a.title_kk}</span>
+            <small>{experimentsFor(a.id).length} тәжірибе</small>
           </button>
         ))}
       </div>

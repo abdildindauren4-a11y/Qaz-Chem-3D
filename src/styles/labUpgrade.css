@@ -1951,3 +1951,9 @@
   .wb3d-appx-panel { top: auto; bottom: 60px; max-height: 46%; }
   .wb3d-appx-caption { top: 104px; bottom: auto; left: 14px; width: calc(100% - 28px); font-size: 0.78rem; }
 }
+
+/* Аспап карточкалары тар панельде ықшамырақ — тәжірибелер тізімі көрініп тұрсын */
+.wb3d-appx-panel .appx-chips { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 5px; }
+.wb3d-appx-panel .appx-chip { padding: 2px 2px 4px; }
+.wb3d-appx-panel .appx-chip span { font-size: 0.6rem; min-height: 2.3em; }
+.wb3d-appx-panel .appx-chip small { display: none; }
