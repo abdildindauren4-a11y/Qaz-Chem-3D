@@ -14,20 +14,21 @@ const VM = 24.45; // газдың молярлық көлемі (25 °C, 1 ат�
 const lerp = (a, b, p) => a + (b - a) * Math.max(0, Math.min(1, p));
 const f = (x, d = 2) => Number(x).toFixed(d);
 
+// glb — «3D Конструктор» / BEAKER үстеліне жүктелетін модель (apparatusCatalog.js id)
 export const APPARATUS_LIST = [
-  { id: "kipp", title_kk: "Кипп аппараты", group: "kipp", tool: "kipp" },
-  { id: "hoffmann", title_kk: "Гофман электролизері", group: "hoffmann", tool: "hoffmann" },
-  { id: "sep_funnel", title_kk: "Бөлгіш воронка", group: "sep_funnel", tool: "sep_funnel" },
-  { id: "buchner", title_kk: "Бюхнер сүзгісі", group: "buchner", tool: "buchner" },
-  { id: "rotavap", title_kk: "Ротавапор", group: "rotavap", tool: "rotavap" },
-  { id: "soxhlet", title_kk: "Сокслет экстракторы", group: "soxhlet", tool: "soxhlet" },
-  { id: "uv_vis", title_kk: "УФ-спектрофотометр", group: "uv_vis", tool: "uv_vis" },
-  { id: "centrifuge", title_kk: "Центрифуга", group: "centrifuge", tool: "centrifuge" },
-  { id: "calorimeter", title_kk: "Бомбалық калориметр", group: "calorimeter", tool: "calorimeter" },
-  { id: "mortar", title_kk: "Келі-келсап, тигель", group: "mortar", tool: "mortar" },
-  { id: "dewar", title_kk: "Дьюар (сұйық азот)", group: "dewar", tool: null },
-  { id: "balance", title_kk: "Аналитикалық таразы", group: "balance", tool: "balance" },
-  { id: "liebig", title_kk: "Либих айдау қондырғысы", group: "distillation", tool: null },
+  { id: "kipp", glb: "kipps_apparatus", title_kk: "Кипп аппараты", group: "kipp", tool: "kipp" },
+  { id: "hoffmann", glb: "hoffmann_voltameter", title_kk: "Гофман электролизері", group: "hoffmann", tool: "hoffmann" },
+  { id: "sep_funnel", glb: "separatory_funnel_500ml", title_kk: "Бөлгіш воронка", group: "sep_funnel", tool: "sep_funnel" },
+  { id: "buchner", glb: "buchner_vacuum_filtration", title_kk: "Бюхнер сүзгісі", group: "buchner", tool: "buchner" },
+  { id: "rotavap", glb: "rotary_evaporator", title_kk: "Ротавапор", group: "rotavap", tool: "rotavap" },
+  { id: "soxhlet", glb: "soxhlet_extractor", title_kk: "Сокслет экстракторы", group: "soxhlet", tool: "soxhlet" },
+  { id: "uv_vis", glb: "uv_vis_spectrophotometer", title_kk: "УФ-спектрофотометр", group: "uv_vis", tool: "uv_vis" },
+  { id: "centrifuge", glb: "lab_centrifuge", title_kk: "Центрифуга", group: "centrifuge", tool: "centrifuge" },
+  { id: "calorimeter", glb: "bomb_calorimeter", title_kk: "Бомбалық калориметр", group: "calorimeter", tool: "calorimeter" },
+  { id: "mortar", glb: "mortar_pestle_crucible_set", title_kk: "Келі-келсап, тигель", group: "mortar", tool: "mortar" },
+  { id: "dewar", glb: "dewar_liquid_nitrogen", title_kk: "Дьюар (сұйық азот)", group: "dewar", tool: null },
+  { id: "balance", glb: "analytical_balance", title_kk: "Аналитикалық таразы", group: "balance", tool: "balance" },
+  { id: "liebig", glb: "liebig_distillation", title_kk: "Либих айдау қондырғысы", group: "distillation", tool: null },
 ];
 
 /* ============================ 1. КИПП АППАРАТЫ ============================ */
@@ -809,7 +810,7 @@ const calRun = ({ id, title, level, goal, eq, sample, m, Q, molar, calib, conclu
           M.p.calTarget = 22.0 + dT;
         },
       },
-      { dur: 3, text: `Температура тұрақтанды: ΔT = ${f(dT, 3)} K.` },
+      { dur: 3, text: `Температура тұрақтанды: ΔT = ${f(dT, 3)} K.`, start: (M) => (M.calorimeterTemp = 22.0 + dT) },
     ],
     readings(M) {
       return [

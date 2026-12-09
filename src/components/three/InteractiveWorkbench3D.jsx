@@ -11,6 +11,7 @@ import {
   Flame,
   FlaskConical,
   Layers,
+  Microscope,
   Minus,
   Package,
   PanelRightClose,
@@ -53,6 +54,9 @@ import {
   updateApparatusMechanics,
 } from "./liveApparatusMechanics.js";
 import { APPARATUS_CATALOG } from "../../data/lab/apparatusCatalog.js";
+import { APPARATUS_LIST } from "../../data/lab/apparatusExperiments.js";
+import { createApparatusRunner } from "./apparatusRunner.js";
+import ApparatusExperimentsPanel from "../lab/ApparatusExperimentsPanel.jsx";
 import {
   BEAKER_CATEGORIES,
   BEAKER_CHEMICAL_MAP,
@@ -248,6 +252,11 @@ export default function InteractiveWorkbench3D({
   const [fuelCellPaused, setFuelCellPaused] = useState(false);
   const [pourBadge, setPourBadge] = useState("");
   const [toast, setToast] = useState("");
+  // «Аспаптар»: 13 аспаптың дайын тәжірибелері (3D Зал-дағыдай)
+  const [appxOpen, setAppxOpen] = useState(false);
+  const [appxId, setAppxId] = useState("kipp");
+  const [appxExpId, setAppxExpId] = useState("");
+  const [appxSnap, setAppxSnap] = useState(null);
 
   const [hud, setHud] = useState({
     tempC: 76.4,
@@ -1487,6 +1496,7 @@ export default function InteractiveWorkbench3D({
         }
       }
 
+      if (S.runner) S.runner.update(dt);
       if (S.extraMech) updateApparatusMechanics(S.extraMech, dt, elapsed);
 
       if (S.pourLabelTtl > 0) {
@@ -1499,6 +1509,7 @@ export default function InteractiveWorkbench3D({
       if (now - lastUi > 110) {
         lastUi = now;
         setPourBadge(S.pourLabelTtl > 0 ? S.pourLabel : "");
+        if (S.runner?.active) setAppxSnap(S.runner.snapshot());
         const spList = Object.entries(S.species)
           .filter(([, v]) => v.mol >= 0.002)
           .map(([id, v]) => {
@@ -1583,14 +1594,14 @@ export default function InteractiveWorkbench3D({
       maxMl: 350,
       lightBg: isBeaker,
     });
-    S.mainBeaker.visible = !S.shattered;
+    S.mainBeaker.visible = !S.shattered && !S.runner?.active;
     S.beakerPos.copy(isBeaker ? S.centerBeakerPos : S.standVesselPos);
     S.mainBeaker.position.copy(S.beakerPos);
     S.scene.add(S.mainBeaker);
 
     S.nobookPropsGroup.visible = !isBeaker;
-    S.beakerModeGroup.visible = isBeaker;
-    S.extraGlbGroup.visible = !isBeaker;
+    S.beakerModeGroup.visible = isBeaker && !S.runner?.active;
+    S.extraGlbGroup.visible = !isBeaker || Boolean(S.runner?.active); // аспап тәжірибесі екі режимде де көрінеді
     S.frontLip.visible = !isBeaker;
 
     // White glossy infinity floor in BEAKER mode vs dark matte slate bench in NOBOOK mode!
@@ -1679,9 +1690,17 @@ export default function InteractiveWorkbench3D({
 
   /* ---------------- Spawn Photorealistic .glb Instrument or Reagent Bottle ---------------- */
   const spawnGlbInstrument = useCallback(
-    (apparatusId) => {
+    (apparatusId, onReady) => {
       const S = SRef.current;
       if (!S) return;
+      if (S.runner) {
+        S.runner.stop();
+        S.runner = null;
+        setAppxSnap(null);
+        S.bottlesGroup.visible = true;
+        S.beakerModeGroup.visible = liveFlags.current.studioMode === "beaker";
+      }
+      S.extraGlbId = null;
       S.extraGlbGroup.clear();
       if (S.extraMech?.emitters) S.extraMech.emitters.forEach((em) => S.scene.remove(em));
       S.extraMech = null;
@@ -1701,7 +1720,10 @@ export default function InteractiveWorkbench3D({
         sceneClone.position.set(0.09 - c2.x, -b2.min.y, -0.06 - c2.z);
         S.extraGlbGroup.add(sceneClone);
         S.extraMech = attachLiveMechanics(sceneClone, S.scene);
-        showToast(`${item.title_kk} — 3D тетігін тікелей басып іске қосыңыз!`);
+        S.runner = createApparatusRunner(S.extraMech, S.scene);
+        S.extraGlbId = apparatusId;
+        if (onReady) onReady();
+        else showToast(`${item.title_kk} — 3D тетігін тікелей басып іске қосыңыз!`);
       };
 
       if (S.glbCache.has(item.glb)) {
@@ -1714,6 +1736,59 @@ export default function InteractiveWorkbench3D({
       }
     },
     [showToast]
+  );
+
+  /* ---------------- Аспаптың дайын тәжірибесі: модельді үстелге қойып, қадамдарды жүргізу ---------------- */
+  const appxCommand = useCallback(
+    (cmd, exp) => {
+      const S = SRef.current;
+      if (!S) return;
+      if (cmd === "stop") {
+        S.runner?.stop();
+        setAppxSnap(null);
+        S.mainBeaker.visible = !S.shattered;
+        S.bottlesGroup.visible = true;
+        S.beakerModeGroup.visible = liveFlags.current.studioMode === "beaker";
+        S.extraGlbGroup.visible = liveFlags.current.studioMode !== "beaker";
+        return;
+      }
+      if (cmd === "pause" || cmd === "resume" || cmd === "skip") {
+        if (!S.runner) return;
+        if (cmd === "skip") S.runner.skip();
+        else S.runner.setPaused(cmd === "pause");
+        setAppxSnap(S.runner.snapshot());
+        return;
+      }
+      if (!exp) return;
+      setAppxExpId(exp.id);
+      const glbId = APPARATUS_LIST.find((a) => a.id === exp.apparatus)?.glb;
+      const go = () => {
+        // басқа 3D сахналарды жасырамыз — үстелде тек аспап тұрады
+        setCustom3dMode(null);
+        S.fuelCell3D.visible = false;
+        S.thermiteDish.visible = false;
+        S.thermiteHeat = 0;
+        S.mainBeaker.visible = false;
+        S.beakerModeGroup.visible = false; // BEAKER режимінің штативі де аспапты жаппасын
+        S.bottlesGroup.visible = false; // алдындағы реактив бөтелкелері аспапты жаппасын
+        S.extraGlbGroup.visible = true;
+        const box = new THREE.Box3().setFromObject(S.extraGlbGroup);
+        if (!box.isEmpty()) {
+          const c = box.getCenter(new THREE.Vector3());
+          const sz = box.getSize(new THREE.Vector3());
+          // камера көру бұрышы тар (25°): аспап толық сыйып, сол жақтағы панельден оңға қарай тұрсын
+          const d = Math.min(2.0, Math.max(0.75, Math.max(sz.x, sz.y * 1.25, sz.z) * 3.4));
+          const sx = -d * 0.13;
+          gsap.to(S.camera.position, { x: c.x + sx + d * 0.1, y: c.y + d * 0.22, z: c.z + d, duration: 0.6, ease: "power2.out" });
+          gsap.to(S.controls.target, { x: c.x + sx, y: c.y, z: c.z, duration: 0.6, ease: "power2.out" });
+        }
+        S.runner.start(exp.id);
+        setAppxSnap(S.runner.snapshot());
+      };
+      if (S.extraGlbId === glbId && S.runner) go();
+      else spawnGlbInstrument(glbId, go);
+    },
+    [spawnGlbInstrument]
   );
 
   const resetReactor = useCallback((initialMol = { H2O: 8.0 }) => {
@@ -1867,12 +1942,45 @@ export default function InteractiveWorkbench3D({
             </button>
           )}
         </div>
+        <button
+          type="button"
+          className={`wb3d-appx-toggle ${appxOpen ? "is-active" : ""}`}
+          aria-expanded={appxOpen}
+          onClick={() => {
+            if (appxOpen && appxSnap) appxCommand("stop");
+            if (!appxOpen) setDrawerOpen(false);
+            setAppxOpen((v) => !v);
+          }}
+        >
+          <Microscope size={14} /> Аспаптар · 36 тәжірибе
+        </button>
       </div>
+
+      {appxOpen && (
+        <div className="surface-panel wb3d-appx-panel">
+          <ApparatusExperimentsPanel
+            apparatusId={appxId}
+            onApparatus={(id) => {
+              setAppxId(id);
+              setAppxExpId("");
+            }}
+            expId={appxExpId}
+            onExp={setAppxExpId}
+            snap={appxSnap}
+            onCommand={appxCommand}
+          />
+        </div>
+      )}
+      {appxOpen && appxSnap && (
+        <div className="wb3d-appx-caption">
+          {appxSnap.done ? `✓ ${appxSnap.result?.conclusion || ""}` : `${appxSnap.stepIdx + 1}/${appxSnap.stepCount} · ${appxSnap.stepText}`}
+        </div>
+      )}
 
       {/* =====================================================================
           MODE A: BEAKER / CHEMIST WHITE STUDIO HUD (exact v4_06s & v4_18s!)
          ===================================================================== */}
-      {studioMode === "beaker" && (
+      {studioMode === "beaker" && !appxOpen && (
         <>
           {/* Top Dark Folder Card: CONTENTS | REACTIONS */}
           <div className="bk3d-folder-wrap">
@@ -2008,7 +2116,7 @@ export default function InteractiveWorkbench3D({
       {studioMode === "nobook" && (
         <>
           {/* Quick 1-Click Preset Strip (minimal, sleek dark glass pills) */}
-          <div className="nb3d-quick-strip">
+          <div className="nb3d-quick-strip" style={appxOpen ? { display: "none" } : undefined}>
             {[
               { id: "exp_boil_sublimation", label: "Қайнау" },
               { id: "exp_fuel_cell", label: "Отын элементі" },
@@ -2031,7 +2139,7 @@ export default function InteractiveWorkbench3D({
           </div>
 
           {/* Minimal Floating Vessel Telemetry (just like v2_02s!) */}
-          {custom3dMode !== "fuel_cell" && (
+          {custom3dMode !== "fuel_cell" && !appxOpen && (
             <div className="nb3d-vessel-tag chem-mono">
               {custom3dMode === "thermite" ? (
                 <>

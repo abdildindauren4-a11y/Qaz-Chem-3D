@@ -143,13 +143,14 @@ export function createApparatusRunner(M, scene) {
       if (!st) return;
       if (!balloon) {
         balloon = new THREE.Mesh(
-          new THREE.SphereGeometry(0.075, 24, 18),
+          // шар өлшемі тығынға сай (бөлмеде де, кішірейтілген үстелде де)
+          new THREE.SphereGeometry(Math.max(0.025, new THREE.Box3().setFromObject(st).getSize(new THREE.Vector3()).x * 0.55), 24, 18),
           new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35, metalness: 0.02 })
         );
         balloon.name = "Exp_Balloon";
         const box = new THREE.Box3().setFromObject(st);
         const c = box.getCenter(new THREE.Vector3());
-        balloon.position.set(c.x, box.max.y + 0.2, c.z);
+        balloon.position.set(c.x, box.max.y + (box.max.y - box.min.y) * 2.2, c.z);
         scene.add(balloon);
       }
       balloon.visible = s > 0.01;
@@ -259,6 +260,8 @@ export function createApparatusRunner(M, scene) {
     skip() {
       if (!run.exp || run.done) return;
       const s = run.exp.steps[run.stepIdx];
+      // қалған бөлігін аралық нүктелермен «өткізіп» жібереміз — есептеулер (максимум, т.б.) дұрыс қалады
+      if (s?.tick) for (let q = Math.min(1, run.stepT / s.dur); q < 1; q += 0.02) s.tick(M, h, run.v, q);
       if (s?.tick) s.tick(M, h, run.v, 1);
       if (run.stepIdx + 1 < run.exp.steps.length) enterStep(run.stepIdx + 1);
       else run.done = true;
