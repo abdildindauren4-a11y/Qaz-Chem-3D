@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import {
   Atom,
   BookOpenCheck,
@@ -15,63 +15,57 @@ import {
   X,
 } from "lucide-react";
 
-import PlatformOverviewPage from "./pages/PlatformOverviewPage.jsx";
-import PeriodicEncyclopediaPage from "./pages/PeriodicEncyclopediaPage.jsx";
-import VirtualLabRoomPage from "./pages/VirtualLabRoomPage.jsx";
-import ReferenceAndCalculatorsPage from "./pages/ReferenceAndCalculatorsPage.jsx";
-import CurriculumAndOlympiadPage from "./pages/CurriculumAndOlympiadPage.jsx";
-import SmartboardGameArenaPage from "./pages/SmartboardGameArenaPage.jsx";
-import InteractiveWorkbench3D from "./components/three/InteractiveWorkbench3D.jsx";
-import Molecule3DStudio from "./components/three/Molecule3DStudio.jsx";
+import { Route, Switch, useLocation, useParams, useSearch } from "wouter";
 import LottieBadge from "./components/common/LottieBadge.jsx";
 import AppErrorBoundary from "./components/common/AppErrorBoundary.jsx";
-
 import {
-  ELEMENTS_118,
-  ELEMENTS_BY_SYMBOL,
-  LITERATURE_SOURCES,
-} from "./data/elementsEncyclopedia118.js";
-import {
-  ISOTOPES_BY_Z,
-  NIST_SPECTRA_BY_Z,
-} from "./data/isotopesAndSpectra118.js";
-import {
-  LAB_REAGENTS,
-  CHEMICAL_REACTIONS_DB,
-  resolveReagentMixture,
-  GUIDED_EXPERIMENTS_3D,
-  TITRATION_SYSTEMS,
-  computeTitrationCurve,
-  GALVANIC_CELLS_DB,
-  computeNernstPotential,
-} from "./data/reactionsAndLabEngineData.js";
-import { MOLECULES_3D_CATALOG } from "./data/moleculesAndCrystalsData.js";
-import {
-  SOLUBILITY_TABLE,
-  ELECTROCHEMICAL_SERIES,
-  ACID_BASE_INDICATORS,
-  UNT_OLYMPIAD_BANK,
-} from "./data/referenceTablesAndCurriculum.js";
-import {
-  GRADE_PATHWAYS,
-  FULL_LESSONS_7_TO_11,
-  JEOPARDY_BOARDS_BY_GRADE,
-} from "./data/fullCurriculum7to11AndGames.js";
+  ROUTE_BY_ID,
+  curriculumPath,
+  gamesPath,
+  labPath,
+  labViewForSlug,
+  pathForNavigate,
+  readCurriculumParams,
+  readGamesParams,
+  readLabParams,
+  routeIdForPath,
+} from "./routes/routeTable.js";
 import {
   loadProgressState,
   playSoundEffect,
   saveProgressState,
 } from "./engines/gameSoundEngine.js";
 
-const NAV_ITEMS = [
-  { id: "overview", label: "Басты бет", icon: Home },
-  { id: "lab", label: "3D Зертхана", icon: FlaskConical },
-  { id: "molecules", label: "3D Молекулалар", icon: Orbit },
-  { id: "periodic", label: "Менделеев кестесі", icon: Atom },
-  { id: "curriculum", label: "Сабақтар 7–11", icon: BookOpenCheck },
-  { id: "games", label: "Ойындар", icon: Gamepad2 },
-  { id: "reference", label: "Есеп & Кесте", icon: Calculator },
-];
+// Әр бөлім өз файлында: бет ашылғанда ғана жүктеледі
+const OverviewRoute = lazy(() => import("./routes/OverviewRoute.jsx"));
+const LabRoute = lazy(() => import("./routes/LabRoute.jsx"));
+const MoleculesRoute = lazy(() => import("./routes/MoleculesRoute.jsx"));
+const PeriodicRoute = lazy(() => import("./routes/PeriodicRoute.jsx"));
+const CurriculumRoute = lazy(() => import("./routes/CurriculumRoute.jsx"));
+const GamesRoute = lazy(() => import("./routes/GamesRoute.jsx"));
+const ReferenceRoute = lazy(() => import("./routes/ReferenceRoute.jsx"));
+const NotFoundPage = lazy(() => import("./routes/NotFoundPage.jsx"));
+
+const NAV_ICONS = { overview: Home, lab: FlaskConical, molecules: Orbit, periodic: Atom, curriculum: BookOpenCheck, games: Gamepad2, reference: Calculator };
+const NAV_ITEMS = Object.keys(NAV_ICONS).map((id) => ({ id, label: ROUTE_BY_ID[id].label, icon: NAV_ICONS[id] }));
+
+function PageLoading() {
+  return (
+    <div className="route-loading" role="status" aria-live="polite">
+      Жүктелуде…
+    </div>
+  );
+}
+
+/* /zerthana және /zerthana/:korinis */
+function LabScreen({ navigate }) {
+  const { korinis } = useParams();
+  const search = useSearch();
+  const labView = labViewForSlug(korinis);
+  if (!labView) return <NotFoundPage />;
+  const { protocol, station } = readLabParams(search);
+  return <LabRoute labView={labView} protocolId={protocol} stationId={station} onSwitchView={(v) => navigate(labPath(v))} />;
+}
 
 const SIDEBAR_KEY = "qazchem.sidebarCollapsed";
 
@@ -84,14 +78,10 @@ function readCollapsed() {
 }
 
 export default function App() {
-  const [route, setRoute] = useState("overview");
-  const [labView, setLabView] = useState("workbench"); // "workbench" | "room"
-  const [labStationJump, setLabStationJump] = useState("");
+  const [location, setLocation] = useLocation();
+  const search = useSearch();
+  const route = routeIdForPath(location);
   const [theme, setTheme] = useState("light");
-  const [labProtocolJumpId, setLabProtocolJumpId] = useState("");
-  const [gameLessonJumpId, setGameLessonJumpId] = useState("");
-  const [curriculumGradeJump, setCurriculumGradeJump] = useState("8");
-  const [curriculumTabJump, setCurriculumTabJump] = useState("curriculum");
   const [progress, setProgress] = useState(() => loadProgressState());
   const [sidebarCollapsed, setSidebarCollapsed] = useState(readCollapsed);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -127,42 +117,17 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [mobileNavOpen]);
 
-  const handleNavigate = (nextRoute, subView = null) => {
+  // Бетке өту: URL өзгереді (тарихқа жазылады, «Артқа» сайттың ішінде қалады)
+  const navigate = (to) => {
     setMobileNavOpen(false);
-    if (nextRoute === "unt_quiz") {
-      setCurriculumTabJump("unt_quiz");
-      setRoute("curriculum");
-    } else if (nextRoute === "lab") {
-      setLabView(subView || "workbench");
-      setLabStationJump("");
-      setRoute("lab");
-    } else {
-      if (nextRoute === "curriculum") setCurriculumTabJump("curriculum");
-      if (nextRoute === "games") setGameLessonJumpId("");
-      setRoute(nextRoute);
-    }
+    setLocation(to);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleOpenGrade = (grade) => {
-    setCurriculumGradeJump(String(grade));
-    setCurriculumTabJump("curriculum");
-    setRoute("curriculum");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleOpenLabProtocol = (protocolId) => {
-    setLabProtocolJumpId(protocolId || "");
-    setLabView("room");
-    setRoute("lab");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleOpenLessonGame = (lessonId) => {
-    setGameLessonJumpId(lessonId || "");
-    setRoute("games");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const handleNavigate = (nextRoute, subView = null) => navigate(pathForNavigate(nextRoute, subView));
+  const handleOpenGrade = (grade) => navigate(curriculumPath({ grade: String(grade) }));
+  const handleOpenLabProtocol = (protocolId) => navigate(labPath("room", { protocol: protocolId || "" }));
+  const handleOpenLessonGame = (lessonId) => navigate(gamesPath({ lesson: lessonId || "" }));
 
   const handleToggleCompleteLesson = (lessonId) => {
     setProgress((prev) => {
@@ -275,89 +240,44 @@ export default function App() {
         </header>
 
         <main className={`page-container ${isImmersive3D ? "is-immersive" : ""}`}>
-          <AppErrorBoundary key={`${route}-${labView}`}>
-            {route === "overview" && (
-              <PlatformOverviewPage
-                onNavigate={handleNavigate}
-                onOpenGrade={handleOpenGrade}
-                gradePathways={GRADE_PATHWAYS}
-              />
-            )}
-
-            {route === "lab" && (
-              <>
-                {labView !== "room" ? (
-                  <InteractiveWorkbench3D
-                    key={labView}
-                    initialStudioMode={labView === "beaker" ? "beaker" : "nobook"}
-                    onSwitchToFullRoom={() => setLabView("room")}
+          <AppErrorBoundary key={location}>
+            <Suspense fallback={<PageLoading />}>
+              <Switch>
+                <Route path="/">
+                  <OverviewRoute onNavigate={handleNavigate} onOpenGrade={handleOpenGrade} />
+                </Route>
+                <Route path="/zerthana">
+                  <LabScreen navigate={navigate} />
+                </Route>
+                <Route path="/zerthana/:korinis">
+                  <LabScreen navigate={navigate} />
+                </Route>
+                <Route path="/molekulalar">
+                  <MoleculesRoute />
+                </Route>
+                <Route path="/keste">
+                  <PeriodicRoute />
+                </Route>
+                <Route path="/sabaqtar">
+                  <CurriculumRoute
+                    {...readCurriculumParams(search)}
+                    completedLessons={progress.completedLessons}
+                    onToggleCompleteLesson={handleToggleCompleteLesson}
+                    onOpenLabProtocol={handleOpenLabProtocol}
+                    onOpenLessonGame={handleOpenLessonGame}
                   />
-                ) : (
-                  <VirtualLabRoomPage
-                    key={labProtocolJumpId || labStationJump || "default-lab"}
-                    reagents={LAB_REAGENTS}
-                    reactionsDb={CHEMICAL_REACTIONS_DB}
-                    resolveMixture={resolveReagentMixture}
-                    guidedExperiments={GUIDED_EXPERIMENTS_3D}
-                    titrationSystems={TITRATION_SYSTEMS}
-                    computeTitration={computeTitrationCurve}
-                    galvanicCells={GALVANIC_CELLS_DB}
-                    computeNernst={computeNernstPotential}
-                    initialProtocolId={labProtocolJumpId}
-                    initialStation={labStationJump}
-                    onSwitchToWorkbench={() => setLabView("workbench")}
-                  />
-                )}
-              </>
-            )}
-
-            {route === "molecules" && (
-              <Molecule3DStudio molecules={MOLECULES_3D_CATALOG} />
-            )}
-
-            {route === "periodic" && (
-              <PeriodicEncyclopediaPage
-                elements={ELEMENTS_118}
-                isotopesByZ={ISOTOPES_BY_Z}
-                spectraByZ={NIST_SPECTRA_BY_Z}
-                literatureSources={LITERATURE_SOURCES}
-              />
-            )}
-
-            {route === "curriculum" && (
-              <CurriculumAndOlympiadPage
-                key={`${curriculumGradeJump}-${curriculumTabJump}`}
-                curriculumModules={FULL_LESSONS_7_TO_11}
-                gradePathways={GRADE_PATHWAYS}
-                quizBank={UNT_OLYMPIAD_BANK}
-                literatureSources={LITERATURE_SOURCES}
-                initialGrade={curriculumGradeJump}
-                initialTab={curriculumTabJump}
-                completedLessons={progress.completedLessons}
-                onToggleCompleteLesson={handleToggleCompleteLesson}
-                onOpenLabProtocol={handleOpenLabProtocol}
-                onOpenLessonGame={handleOpenLessonGame}
-              />
-            )}
-
-            {route === "games" && (
-              <SmartboardGameArenaPage
-                key={gameLessonJumpId || "default-arena"}
-                lessons={FULL_LESSONS_7_TO_11}
-                jeopardyByGrade={JEOPARDY_BOARDS_BY_GRADE}
-                initialLessonId={gameLessonJumpId}
-                onEarnXp={handleEarnXp}
-              />
-            )}
-
-            {route === "reference" && (
-              <ReferenceAndCalculatorsPage
-                elementsBySymbol={ELEMENTS_BY_SYMBOL}
-                solubilityTable={SOLUBILITY_TABLE}
-                electrochemSeries={ELECTROCHEMICAL_SERIES}
-                indicators={ACID_BASE_INDICATORS}
-              />
-            )}
+                </Route>
+                <Route path="/oiyndar">
+                  <GamesRoute lessonId={readGamesParams(search).lesson} onEarnXp={handleEarnXp} />
+                </Route>
+                <Route path="/anyqtama">
+                  <ReferenceRoute />
+                </Route>
+                <Route>
+                  <NotFoundPage />
+                </Route>
+              </Switch>
+            </Suspense>
           </AppErrorBoundary>
         </main>
       </div>
