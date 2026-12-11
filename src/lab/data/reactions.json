@@ -1,0 +1,7471 @@
+{
+ "_note": "Генерацияланған: node scripts/build-lab-data.mjs. Дереккөз — src/data/lab/reactions*.js; corrected өрісі — қолмен түзету себебі.",
+ "reactions": [
+  {
+   "id": "rxn_hcl_naoh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Тұз қышқылы мен натрий гидроксидінің бейтараптануы",
+   "equation": "HCl + NaOH → NaCl + H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "HCl",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "HCl",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "NaCl",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -57.3,
+   "Ea_kJ": 4.5
+  },
+  {
+   "id": "rxn_hcl_koh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Тұз қышқылы мен калий гидроксидінің бейтараптануы",
+   "equation": "HCl + KOH → KCl + H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "HCl",
+    "KOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "HCl",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "KCl",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -57.3,
+   "Ea_kJ": 4.5
+  },
+  {
+   "id": "rxn_hcl_caoh2",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Тұз қышқылы мен әк суының бейтараптануы",
+   "equation": "2HCl + Ca(OH)₂ → CaCl₂ + 2H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "HCl",
+    "Ca(OH)2"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "HCl",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "Ca(OH)2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "CaCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -114.6,
+   "Ea_kJ": 4.5
+  },
+  {
+   "id": "rxn_hcl_baoh2",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Тұз қышқылы мен барий гидроксидінің бейтараптануы",
+   "equation": "2HCl + Ba(OH)₂ → BaCl₂ + 2H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "HCl",
+    "Ba(OH)2"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "HCl",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "Ba(OH)2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "BaCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -114.6,
+   "Ea_kJ": 4.5
+  },
+  {
+   "id": "rxn_hcl_nh4oh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Тұз қышқылы мен аммиак ерітіндісі («Түтінсіз тұздану»)",
+   "equation": "HCl + NH₃·H₂O → NH₄Cl + H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "HCl",
+    "NH3*H2O"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "HCl",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NH3*H2O",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "NH4Cl",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -52.2,
+   "Ea_kJ": 6
+  },
+  {
+   "id": "rxn_h2so4_naoh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Күкірт қышқылы мен натрий гидроксидінің толық бейтараптануы",
+   "equation": "H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "H2SO4",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Na2SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -114.6,
+   "Ea_kJ": 4.5
+  },
+  {
+   "id": "rxn_h2so4_koh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Күкірт қышқылы мен калий гидроксидінің бейтараптануы",
+   "equation": "H₂SO₄ + 2KOH → K₂SO₄ + 2H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "H2SO4",
+    "KOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "K2SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -114.6,
+   "Ea_kJ": 4.5
+  },
+  {
+   "id": "rxn_h2so4_caoh2",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Күкірт қышқылы мен әк суының әрекеттесуі (CaSO₄↓)",
+   "equation": "H₂SO₄ + Ca(OH)₂ → CaSO₄↓ + 2H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "H2SO4",
+    "Ca(OH)2"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Ca(OH)2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "CaSO4",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -116.4,
+   "Ea_kJ": 6
+  },
+  {
+   "id": "rxn_h2so4_nh4oh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Күкірт қышқылы мен аммиак ерітіндісі (Аммоний сульфатын алу)",
+   "equation": "H₂SO₄ + 2NH₃·H₂O → (NH₄)₂SO₄ + 2H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "H2SO4",
+    "NH3*H2O"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NH3*H2O",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "(NH4)2SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -104.4,
+   "Ea_kJ": 6
+  },
+  {
+   "id": "rxn_hno3_naoh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Азот қышқылы мен натрий гидроксидінің бейтараптануы",
+   "equation": "HNO₃ + NaOH → NaNO₃ + H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "HNO3",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "HNO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "NaNO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -57.3,
+   "Ea_kJ": 4.5
+  },
+  {
+   "id": "rxn_hno3_koh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Азот қышқылы мен калий гидроксидінің бейтараптануы",
+   "equation": "HNO₃ + KOH → KNO₃ + H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "HNO3",
+    "KOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "HNO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "KNO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -57.3,
+   "Ea_kJ": 4.5
+  },
+  {
+   "id": "rxn_hno3_nh4oh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Азот қышқылы мен аммиак ерітіндісі (Аммиак селитрасын алу)",
+   "equation": "HNO₃ + NH₃·H₂O → NH₄NO₃ + H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "HNO3",
+    "NH3*H2O"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "HNO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NH3*H2O",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "NH4NO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -52.2,
+   "Ea_kJ": 6
+  },
+  {
+   "id": "rxn_ch3cooh_naoh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Сірке қышқылы мен натрий гидроксидінің бейтараптануы",
+   "equation": "CH₃COOH + NaOH → CH₃COONa + H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "CH3COOH",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CH3COOH",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "CH3COONa",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -55.8,
+   "Ea_kJ": 6.5
+  },
+  {
+   "id": "rxn_ch3cooh_koh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Сірке қышқылы мен калий гидроксидінің реакциясы",
+   "equation": "CH₃COOH + KOH → CH₃COOK + H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "CH3COOH",
+    "KOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CH3COOH",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "CH3COOK",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -55.8,
+   "Ea_kJ": 6.5
+  },
+  {
+   "id": "rxn_h3po4_naoh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Ортофосфор қышқылы мен натрий гидроксидінің сатылы бейтараптануы",
+   "equation": "H₃PO₄ + 3NaOH → Na₃PO₄ + 3H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "H3PO4",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "H3PO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Na3PO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 3,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -148.2,
+   "Ea_kJ": 7
+  },
+  {
+   "id": "rxn_h3po4_caoh2",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Ортофосфор қышқылы мен әк суы (Кальций ортофосфатының тұнбасы)",
+   "equation": "2H₃PO₄ + 3Ca(OH)₂ → Ca₃(PO₄)₂↓ + 6H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "H3PO4",
+    "Ca(OH)2"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "H3PO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "Ca(OH)2",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Ca3(PO4)2",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "H2O",
+       "nu": 6,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -284,
+   "Ea_kJ": 9
+  },
+  {
+   "id": "rxn_na2co3_hcl",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Сода мен тұз қышқылы (CO₃²⁻ анионына сапалық реакция)",
+   "equation": "Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Na2CO3",
+    "HCl"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Na2CO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "HCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "NaCl",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      },
+      {
+       "id": "CO2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -29.4,
+   "Ea_kJ": 8
+  },
+  {
+   "id": "rxn_na2co3_h2so4",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Натрий карбонаты мен күкірт қышқылының әрекеттесуі",
+   "equation": "Na₂CO₃ + H₂SO₄ → Na₂SO₄ + H₂O + CO₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Na2CO3",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Na2CO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Na2SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      },
+      {
+       "id": "CO2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -29.8,
+   "Ea_kJ": 8
+  },
+  {
+   "id": "rxn_na2co3_hno3",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Натрий карбонаты мен азот қышқылының әрекеттесуі",
+   "equation": "Na₂CO₃ + 2HNO₃ → 2NaNO₃ + H₂O + CO₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Na2CO3",
+    "HNO3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Na2CO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "HNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "NaNO3",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      },
+      {
+       "id": "CO2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -29.4,
+   "Ea_kJ": 8
+  },
+  {
+   "id": "rxn_na2co3_ch3cooh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Сода мен сірке қышқылы (Карбоксил тобына сапалық реакция)",
+   "equation": "Na₂CO₃ + 2CH₃COOH → 2CH₃COONa + H₂O + CO₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Na2CO3",
+    "CH3COOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Na2CO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "CH3COOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "CH3COONa",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      },
+      {
+       "id": "CO2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -26.2,
+   "Ea_kJ": 10
+  },
+  {
+   "id": "rxn_nahco3_hcl",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Ас содасы мен тұз қышқылының эндотермиялық көпіршуі",
+   "equation": "NaHCO₃ + HCl → NaCl + H₂O + CO₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "NaHCO3",
+    "HCl"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "NaHCO3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "HCl",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "NaCl",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      },
+      {
+       "id": "CO2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": 11.8,
+   "Ea_kJ": 9.5
+  },
+  {
+   "id": "rxn_nahco3_h2so4",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Ас содасы мен күкірт қышқылының әрекеттесуі",
+   "equation": "2NaHCO₃ + H₂SO₄ → Na₂SO₄ + 2H₂O + 2CO₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "NaHCO3",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "NaHCO3",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Na2SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      },
+      {
+       "id": "CO2",
+       "nu": 2,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": 23.2,
+   "Ea_kJ": 9.5
+  },
+  {
+   "id": "rxn_nahco3_ch3cooh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Ас содасы мен сірке қышқылы («Жанартау» тәжірибесі)",
+   "equation": "NaHCO₃ + CH₃COOH → CH₃COONa + H₂O + CO₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "NaHCO3",
+    "CH3COOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "NaHCO3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "CH3COOH",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "CH3COONa",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      },
+      {
+       "id": "CO2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": 14.1,
+   "Ea_kJ": 11
+  },
+  {
+   "id": "rxn_nahco3_hno3",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Натрий гидрокарбонаты мен азот қышқылының әрекеттесуі",
+   "equation": "NaHCO₃ + HNO₃ → NaNO₃ + H₂O + CO₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "NaHCO3",
+    "HNO3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "NaHCO3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "HNO3",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "NaNO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      },
+      {
+       "id": "CO2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": 11.8,
+   "Ea_kJ": 9.5
+  },
+  {
+   "id": "rxn_nahco3_naoh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Қышқылдық тұзды сілтімен орта тұзға айналдыру",
+   "equation": "NaHCO₃ + NaOH → Na₂CO₃ + H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "NaHCO3",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "NaHCO3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaOH",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Na2CO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -41.2,
+   "Ea_kJ": 6
+  },
+  {
+   "id": "rxn_nahco3_caoh2",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Уақытша кермектікті әк суымен жою моделі",
+   "equation": "NaHCO₃ + Ca(OH)₂ → CaCO₃↓ + NaOH + H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "NaHCO3",
+    "Ca(OH)2"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "NaHCO3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "Ca(OH)2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "CaCO3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaOH",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -32.8,
+   "Ea_kJ": 9
+  },
+  {
+   "id": "rxn_na2s_hcl",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Натрий сульфиді мен тұз қышқылы (H₂S↑ алу)",
+   "equation": "Na₂S + 2HCl → 2NaCl + H₂S↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Na2S",
+    "HCl"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Na2S",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "HCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "NaCl",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2S",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -39.2,
+   "Ea_kJ": 8.5
+  },
+  {
+   "id": "rxn_na2s_h2so4",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Натрий сульфиді мен сұйытылған күкірт қышқылы",
+   "equation": "Na₂S + H₂SO₄ → Na₂SO₄ + H₂S↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Na2S",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Na2S",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Na2SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2S",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -39.6,
+   "Ea_kJ": 8.5
+  },
+  {
+   "id": "rxn_h2s_naoh",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Күкіртсутек суын сілтімен залалсыздандыру (абсорбция)",
+   "equation": "H₂S + 2NaOH → Na₂S + 2H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "H2S",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "H2S",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Na2S",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -75.4,
+   "Ea_kJ": 6.5
+  },
+  {
+   "id": "rxn_na2co3_h3po4",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Натрий карбонаты мен ортофосфор қышқылының әрекеттесуі",
+   "equation": "3Na₂CO₃ + 2H₃PO₄ → 2Na₃PO₄ + 3H₂O + 3CO₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Na2CO3",
+    "H3PO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Na2CO3",
+       "nu": 3,
+       "phase": "aq"
+      },
+      {
+       "id": "H3PO4",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Na3PO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 3,
+       "phase": "l"
+      },
+      {
+       "id": "CO2",
+       "nu": 3,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -48.6,
+   "Ea_kJ": 9
+  },
+  {
+   "id": "rxn_naoh_phen",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Натрий гидроксидіндегі фенолфталеиннің таңқурай түсі",
+   "equation": "H₂In(түссіз) + 2OH⁻ ⇄ In²⁻(таңқурай) + 2H₂O",
+   "reversible": true,
+   "apply": false,
+   "requires": [
+    "NaOH",
+    "C20H14O4"
+   ],
+   "catalysts": [
+    "NaOH"
+   ],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "C20H14O4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "OH^-",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "C20H12O4^2-",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -18.4,
+   "Ea_kJ": 5
+  },
+  {
+   "id": "rxn_koh_phen",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Калий гидроксидіндегі фенолфталеин түсінің өзгеруі",
+   "equation": "H₂In(түссіз) + 2KOH ⇄ K₂In(таңқурай) + 2H₂O",
+   "reversible": true,
+   "apply": true,
+   "requires": [
+    "KOH",
+    "C20H14O4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "C20H14O4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "K2C20H12O4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -18.4,
+   "Ea_kJ": 5
+  },
+  {
+   "id": "rxn_nh4oh_phen",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Аммиак суында фенолфталеиннің қызғылт-таңқурай түске боялуы",
+   "equation": "NH₃·H₂O ⇄ NH₄⁺ + OH⁻; H₂In + 2OH⁻ ⇄ In²⁻ + 2H₂O",
+   "reversible": true,
+   "apply": false,
+   "requires": [
+    "NH3*H2O",
+    "C20H14O4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "NH3*H2O",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "NH4^+",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "OH^-",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    },
+    {
+     "reactants": [
+      {
+       "id": "C20H14O4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "OH^-",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "C20H12O4^2-",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -14.2,
+   "Ea_kJ": 5.5
+  },
+  {
+   "id": "rxn_na2co3_phen",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Натрий карбонаты гидролизін фенолфталеинмен дәлелдеу",
+   "equation": "CO₃²⁻ + H₂O ⇄ HCO₃⁻ + OH⁻ (фенолфталеин → таңқурай)",
+   "reversible": true,
+   "apply": false,
+   "requires": [
+    "Na2CO3",
+    "C20H14O4"
+   ],
+   "catalysts": [
+    "Na2CO3",
+    "C20H14O4"
+   ],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CO3^2-",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ],
+     "products": [
+      {
+       "id": "HCO3^-",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "OH^-",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": 24.6,
+   "Ea_kJ": 8
+  },
+  {
+   "id": "rxn_hcl_mo",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Тұз қышқылында метилоранждың қызыл түске ауысуы",
+   "equation": "MeO⁻(сары) + H⁺ ⇄ HMeO(қызыл цвиттер-ион)",
+   "reversible": true,
+   "apply": false,
+   "requires": [
+    "HCl",
+    "C14H14N3NaO3S"
+   ],
+   "catalysts": [
+    "HCl",
+    "C14H14N3NaO3S"
+   ],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "C14H14N3O3S^-",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H^+",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "C14H15N3O3S",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -12.5,
+   "Ea_kJ": 4
+  },
+  {
+   "id": "rxn_naoh_mo",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Сілтілік ортада метилоранждың лимон-сары түске ауысуы",
+   "equation": "HMeO(қызыл) + OH⁻ ⇄ MeO⁻(сары) + H₂O",
+   "reversible": true,
+   "apply": false,
+   "requires": [
+    "NaOH",
+    "C14H14N3NaO3S"
+   ],
+   "catalysts": [
+    "NaOH",
+    "C14H14N3NaO3S"
+   ],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "C14H15N3O3S",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "OH^-",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "C14H14N3O3S^-",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -44.8,
+   "Ea_kJ": 4
+  },
+  {
+   "id": "rxn_hcl_litmus",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Қышқылдық ортада лакмустың қызаруы",
+   "equation": "HLit(күлгін/көк) + H⁺ ⇄ H₂Lit⁺(қызыл)",
+   "reversible": true,
+   "apply": false,
+   "requires": [
+    "HCl",
+    "C9H10NO5"
+   ],
+   "catalysts": [
+    "HCl"
+   ],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "C9H10NO5",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H^+",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "C9H11NO5^+",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -10.2,
+   "Ea_kJ": 4.5
+  },
+  {
+   "id": "rxn_naoh_litmus",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Сілтілік ортада лакмустың көгеруі",
+   "equation": "HLit(қызыл/күлгін) + OH⁻ ⇄ Lit⁻(көк) + H₂O",
+   "reversible": true,
+   "apply": false,
+   "requires": [
+    "NaOH",
+    "C9H10NO5"
+   ],
+   "catalysts": [
+    "NaOH"
+   ],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "C9H10NO5",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "OH^-",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "C9H9NO5^-",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -47.1,
+   "Ea_kJ": 4.5
+  },
+  {
+   "id": "rxn_alcl3_litmus",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Алюминий хлоридінің катиондық гидролизін лакмуспен анықтау",
+   "equation": "[Al(H₂O)₆]³⁺ + H₂O ⇄ [Al(H₂O)₅(OH)]²⁺ + H₃O⁺ (лакмус → қызыл)",
+   "reversible": true,
+   "apply": false,
+   "requires": [
+    "AlCl3",
+    "C9H10NO5"
+   ],
+   "catalysts": [
+    "AlCl3",
+    "C9H10NO5"
+   ],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "[Al(H2O)6]^3+",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ],
+     "products": [
+      {
+       "id": "[Al(H2O)5(OH)]^2+",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H3O^+",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": 48.5,
+   "Ea_kJ": 9
+  },
+  {
+   "id": "rxn_titration_naoh_hcl_phen",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Фенолфталеин қатысында NaOH ерітіндісін HCl-мен титрлеу",
+   "equation": "NaOH + HCl → NaCl + H₂O (Фенолфталеин: таңқурай → түссіз)",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "NaOH",
+    "HCl",
+    "C20H14O4"
+   ],
+   "catalysts": [
+    "C20H14O4"
+   ],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "NaOH",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "HCl",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "NaCl",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -57.3,
+   "Ea_kJ": 4.5
+  },
+  {
+   "id": "rxn_titration_na2co3_hcl_mo",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Метилоранж қатысында сода ерітіндісін HCl-мен титрлеу",
+   "equation": "Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂↑ (Метилоранж: сары → қызғылт-қызыл)",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Na2CO3",
+    "HCl",
+    "C14H14N3NaO3S"
+   ],
+   "catalysts": [
+    "C14H14N3NaO3S"
+   ],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Na2CO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "HCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "NaCl",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      },
+      {
+       "id": "CO2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -29.4,
+   "Ea_kJ": 8
+  },
+  {
+   "id": "rxn_titration_ch3cooh_naoh_phen",
+   "source": "src/data/lab/reactionsAcidBaseAndGas.js",
+   "title_kk": "Сірке қышқылын NaOH-пен фенолфталеин қатысында титрлеу",
+   "equation": "CH₃COOH + NaOH → CH₃COONa + H₂O (Фенолфталеин: түссіз → ашық қызғылт)",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "CH3COOH",
+    "NaOH",
+    "C20H14O4"
+   ],
+   "catalysts": [
+    "C20H14O4"
+   ],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CH3COOH",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "CH3COONa",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -55.8,
+   "Ea_kJ": 6.5
+  },
+  {
+   "id": "rxn_ag_hcl",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Күміс нитраты мен тұз қышқылы (AgCl↓ сапалық реакциясы)",
+   "equation": "AgNO₃ + HCl → AgCl↓ + HNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "HCl"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "HCl",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "AgCl",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "HNO3",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -65.5,
+   "Ea_kJ": 12
+  },
+  {
+   "id": "rxn_ag_nacl",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Натрий хлоридіндегі хлорид-ионды AgNO₃ арқылы анықтау",
+   "equation": "AgNO₃ + NaCl → AgCl↓ + NaNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "NaCl"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaCl",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "AgCl",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaNO3",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -65.5,
+   "Ea_kJ": 12
+  },
+  {
+   "id": "rxn_ag_bacl2",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Барий хлориді мен күміс нитратының алмасу реакциясы",
+   "equation": "2AgNO₃ + BaCl₂ → 2AgCl↓ + Ba(NO₃)₂",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "BaCl2"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "BaCl2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "AgCl",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "Ba(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -131,
+   "Ea_kJ": 12
+  },
+  {
+   "id": "rxn_ag_alcl3",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Алюминий хлориді мен күміс нитраты әрекеттесуі",
+   "equation": "3AgNO₃ + AlCl₃ → 3AgCl↓ + Al(NO₃)₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "AlCl3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 3,
+       "phase": "aq"
+      },
+      {
+       "id": "AlCl3",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "AgCl",
+       "nu": 3,
+       "phase": "s"
+      },
+      {
+       "id": "Al(NO3)3",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -196.5,
+   "Ea_kJ": 12
+  },
+  {
+   "id": "rxn_ag_fecl3",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Темір(III) хлориді мен күміс нитратының реакциясы",
+   "equation": "3AgNO₃ + FeCl₃ → 3AgCl↓ + Fe(NO₃)₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "FeCl3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 3,
+       "phase": "aq"
+      },
+      {
+       "id": "FeCl3",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "AgCl",
+       "nu": 3,
+       "phase": "s"
+      },
+      {
+       "id": "Fe(NO3)3",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -196.5,
+   "Ea_kJ": 12.5
+  },
+  {
+   "id": "rxn_ag_nicl2",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Никель(II) хлориді мен күміс нитратының реакциясы",
+   "equation": "2AgNO₃ + NiCl₂ → 2AgCl↓ + Ni(NO₃)₂",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "NiCl2"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "NiCl2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "AgCl",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "Ni(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -131,
+   "Ea_kJ": 12
+  },
+  {
+   "id": "rxn_ag_cocl2",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Кобальт(II) хлориді мен күміс нитратының реакциясы",
+   "equation": "2AgNO₃ + CoCl₂ → 2AgCl↓ + Co(NO₃)₂",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "CoCl2"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "CoCl2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "AgCl",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "Co(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -131,
+   "Ea_kJ": 12
+  },
+  {
+   "id": "rxn_ag_ki",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Күміс(I) йодидінің сары тұнбасы (I⁻ сапалық реакциясы)",
+   "equation": "AgNO₃ + KI → AgI↓ + KNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "KI"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KI",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "AgI",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "KNO3",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -112.3,
+   "Ea_kJ": 10
+  },
+  {
+   "id": "rxn_ag_h3po4",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Ортофосфат-ионға сапалық реакция (Ag₃PO₄↓)",
+   "equation": "3AgNO₃ + H₃PO₄ ⇄ Ag₃PO₄↓ + 3HNO₃",
+   "reversible": true,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "H3PO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 3,
+       "phase": "aq"
+      },
+      {
+       "id": "H3PO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Ag3PO4",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "HNO3",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -52.4,
+   "Ea_kJ": 15
+  },
+  {
+   "id": "rxn_ag_na2co3",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Күміс(I) карбонатының тұнбаға түсуі",
+   "equation": "2AgNO₃ + Na₂CO₃ → Ag₂CO₃↓ + 2NaNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "Na2CO3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2CO3",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Ag2CO3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -41.8,
+   "Ea_kJ": 13
+  },
+  {
+   "id": "rxn_ag_naoh",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Күміс(I) оксидінің қоңыр тұнбасының түзілуі",
+   "equation": "2AgNO₃ + 2NaOH → Ag₂O↓ + H₂O + 2NaNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Ag2O",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      },
+      {
+       "id": "NaNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -43.1,
+   "Ea_kJ": 14
+  },
+  {
+   "id": "rxn_ag_koh",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Күміс нитраты мен калий гидроксиді әрекеттесуі",
+   "equation": "2AgNO₃ + 2KOH → Ag₂O↓ + H₂O + 2KNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "KOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Ag2O",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      },
+      {
+       "id": "KNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -43.1,
+   "Ea_kJ": 14
+  },
+  {
+   "id": "rxn_ag_na2s",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Күміс(I) сульфидінің қара тұнбасы (Ag₂S↓)",
+   "equation": "2AgNO₃ + Na₂S → Ag₂S↓ + 2NaNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "Na2S"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2S",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Ag2S",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -278.4,
+   "Ea_kJ": 8
+  },
+  {
+   "id": "rxn_ag_k2cr2o7",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Күміс хроматы/дихроматының қызыл-кірпіш тұнбасы",
+   "equation": "4AgNO₃ + K₂Cr₂O₇ + H₂O → 2Ag₂CrO₄↓ + 2KNO₃ + 2HNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "K2Cr2O7"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 4,
+       "phase": "aq"
+      },
+      {
+       "id": "K2Cr2O7",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ],
+     "products": [
+      {
+       "id": "Ag2CrO4",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "KNO3",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "HNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -68.2,
+   "Ea_kJ": 16
+  },
+  {
+   "id": "rxn_ba_h2so4",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Күкірт қышқылына сапалық реакция (BaSO₄↓)",
+   "equation": "BaCl₂ + H₂SO₄ → BaSO₄↓ + 2HCl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "BaCl2",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "BaCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "BaSO4",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "HCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -26.4,
+   "Ea_kJ": 10
+  },
+  {
+   "id": "rxn_ba_na2so4",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Натрий сульфатындағы SO₄²⁻ анионын анықтау",
+   "equation": "BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "BaCl2",
+    "Na2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "BaCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "BaSO4",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -26.4,
+   "Ea_kJ": 10
+  },
+  {
+   "id": "rxn_ba_cuso4",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Мыс(II) сульфаты мен барий хлоридінің алмасу реакциясы",
+   "equation": "BaCl₂ + CuSO₄ → BaSO₄↓ + CuCl₂",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "BaCl2",
+    "CuSO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "BaCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "CuSO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "BaSO4",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "CuCl2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -26.4,
+   "Ea_kJ": 10.5
+  },
+  {
+   "id": "rxn_ba_feso4",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Темір(II) сульфаты мен барий хлоридінің реакциясы",
+   "equation": "BaCl₂ + FeSO₄ → BaSO₄↓ + FeCl₂",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "BaCl2",
+    "FeSO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "BaCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "FeSO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "BaSO4",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "FeCl2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -26.4,
+   "Ea_kJ": 10.5
+  },
+  {
+   "id": "rxn_ba_znso4",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Мырыш сульфаты мен барий хлоридінің реакциясы",
+   "equation": "BaCl₂ + ZnSO₄ → BaSO₄↓ + ZnCl₂",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "BaCl2",
+    "ZnSO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "BaCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "ZnSO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "BaSO4",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "ZnCl2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -26.4,
+   "Ea_kJ": 10.5
+  },
+  {
+   "id": "rxn_ba_na2co3",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Барий карбонатының ақ тұнбасы (BaCO₃↓)",
+   "equation": "BaCl₂ + Na₂CO₃ → BaCO₃↓ + 2NaCl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "BaCl2",
+    "Na2CO3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "BaCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2CO3",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "BaCO3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": 4.2,
+   "Ea_kJ": 14
+  },
+  {
+   "id": "rxn_baoh2_h2so4",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Барий гидроксиді мен күкірт қышқылы (кондуктометриялық бейтараптану)",
+   "equation": "Ba(OH)₂ + H₂SO₄ → BaSO₄↓ + 2H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Ba(OH)2",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Ba(OH)2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "BaSO4",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -141,
+   "Ea_kJ": 9
+  },
+  {
+   "id": "rxn_pb_ki",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "«Алтын жаңбыр» реакциясы (PbI₂↓ кристалдануы)",
+   "equation": "Pb(NO₃)₂ + 2KI → PbI₂↓ + 2KNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Pb(NO3)2",
+    "KI"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Pb(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KI",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "PbI2",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "KNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -46.2,
+   "Ea_kJ": 11
+  },
+  {
+   "id": "rxn_pb_hcl",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Қорғасын(II) хлоридінің ақ тұнбасы (PbCl₂↓)",
+   "equation": "Pb(NO₃)₂ + 2HCl → PbCl₂↓ + 2HNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Pb(NO3)2",
+    "HCl"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Pb(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "HCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "PbCl2",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "HNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -25.1,
+   "Ea_kJ": 13
+  },
+  {
+   "id": "rxn_pb_h2so4",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Қорғасын(II) сульфатының тұнбаға түсуі (PbSO₄↓)",
+   "equation": "Pb(NO₃)₂ + H₂SO₄ → PbSO₄↓ + 2HNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Pb(NO3)2",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Pb(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "PbSO4",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "HNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -12.5,
+   "Ea_kJ": 11.5
+  },
+  {
+   "id": "rxn_pb_na2s",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Қорғасын(II) сульфидінің қара-сұр тұнбасы (PbS↓)",
+   "equation": "Pb(NO₃)₂ + Na₂S → PbS↓ + 2NaNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Pb(NO3)2",
+    "Na2S"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Pb(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2S",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "PbS",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -131.6,
+   "Ea_kJ": 8.5
+  },
+  {
+   "id": "rxn_pb_h2s",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Күкіртсутек суын қорғасын(II) нитратымен анықтау",
+   "equation": "Pb(NO₃)₂ + H₂S → PbS↓ + 2HNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Pb(NO3)2",
+    "H2S"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Pb(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2S",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "PbS",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "HNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -92.4,
+   "Ea_kJ": 9.5
+  },
+  {
+   "id": "rxn_pb_naoh",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Қорғасын(II) гидроксидінің ақ амфотерлі тұнбасы",
+   "equation": "Pb(NO₃)₂ + 2NaOH → Pb(OH)₂↓ + 2NaNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Pb(NO3)2",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Pb(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Pb(OH)2",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -53.8,
+   "Ea_kJ": 11
+  },
+  {
+   "id": "rxn_cu_naoh",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Мыс(II) гидроксидінің көгілдір тұнбасы (Cu(OH)₂↓)",
+   "equation": "CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "CuSO4",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CuSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Cu(OH)2",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "Na2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -61.5,
+   "Ea_kJ": 10.5
+  },
+  {
+   "id": "rxn_cu_koh",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Мыс(II) сульфаты мен калий гидроксидінің реакциясы",
+   "equation": "CuSO₄ + 2KOH → Cu(OH)₂↓ + K₂SO₄",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "CuSO4",
+    "KOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CuSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Cu(OH)2",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "K2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -61.5,
+   "Ea_kJ": 10.5
+  },
+  {
+   "id": "rxn_cu_na2s",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Мыс(II) сульфидінің қара тұнбасы (CuS↓)",
+   "equation": "CuSO₄ + Na₂S → CuS↓ + Na₂SO₄",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "CuSO4",
+    "Na2S"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CuSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2S",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "CuS",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "Na2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -165.4,
+   "Ea_kJ": 8.5
+  },
+  {
+   "id": "rxn_cu_h2s",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Мыс(II) сульфаты мен күкіртсутек суының реакциясы",
+   "equation": "CuSO₄ + H₂S → CuS↓ + H₂SO₄",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "CuSO4",
+    "H2S"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CuSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2S",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "CuS",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -126.2,
+   "Ea_kJ": 9.5
+  },
+  {
+   "id": "rxn_cu_na2co3",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Малахит құрамдас негіздік мыс карбонатының тұнбасы",
+   "equation": "2CuSO₄ + 2Na₂CO₃ + H₂O → (CuOH)₂CO₃↓ + CO₂↑ + 2Na₂SO₄",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "CuSO4",
+    "Na2CO3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CuSO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2CO3",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ],
+     "products": [
+      {
+       "id": "(CuOH)2CO3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "CO2",
+       "nu": 1,
+       "phase": "g"
+      },
+      {
+       "id": "Na2SO4",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -28.4,
+   "Ea_kJ": 16
+  },
+  {
+   "id": "rxn_fe3_naoh",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Темір(III) гидроксидінің тот-қоңыр тұнбасы (Fe³⁺ сапалық реакциясы)",
+   "equation": "FeCl₃ + 3NaOH → Fe(OH)₃↓ + 3NaCl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "FeCl3",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "FeCl3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Fe(OH)3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaCl",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -86.4,
+   "Ea_kJ": 10
+  },
+  {
+   "id": "rxn_fe3_koh",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Темір(III) хлориді мен калий гидроксидінің реакциясы",
+   "equation": "FeCl₃ + 3KOH → Fe(OH)₃↓ + 3KCl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "FeCl3",
+    "KOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "FeCl3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Fe(OH)3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "KCl",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -86.4,
+   "Ea_kJ": 10
+  },
+  {
+   "id": "rxn_fe3_nh4oh",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Темір(III) хлориді мен аммиак ерітіндісінің әрекеттесуі",
+   "equation": "FeCl₃ + 3NH₃·H₂O → Fe(OH)₃↓ + 3NH₄Cl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "FeCl3",
+    "NH3*H2O"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "FeCl3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NH3*H2O",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Fe(OH)3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NH4Cl",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -69.2,
+   "Ea_kJ": 11.5
+  },
+  {
+   "id": "rxn_fe3_na2co3",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Темір(III) хлориді мен натрий карбонатының өзара толық гидролизі",
+   "equation": "2FeCl₃ + 3Na₂CO₃ + 3H₂O → 2Fe(OH)₃↓ + 3CO₂↑ + 6NaCl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "FeCl3",
+    "Na2CO3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "FeCl3",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2CO3",
+       "nu": 3,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 3,
+       "phase": "l"
+      }
+     ],
+     "products": [
+      {
+       "id": "Fe(OH)3",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "CO2",
+       "nu": 3,
+       "phase": "g"
+      },
+      {
+       "id": "NaCl",
+       "nu": 6,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -42.8,
+   "Ea_kJ": 14
+  },
+  {
+   "id": "rxn_fe2_naoh",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Темір(II) гидроксидінің жасылдау тұнбасы және ауада тотығуы",
+   "equation": "FeSO₄ + 2NaOH → Fe(OH)₂↓ + Na₂SO₄",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "FeSO4",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "FeSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Fe(OH)2",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "Na2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -51.2,
+   "Ea_kJ": 11
+  },
+  {
+   "id": "rxn_fe2_na2s",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Темір(II) сульфидінің қара тұнбасы (FeS↓)",
+   "equation": "FeSO₄ + Na₂S → FeS↓ + Na₂SO₄",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "FeSO4",
+    "Na2S"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "FeSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2S",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "FeS",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "Na2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -68.4,
+   "Ea_kJ": 9.5
+  },
+  {
+   "id": "rxn_ni_naoh",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Никель(II) гидроксидінің алма-жасыл тұнбасы",
+   "equation": "NiCl₂ + 2NaOH → Ni(OH)₂↓ + 2NaCl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "NiCl2",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "NiCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Ni(OH)2",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -56.8,
+   "Ea_kJ": 11
+  },
+  {
+   "id": "rxn_co_naoh",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Кобальт(II) гидроксидінің тұнбаға түсуі",
+   "equation": "CoCl₂ + 2NaOH → Co(OH)₂↓ + 2NaCl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "CoCl2",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CoCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Co(OH)2",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -54.2,
+   "Ea_kJ": 11.5
+  },
+  {
+   "id": "rxn_zn_na2s",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Мырыш сульфидінің ақ тұнбасы (жалғыз ақ ауыр металл сульфиді!)",
+   "equation": "ZnSO₄ + Na₂S → ZnS↓ + Na₂SO₄",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "ZnSO4",
+    "Na2S"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "ZnSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2S",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "ZnS",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "Na2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -104.5,
+   "Ea_kJ": 9.5
+  },
+  {
+   "id": "rxn_al_na2s",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Алюминий хлориді мен натрий сульфидінің толық бірлескен гидролизі",
+   "equation": "2AlCl₃ + 3Na₂S + 6H₂O → 2Al(OH)₃↓ + 3H₂S↑ + 6NaCl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AlCl3",
+    "Na2S"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AlCl3",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2S",
+       "nu": 3,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 6,
+       "phase": "l"
+      }
+     ],
+     "products": [
+      {
+       "id": "Al(OH)3",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "H2S",
+       "nu": 3,
+       "phase": "g"
+      },
+      {
+       "id": "NaCl",
+       "nu": 6,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -96.4,
+   "Ea_kJ": 13
+  },
+  {
+   "id": "rxn_al_na2co3",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Алюминий хлориді мен натрий карбонатының бірлескен гидролизі",
+   "equation": "2AlCl₃ + 3Na₂CO₃ + 3H₂O → 2Al(OH)₃↓ + 3CO₂↑ + 6NaCl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AlCl3",
+    "Na2CO3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AlCl3",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2CO3",
+       "nu": 3,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 3,
+       "phase": "l"
+      }
+     ],
+     "products": [
+      {
+       "id": "Al(OH)3",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "CO2",
+       "nu": 3,
+       "phase": "g"
+      },
+      {
+       "id": "NaCl",
+       "nu": 6,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -58.2,
+   "Ea_kJ": 13.5
+  },
+  {
+   "id": "rxn_sio3_hcl",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Кремний қышқылының мөлдір гель тұнбасы (SiO₃²⁻ сапалық реакциясы)",
+   "equation": "Na₂SiO₃ + 2HCl → H₂SiO₃↓ + 2NaCl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Na2SiO3",
+    "HCl"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Na2SiO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "HCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "H2SiO3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -31.4,
+   "Ea_kJ": 14
+  },
+  {
+   "id": "rxn_sio3_h2so4",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Натрий силикаты мен күкірт қышқылының әрекеттесуі",
+   "equation": "Na₂SiO₃ + H₂SO₄ → H₂SiO₃↓ + Na₂SO₄",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Na2SiO3",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Na2SiO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "H2SiO3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "Na2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -32,
+   "Ea_kJ": 14
+  },
+  {
+   "id": "rxn_caoh2_na2co3",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Әк суы мен соданың реакциясы (CaCO₃↓ және каустификация)",
+   "equation": "Ca(OH)₂ + Na₂CO₃ → CaCO₃↓ + 2NaOH",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Ca(OH)2",
+    "Na2CO3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Ca(OH)2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2CO3",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "CaCO3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": 8.4,
+   "Ea_kJ": 12.5
+  },
+  {
+   "id": "rxn_al_naoh_ppt",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Алюминий гидроксидінің ақ іркілдек тұнбасы (Al³⁺ + 3OH⁻)",
+   "equation": "AlCl₃ + 3NaOH → Al(OH)₃↓ + 3NaCl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AlCl3",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AlCl3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Al(OH)3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaCl",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -92.6,
+   "Ea_kJ": 11
+  },
+  {
+   "id": "rxn_al_koh_complex",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Алюминий хлоридінің артық KOH-та тетрагидроксоалюминат түзіп еруі",
+   "equation": "AlCl₃ + 4KOH(артық) → K[Al(OH)₄] + 3KCl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AlCl3",
+    "KOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AlCl3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 4,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "K[Al(OH)4]",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KCl",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -136.8,
+   "Ea_kJ": 13
+  },
+  {
+   "id": "rxn_al_nh4oh",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Алюминий гидроксидін аммиакпен тұндыру (артық реагентте ерімейді!)",
+   "equation": "AlCl₃ + 3NH₃·H₂O → Al(OH)₃↓ + 3NH₄Cl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AlCl3",
+    "NH3*H2O"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AlCl3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NH3*H2O",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Al(OH)3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NH4Cl",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -74.1,
+   "Ea_kJ": 12
+  },
+  {
+   "id": "rxn_zn_naoh_ppt",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Мырыш гидроксидінің амфотерлі тұнбасы (Zn²⁺ + 2OH⁻)",
+   "equation": "ZnSO₄ + 2NaOH → Zn(OH)₂↓ + Na₂SO₄",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "ZnSO4",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "ZnSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Zn(OH)2",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "Na2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -49.8,
+   "Ea_kJ": 11
+  },
+  {
+   "id": "rxn_zn_koh_complex",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Мырыш сульфатының артық KOH-та тетрагидроксоцинкат түзуі",
+   "equation": "ZnSO₄ + 4KOH(артық) → K₂[Zn(OH)₄] + K₂SO₄",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "ZnSO4",
+    "KOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "ZnSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 4,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "K2[Zn(OH)4]",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "K2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -88.4,
+   "Ea_kJ": 12.5
+  },
+  {
+   "id": "rxn_zn_nh4oh_complex",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Тетраамминмырыш(II) кешенінің түзілуі (Al³⁺ пен Zn²⁺ ажырату)",
+   "equation": "ZnSO₄ + 4NH₃·H₂O → [Zn(NH₃)₄]SO₄ + 4H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "ZnSO4",
+    "NH3*H2O"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "ZnSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NH3*H2O",
+       "nu": 4,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "[Zn(NH3)4]SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 4,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -63.2,
+   "Ea_kJ": 13
+  },
+  {
+   "id": "rxn_cu_nh4oh_schweizer",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Швейцер реактиві — тетраамминмыс(II) сульфатының қою көк кешені",
+   "equation": "CuSO₄ + 4NH₃·H₂O → [Cu(NH₃)₄]SO₄ + 4H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "CuSO4",
+    "NH3*H2O"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CuSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NH3*H2O",
+       "nu": 4,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "[Cu(NH3)4]SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 4,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -88.7,
+   "Ea_kJ": 11
+  },
+  {
+   "id": "rxn_fe3_kscn_blood",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Темір(III) тиоцианат кешені — «Жасанды қан» (Fe³⁺ сапалық реакциясы)",
+   "equation": "FeCl₃ + 3KSCN ⇄ [Fe(SCN)₃] + 3KCl",
+   "reversible": true,
+   "apply": true,
+   "requires": [
+    "FeCl3",
+    "KSCN"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "FeCl3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KSCN",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "[Fe(SCN)3]",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KCl",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -24.1,
+   "Ea_kJ": 8
+  },
+  {
+   "id": "rxn_ni_nh4oh_complex",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Гексаамминникель(II) хлоридінің көк-күлгін кешені",
+   "equation": "NiCl₂ + 6NH₃·H₂O → [Ni(NH₃)₆]Cl₂ + 6H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "NiCl2",
+    "NH3*H2O"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "NiCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NH3*H2O",
+       "nu": 6,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "[Ni(NH3)6]Cl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 6,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -79.5,
+   "Ea_kJ": 12.5
+  },
+  {
+   "id": "rxn_co_hcl_chloro",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Кобальт(II) аква- және тетрахлорокешендерінің термохромды тепе-теңдігі",
+   "equation": "[Co(H₂O)₆]Cl₂ + 2HCl ⇄ H₂[CoCl₄] + 6H₂O",
+   "reversible": true,
+   "apply": true,
+   "requires": [
+    "CoCl2",
+    "HCl"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CoCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "HCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "H2[CoCl4]",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": 52.4,
+   "Ea_kJ": 22,
+   "corrected": {
+    "from": "[Co(H₂O)₆]Cl₂ + 2HCl ⇄ H₂[CoCl₄] + 6H₂O",
+    "note_kk": "Реагент CoCl₂ ерітіндісі болғандықтан, [Co(H₂O)₆]Cl₂ орнына CoCl₂ жазылды (гидрат суы ерітінді суына кіреді)."
+   }
+  },
+  {
+   "id": "rxn_co_kscn_complex",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Тетратиоцианатокобальтат(II) көк кешені (Фогель реакциясы)",
+   "equation": "CoCl₂ + 4KSCN ⇄ K₂[Co(SCN)₄] + 2KCl",
+   "reversible": true,
+   "apply": true,
+   "requires": [
+    "CoCl2",
+    "KSCN"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CoCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KSCN",
+       "nu": 4,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "K2[Co(SCN)4]",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -19.8,
+   "Ea_kJ": 12
+  },
+  {
+   "id": "rxn_ag_nh4oh_tollens",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Толленс реактиві — диамминкүміс(I) кешенінің түзілуі",
+   "equation": "AgNO₃ + 2NH₃·H₂O → [Ag(NH₃)₂]NO₃ + 2H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "AgNO3",
+    "NH3*H2O"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "AgNO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NH3*H2O",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "[Ag(NH3)2]NO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -56.1,
+   "Ea_kJ": 10.5
+  },
+  {
+   "id": "rxn_pb_koh_plumbite",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Қорғасын(II) нитратының артық KOH-та тетрагидроксоплюмбит түзуі",
+   "equation": "Pb(NO₃)₂ + 4KOH(артық) → K₂[Pb(OH)₄] + 2KNO₃",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Pb(NO3)2",
+    "KOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Pb(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 4,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "K2[Pb(OH)4]",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -79.4,
+   "Ea_kJ": 12
+  },
+  {
+   "id": "rxn_cu_kscn_redox_ppt",
+   "source": "src/data/lab/reactionsPrecipitationAndComplex.js",
+   "title_kk": "Мыс(II) сульфаты мен калий роданидінің әрекеттесуі",
+   "equation": "CuSO₄ + 2KSCN → Cu(SCN)₂↓ + K₂SO₄",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "CuSO4",
+    "KSCN"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CuSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KSCN",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Cu(SCN)2",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "K2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -38.4,
+   "Ea_kJ": 13.5
+  },
+  {
+   "id": "rxn_na_h2o",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Натрийдің сумен буырқана әрекеттесуі",
+   "equation": "2Na + 2H₂O → 2NaOH + H₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Na",
+    "H2O"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Na",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ],
+     "products": [
+      {
+       "id": "NaOH",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -368.6,
+   "Ea_kJ": 12
+  },
+  {
+   "id": "rxn_na_h2o_phen",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Натрийдің фенолфталеин қосылған сумен әрекеттесуі",
+   "equation": "2Na + 2H₂O → 2NaOH + H₂↑ (Фенолфталеин → таңқурай)",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Na",
+    "H2O",
+    "C20H14O4"
+   ],
+   "catalysts": [
+    "C20H14O4"
+   ],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Na",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ],
+     "products": [
+      {
+       "id": "NaOH",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -368.6,
+   "Ea_kJ": 12
+  },
+  {
+   "id": "rxn_k_h2o",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Калийдің сумен өздігінен тұтана әрекеттесуі",
+   "equation": "2K + 2H₂O → 2KOH + H₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "K",
+    "H2O"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "K",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ],
+     "products": [
+      {
+       "id": "KOH",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -392,
+   "Ea_kJ": 8
+  },
+  {
+   "id": "rxn_k_h2o_phen",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Калийдің фенолфталеинді сумен күлгін жалын шығара әрекеттесуі",
+   "equation": "2K + 2H₂O → 2KOH + H₂↑ (Фенолфталеин → таңқурай)",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "K",
+    "H2O",
+    "C20H14O4"
+   ],
+   "catalysts": [
+    "C20H14O4"
+   ],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "K",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ],
+     "products": [
+      {
+       "id": "KOH",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -392,
+   "Ea_kJ": 8
+  },
+  {
+   "id": "rxn_mg_hcl",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Магний таспасы мен тұз қышқылының қарқынды реакциясы",
+   "equation": "Mg + 2HCl → MgCl₂ + H₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Mg",
+    "HCl"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Mg",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "HCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "MgCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -466.9,
+   "Ea_kJ": 18
+  },
+  {
+   "id": "rxn_mg_h2so4",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Магний мен сұйытылған күкірт қышқылының реакциясы",
+   "equation": "Mg + H₂SO₄ → MgSO₄ + H₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Mg",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Mg",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "MgSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -467.3,
+   "Ea_kJ": 18.5
+  },
+  {
+   "id": "rxn_mg_ch3cooh",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Магний мен сірке қышқылы (Қышқыл күшін кинетикалық салыстыру)",
+   "equation": "Mg + 2CH₃COOH → (CH₃COO)₂Mg + H₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Mg",
+    "CH3COOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Mg",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "CH3COOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "(CH3COO)2Mg",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -463.8,
+   "Ea_kJ": 26
+  },
+  {
+   "id": "rxn_zn_hcl",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Мырыш пен тұз қышқылы — Кипп аппаратында сутек алу",
+   "equation": "Zn + 2HCl → ZnCl₂ + H₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Zn",
+    "HCl"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Zn",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "HCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "ZnCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -153.9,
+   "Ea_kJ": 28
+  },
+  {
+   "id": "rxn_zn_h2so4",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Мырыш пен сұйытылған күкірт қышқылы",
+   "equation": "Zn + H₂SO₄(сұйыт.) → ZnSO₄ + H₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Zn",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Zn",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "ZnSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -154.3,
+   "Ea_kJ": 28.5
+  },
+  {
+   "id": "rxn_zn_ch3cooh",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Мырыш түйіршіктері мен сірке қышқылының баяу реакциясы",
+   "equation": "Zn + 2CH₃COOH → (CH₃COO)₂Zn + H₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Zn",
+    "CH3COOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Zn",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "CH3COOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "(CH3COO)2Zn",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -150.8,
+   "Ea_kJ": 35
+  },
+  {
+   "id": "rxn_fe_hcl",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Темір үгінділері мен тұз қышқылы (Fe²⁺ түзілуі!)",
+   "equation": "Fe + 2HCl → FeCl₂ + H₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Fe",
+    "HCl"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Fe",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "HCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "FeCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -89.1,
+   "Ea_kJ": 34
+  },
+  {
+   "id": "rxn_fe_h2so4",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Темір мен сұйытылған күкірт қышқылы (FeSO₄ алу)",
+   "equation": "Fe + H₂SO₄(сұйыт.) → FeSO₄ + H₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Fe",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Fe",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "FeSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -89.5,
+   "Ea_kJ": 34.5
+  },
+  {
+   "id": "rxn_zn_naoh_amphoteric",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Мырыштың ыстық сілті ерітіндісімен сутек бөле әрекеттесуі",
+   "equation": "Zn + 2NaOH + 2H₂O → Na₂[Zn(OH)₄] + H₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Zn",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Zn",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NaOH",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ],
+     "products": [
+      {
+       "id": "Na2[Zn(OH)4]",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -106.5,
+   "Ea_kJ": 42
+  },
+  {
+   "id": "rxn_fe_cuso4",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Темір шегеге мыстың қондырылуы (Бекетов қатарының классикасы)",
+   "equation": "Fe + CuSO₄ → FeSO₄ + Cu↓",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Fe",
+    "CuSO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Fe",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "CuSO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "FeSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Cu",
+       "nu": 1,
+       "phase": "s"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -152.3,
+   "Ea_kJ": 22
+  },
+  {
+   "id": "rxn_zn_cuso4",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Мырыш түйіршігінің мыс(II) сульфатынан мысты ығыстыруы",
+   "equation": "Zn + CuSO₄ → ZnSO₄ + Cu↓",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Zn",
+    "CuSO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Zn",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "CuSO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "ZnSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Cu",
+       "nu": 1,
+       "phase": "s"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -218.7,
+   "Ea_kJ": 18
+  },
+  {
+   "id": "rxn_mg_cuso4",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Магний таспасы мен мыс(II) сульфатының әрекеттесуі",
+   "equation": "Mg + CuSO₄ → MgSO₄ + Cu↓",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Mg",
+    "CuSO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Mg",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "CuSO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "MgSO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Cu",
+       "nu": 1,
+       "phase": "s"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -531.7,
+   "Ea_kJ": 15
+  },
+  {
+   "id": "rxn_zn_pbno3_tree",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "«Сатурн ағашы» — қорғасын дендриттерінің мырышта өсуі",
+   "equation": "Zn + Pb(NO₃)₂ → Zn(NO₃)₂ + Pb↓",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Zn",
+    "Pb(NO3)2"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Zn",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "Pb(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Zn(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Pb",
+       "nu": 1,
+       "phase": "s"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -152.4,
+   "Ea_kJ": 19
+  },
+  {
+   "id": "rxn_cu_agno3_tree",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "«Диана ағашы» — мыс бетінде күміс кристалдарының өсуі",
+   "equation": "Cu + 2AgNO₃ → Cu(NO₃)₂ + 2Ag↓",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Cu",
+    "AgNO3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Cu",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "AgNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Cu(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Ag",
+       "nu": 2,
+       "phase": "s"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -147.2,
+   "Ea_kJ": 16
+  },
+  {
+   "id": "rxn_fe_agno3",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Темірдің күміс нитратынан күмісті ығыстыруы",
+   "equation": "Fe + 2AgNO₃ → Fe(NO₃)₂ + 2Ag↓",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Fe",
+    "AgNO3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Fe",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "AgNO3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Fe(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Ag",
+       "nu": 2,
+       "phase": "s"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -299.5,
+   "Ea_kJ": 17
+  },
+  {
+   "id": "rxn_zn_nicl2",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Мырыштың никель(II) хлоридінен никельді ығыстыруы",
+   "equation": "Zn + NiCl₂ → ZnCl₂ + Ni↓",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Zn",
+    "NiCl2"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Zn",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "NiCl2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "ZnCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Ni",
+       "nu": 1,
+       "phase": "s"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -99.8,
+   "Ea_kJ": 24
+  },
+  {
+   "id": "rxn_cu_fecl3_etch",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Мысты темір(III) хлоридімен өңдеу (электрондық платаларды травлениелеу!)",
+   "equation": "Cu + 2FeCl₃ → CuCl₂ + 2FeCl₂",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Cu",
+    "FeCl3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Cu",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "FeCl3",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "CuCl2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "FeCl2",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -65.2,
+   "Ea_kJ": 24
+  },
+  {
+   "id": "rxn_cu_hno3_conc",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Мыс пен концентрлі HNO₃ — «Түлкі құйрығы» (NO₂↑)",
+   "equation": "Cu + 4HNO₃(конц.) → Cu(NO₃)₂ + 2NO₂↑ + 2H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Cu",
+    "HNO3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Cu",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "HNO3",
+       "nu": 4,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Cu(NO3)2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NO2",
+       "nu": 2,
+       "phase": "g"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -178.4,
+   "Ea_kJ": 21
+  },
+  {
+   "id": "rxn_zn_hno3_dil",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Мырыш пен сұйытылған азот қышқылының тотығу-тотықсыздануы",
+   "equation": "4Zn + 10HNO₃(өте сұйыт.) → 4Zn(NO₃)₂ + NH₄NO₃ + 3H₂O (немесе N₂O↑)",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Zn",
+    "HNO3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Zn",
+       "nu": 4,
+       "phase": "s"
+      },
+      {
+       "id": "HNO3",
+       "nu": 10,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Zn(NO3)2",
+       "nu": 4,
+       "phase": "aq"
+      },
+      {
+       "id": "NH4NO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 3,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -742,
+   "Ea_kJ": 24
+  },
+  {
+   "id": "rxn_fe_hno3_dil",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Темір мен сұйытылған азот қышқылы (NO↑ бөлінуі және Fe³⁺ түзілуі)",
+   "equation": "Fe + 4HNO₃(сұйыт.) → Fe(NO₃)₃ + NO↑ + 2H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Fe",
+    "HNO3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Fe",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "HNO3",
+       "nu": 4,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Fe(NO3)3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NO",
+       "nu": 1,
+       "phase": "g"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -212.6,
+   "Ea_kJ": 25
+  },
+  {
+   "id": "rxn_kmno4_feso4_acid",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Қышқылдық ортада KMnO₄ ерітіндісінің FeSO₄-пен түссізденуі (перманганатометрия)",
+   "equation": "2KMnO₄ + 10FeSO₄ + 8H₂SO₄ → 2MnSO₄ + 5Fe₂(SO₄)₃ + K₂SO₄ + 8H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "KMnO4",
+    "FeSO4",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "KMnO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "FeSO4",
+       "nu": 10,
+       "phase": "aq"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 8,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "MnSO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "Fe2(SO4)3",
+       "nu": 5,
+       "phase": "aq"
+      },
+      {
+       "id": "K2SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 8,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -618.4,
+   "Ea_kJ": 14
+  },
+  {
+   "id": "rxn_kmno4_feso4_two",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Калий перманганаты мен темір(II) сульфатының әрекеттесуі",
+   "equation": "KMnO₄ + 3FeSO₄ + 4H₂O → MnO₂↓ + Fe₂(SO₄)₃ + Fe(OH)₃↓ + KHSO₄ + H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "KMnO4",
+    "FeSO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "KMnO4",
+       "nu": 6,
+       "phase": "aq"
+      },
+      {
+       "id": "FeSO4",
+       "nu": 18,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 12,
+       "phase": "l"
+      }
+     ],
+     "products": [
+      {
+       "id": "MnO2",
+       "nu": 6,
+       "phase": "s"
+      },
+      {
+       "id": "Fe(OH)3",
+       "nu": 8,
+       "phase": "s"
+      },
+      {
+       "id": "Fe2(SO4)3",
+       "nu": 5,
+       "phase": "aq"
+      },
+      {
+       "id": "K2SO4",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -384,
+   "Ea_kJ": 16,
+   "corrected": {
+    "from": "KMnO₄ + 3FeSO₄ + 4H₂O → MnO₂↓ + Fe₂(SO₄)₃ + Fe(OH)₃↓ + KHSO₄ + H₂O",
+    "note_kk": "Дерекқордағы теңдеу теңеспеген (S 3 → 4, O 20 → 22, H 8 → 6). Бейтарап ортадағы өнімдермен (MnO₂, Fe(OH)₃, Fe₂(SO₄)₃, K₂SO₄) қайта теңестірілді; KHSO₄ алынып тасталды."
+   }
+  },
+  {
+   "id": "rxn_kmno4_h2o2_acid",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Қышқылдық ортада KMnO₄ пен сутек пероксиді (O₂↑ бөлінуі)",
+   "equation": "2KMnO₄ + 5H₂O₂ + 3H₂SO₄ → 2MnSO₄ + K₂SO₄ + 5O₂↑ + 8H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "KMnO4",
+    "H2O2",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "KMnO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O2",
+       "nu": 5,
+       "phase": "aq"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "MnSO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "K2SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "O2",
+       "nu": 5,
+       "phase": "g"
+      },
+      {
+       "id": "H2O",
+       "nu": 8,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -502.8,
+   "Ea_kJ": 13
+  },
+  {
+   "id": "rxn_kmno4_h2o2_neutral",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Бейтарап ортада KMnO₄ пен сутек пероксидінің әрекеттесуі",
+   "equation": "2KMnO₄ + 3H₂O₂ → 2MnO₂↓ + 2KOH + 3O₂↑ + 2H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "KMnO4",
+    "H2O2"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "KMnO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O2",
+       "nu": 3,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "MnO2",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "KOH",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "O2",
+       "nu": 3,
+       "phase": "g"
+      },
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -398.4,
+   "Ea_kJ": 12
+  },
+  {
+   "id": "rxn_kmno4_ki_acid",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Қышқылдық ортада KMnO₄ арқылы KI-ден бос йод (I₂) бөлу",
+   "equation": "2KMnO₄ + 10KI + 8H₂SO₄ → 2MnSO₄ + 5I₂↓ + 6K₂SO₄ + 8H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "KMnO4",
+    "KI",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "KMnO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "KI",
+       "nu": 10,
+       "phase": "aq"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 8,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "MnSO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "I2",
+       "nu": 5,
+       "phase": "s"
+      },
+      {
+       "id": "K2SO4",
+       "nu": 6,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 8,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -712,
+   "Ea_kJ": 12
+  },
+  {
+   "id": "rxn_kmno4_ki_alkali",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Сілтілік ортада манганат (K₂MnO₄) жасыл ерітіндісінің түзілуі",
+   "equation": "2KMnO₄ + KI + 2KOH → 2K₂MnO₄ + KIO + H₂O (немесе KIO₃)",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "KMnO4",
+    "KI",
+    "KOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "KMnO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "KI",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "K2MnO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "KIO",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -94.2,
+   "Ea_kJ": 15
+  },
+  {
+   "id": "rxn_kmno4_hcl_conc",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Зертханада хлор газын (Cl₂↑) KMnO₄ пен конц. HCl арқылы алу",
+   "equation": "2KMnO₄ + 16HCl(конц.) → 2MnCl₂ + 2KCl + 5Cl₂↑ + 8H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "KMnO4",
+    "HCl"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "KMnO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "HCl",
+       "nu": 16,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "MnCl2",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "KCl",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "Cl2",
+       "nu": 5,
+       "phase": "g"
+      },
+      {
+       "id": "H2O",
+       "nu": 8,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -136.8,
+   "Ea_kJ": 19
+  },
+  {
+   "id": "rxn_kmno4_na2s",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Калий перманганаты мен натрий сульфидінің тотығу-тотықсыздануы",
+   "equation": "2KMnO₄ + 3Na₂S + 4H₂O → 2MnO₂↓ + 3S↓ + 6NaOH + 2KOH (Na/K теңгерілген иондық)",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "KMnO4",
+    "Na2S"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "KMnO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2S",
+       "nu": 3,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 4,
+       "phase": "l"
+      }
+     ],
+     "products": [
+      {
+       "id": "MnO2",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "S",
+       "nu": 3,
+       "phase": "s"
+      },
+      {
+       "id": "NaOH",
+       "nu": 6,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -418,
+   "Ea_kJ": 13
+  },
+  {
+   "id": "rxn_k2cr2o7_naoh_chromate",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Дихромат ⇄ Хромат рН-тәуелді түс ауысуы (қызғылт-сары → сары)",
+   "equation": "K₂Cr₂O₇ + 2NaOH ⇄ K₂CrO₄ + Na₂CrO₄ + H₂O",
+   "reversible": true,
+   "apply": true,
+   "requires": [
+    "K2Cr2O7",
+    "NaOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "K2Cr2O7",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "NaOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "K2CrO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Na2CrO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -59.4,
+   "Ea_kJ": 9
+  },
+  {
+   "id": "rxn_k2cr2o7_koh_chromate",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Калий дихроматы мен калий гидроксидінің хроматқа ауысуы",
+   "equation": "K₂Cr₂O₇ + 2KOH ⇄ 2K₂CrO₄ + H₂O",
+   "reversible": true,
+   "apply": true,
+   "requires": [
+    "K2Cr2O7",
+    "KOH"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "K2Cr2O7",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "K2CrO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -59.4,
+   "Ea_kJ": 9
+  },
+  {
+   "id": "rxn_k2cr2o7_feso4_acid",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Қышқылдық ортада K₂Cr₂O₇ мен FeSO₄ (бихроматометрия: қызғылт-сары → жасыл)",
+   "equation": "K₂Cr₂O₇ + 6FeSO₄ + 7H₂SO₄ → Cr₂(SO₄)₃ + 3Fe₂(SO₄)₃ + K₂SO₄ + 7H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "K2Cr2O7",
+    "FeSO4",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "K2Cr2O7",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "FeSO4",
+       "nu": 6,
+       "phase": "aq"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 7,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Cr2(SO4)3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "Fe2(SO4)3",
+       "nu": 3,
+       "phase": "aq"
+      },
+      {
+       "id": "K2SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 7,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -586,
+   "Ea_kJ": 15
+  },
+  {
+   "id": "rxn_k2cr2o7_ki_acid",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Қышқылдық ортада калий дихроматымен калий йодидін тотықтыру",
+   "equation": "K₂Cr₂O₇ + 6KI + 7H₂SO₄ → Cr₂(SO₄)₃ + 3I₂↓ + 4K₂SO₄ + 7H₂O",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "K2Cr2O7",
+    "KI",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "K2Cr2O7",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KI",
+       "nu": 6,
+       "phase": "aq"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 7,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "Cr2(SO4)3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "I2",
+       "nu": 3,
+       "phase": "s"
+      },
+      {
+       "id": "K2SO4",
+       "nu": 4,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 7,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -642,
+   "Ea_kJ": 14
+  },
+  {
+   "id": "rxn_k2cr2o7_h2o2_peroxo",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Хром(VI) пероксиді CrO₅ — «Көк эфирлік сақина» сапалық реакциясы",
+   "equation": "K₂Cr₂O₇ + 4H₂O₂ + H₂SO₄ → 2CrO(O₂)₂ + K₂SO₄ + 5H₂O (әрі қарай → Cr³⁺ + O₂↑)",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "K2Cr2O7",
+    "H2O2",
+    "H2SO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "K2Cr2O7",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O2",
+       "nu": 4,
+       "phase": "aq"
+      },
+      {
+       "id": "H2SO4",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "CrO(O2)2",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "K2SO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 5,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -118,
+   "Ea_kJ": 11
+  },
+  {
+   "id": "rxn_fecl3_ki_redox",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Темір(III) хлориді мен калий йодидінің тотығу-тотықсыздануы",
+   "equation": "2FeCl₃ + 2KI → 2FeCl₂ + I₂↓ + 2KCl",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "FeCl3",
+    "KI"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "FeCl3",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "KI",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "FeCl2",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "I2",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "KCl",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -41.6,
+   "Ea_kJ": 15
+  },
+  {
+   "id": "rxn_cuso4_ki_redox",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Мыс(II) сульфаты мен калий йодиді (CuI↓ + I₂ — CuI₂ тұрақсыздығы!)",
+   "equation": "2CuSO₄ + 4KI → 2CuI↓ + I₂↓ + 2K₂SO₄",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "CuSO4",
+    "KI"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "CuSO4",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "KI",
+       "nu": 4,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "CuI",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "I2",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "K2SO4",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -68.4,
+   "Ea_kJ": 14
+  },
+  {
+   "id": "rxn_ki_h2o2_starch",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Йод-крахмал сапалық реакциясы (H₂O₂ + KI + Крахмал)",
+   "equation": "2KI + H₂O₂ → I₂ + 2KOH; I₂ + Крахмал → [I₂·Амилоза] (қою көк)",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "KI",
+    "H2O2",
+    "C6H10O5"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "KI",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "I2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    },
+    {
+     "reactants": [
+      {
+       "id": "I2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "C6H10O5",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "I2*C6H10O5",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -132.4,
+   "Ea_kJ": 18
+  },
+  {
+   "id": "rxn_ki_h2o2_two",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Сутек пероксидімен калий йодидін тотықтыру",
+   "equation": "2KI + H₂O₂ → I₂ + 2KOH",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "KI",
+    "H2O2"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "KI",
+       "nu": 2,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O2",
+       "nu": 1,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "I2",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "KOH",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -128,
+   "Ea_kJ": 19
+  },
+  {
+   "id": "rxn_fecl3_h2o2_catalysis",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Темір(III) иондарымен сутек пероксидінің каталитикалық ыдырауы",
+   "equation": "2H₂O₂ —(Fe³⁺)→ 2H₂O + O₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "H2O2",
+    "FeCl3"
+   ],
+   "catalysts": [
+    "FeCl3"
+   ],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": false,
+    "minT": null
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "H2O2",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "H2O",
+       "nu": 2,
+       "phase": "l"
+      },
+      {
+       "id": "O2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -196.1,
+   "Ea_kJ": 42
+  },
+  {
+   "id": "rxn_nahco3_thermal",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Ас содасының термиялық ыдырауы",
+   "equation": "2NaHCO₃ —(t°)→ Na₂CO₃ + H₂O↑ + CO₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "NaHCO3"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": true,
+    "minT": 150
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "NaHCO3",
+       "nu": 2,
+       "phase": "s"
+      }
+     ],
+     "products": [
+      {
+       "id": "Na2CO3",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "H2O",
+       "nu": 1,
+       "phase": "g"
+      },
+      {
+       "id": "CO2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": 129.1,
+   "Ea_kJ": 86
+  },
+  {
+   "id": "rxn_kmno4_thermal",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Калий перманганатының термиялық ыдырауы — зертханада O₂ алу",
+   "equation": "2KMnO₄ —(t°)→ K₂MnO₄ + MnO₂ + O₂↑",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "KMnO4"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": true,
+    "minT": 240
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "KMnO4",
+       "nu": 2,
+       "phase": "aq"
+      }
+     ],
+     "products": [
+      {
+       "id": "K2MnO4",
+       "nu": 1,
+       "phase": "aq"
+      },
+      {
+       "id": "MnO2",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "O2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -38.4,
+   "Ea_kJ": 118
+  },
+  {
+   "id": "rxn_mg_burn_air",
+   "source": "src/data/lab/reactionsRedoxAndMetals.js",
+   "title_kk": "Магний таспасының ауада көз қарықтырар жалынмен жануы",
+   "equation": "2Mg + O₂ —(t°)→ 2MgO",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Mg"
+   ],
+   "catalysts": [],
+   "fromAir": [
+    "O2"
+   ],
+   "conditions": {
+    "needsHeat": true,
+    "minT": 600
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Mg",
+       "nu": 2,
+       "phase": "s"
+      },
+      {
+       "id": "O2",
+       "nu": 1,
+       "phase": "g"
+      }
+     ],
+     "products": [
+      {
+       "id": "MgO",
+       "nu": 2,
+       "phase": "s"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -1203.6,
+   "Ea_kJ": 138
+  },
+  {
+   "id": "rxn_thermite",
+   "source": "S2 (жаңа): ΔH = ΔfH°(Al₂O₃) − ΔfH°(Fe₂O₃) = −1675,7 + 824,2 кДж/моль (NIST WebBook)",
+   "title_kk": "Термит реакциясы: алюминий темір оксидін тотықсыздандырады",
+   "equation": "Fe₂O₃ + 2Al —(t°)→ Al₂O₃ + 2Fe",
+   "reversible": false,
+   "apply": true,
+   "requires": [
+    "Fe2O3",
+    "Al"
+   ],
+   "catalysts": [],
+   "fromAir": [],
+   "conditions": {
+    "needsHeat": true,
+    "minT": 1000
+   },
+   "steps": [
+    {
+     "reactants": [
+      {
+       "id": "Fe2O3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "Al",
+       "nu": 2,
+       "phase": "s"
+      }
+     ],
+     "products": [
+      {
+       "id": "Al2O3",
+       "nu": 1,
+       "phase": "s"
+      },
+      {
+       "id": "Fe",
+       "nu": 2,
+       "phase": "l"
+      }
+     ]
+    }
+   ],
+   "dH_kJ": -851.5,
+   "Ea_kJ": null
+  }
+ ]
+}

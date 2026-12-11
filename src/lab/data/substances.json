@@ -1,0 +1,1392 @@
+{
+ "_note": "Генерацияланған: node scripts/build-lab-data.mjs. M — формуладан (tables.json атомдық массалары).",
+ "substances": [
+  {
+   "id": "(CH3COO)2Mg",
+   "display": "(CH₃COO)₂Mg",
+   "charge": 0,
+   "M": 142.393,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "(CH3COO)2Zn",
+   "display": "(CH₃COO)₂Zn",
+   "charge": 0,
+   "M": 183.468,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "(CuOH)2CO3",
+   "display": "(CuOH)₂CO₃",
+   "charge": 0,
+   "M": 221.114,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "(NH4)2SO4",
+   "display": "(NH₄)₂SO₄",
+   "charge": 0,
+   "M": 132.134,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "[Ag(NH3)2]NO3",
+   "display": "[Ag(NH₃)₂]NO₃",
+   "charge": 0,
+   "M": 203.936,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "[Al(H2O)5(OH)]^2+",
+   "display": "[Al(H₂O)₅(OH)]²⁺",
+   "charge": 2,
+   "M": 134.064,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "[Al(H2O)6]^3+",
+   "display": "[Al(H₂O)₆]³⁺",
+   "charge": 3,
+   "M": 135.072,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "[Cu(NH3)4]SO4",
+   "display": "[Cu(NH₃)₄]SO₄",
+   "charge": 0,
+   "M": 227.726,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "[Fe(SCN)3]",
+   "display": "[Fe(SCN)₃]",
+   "charge": 0,
+   "M": 230.079,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "[Ni(NH3)6]Cl2",
+   "display": "[Ni(NH₃)₆]Cl₂",
+   "charge": 0,
+   "M": 231.779,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "[Zn(NH3)4]SO4",
+   "display": "[Zn(NH₃)₄]SO₄",
+   "charge": 0,
+   "M": 229.56,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Ag",
+   "display": "Ag",
+   "charge": 0,
+   "M": 107.87,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "Ag2CO3",
+   "display": "Ag₂CO₃",
+   "charge": 0,
+   "M": 275.748,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "Ag2CrO4",
+   "display": "Ag₂CrO₄",
+   "charge": 0,
+   "M": 331.732,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "Ag2O",
+   "display": "Ag₂O",
+   "charge": 0,
+   "M": 231.739,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "Ag2S",
+   "display": "Ag₂S",
+   "charge": 0,
+   "M": 247.8,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "Ag3PO4",
+   "display": "Ag₃PO₄",
+   "charge": 0,
+   "M": 418.58,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "AgCl",
+   "display": "AgCl",
+   "charge": 0,
+   "M": 143.32,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "AgI",
+   "display": "AgI",
+   "charge": 0,
+   "M": 234.77,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "AgNO3",
+   "display": "AgNO₃",
+   "charge": 0,
+   "M": 169.874,
+   "reagents": [
+    "AgNO3"
+   ],
+   "name_kk": "Күміс(I) нитраты (Ляпис)",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "Al",
+   "display": "Al",
+   "charge": 0,
+   "M": 26.982,
+   "reagents": [],
+   "name_kk": "Алюминий ұнтағы",
+   "phase": "s"
+  },
+  {
+   "id": "Al(NO3)3",
+   "display": "Al(NO₃)₃",
+   "charge": 0,
+   "M": 212.994,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Al(OH)3",
+   "display": "Al(OH)₃",
+   "charge": 0,
+   "M": 78.003,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "Al2O3",
+   "display": "Al₂O₃",
+   "charge": 0,
+   "M": 101.961,
+   "reagents": [],
+   "name_kk": "Алюминий оксиді",
+   "phase": "s"
+  },
+  {
+   "id": "AlCl3",
+   "display": "AlCl₃",
+   "charge": 0,
+   "M": 133.332,
+   "reagents": [
+    "AlCl3"
+   ],
+   "name_kk": "Алюминий хлориді",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "Ba(NO3)2",
+   "display": "Ba(NO₃)₂",
+   "charge": 0,
+   "M": 261.338,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Ba(OH)2",
+   "display": "Ba(OH)₂",
+   "charge": 0,
+   "M": 171.344,
+   "reagents": [
+    "Ba(OH)2"
+   ],
+   "name_kk": "Барий гидроксиді (Барит суы)",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "BaCl2",
+   "display": "BaCl₂",
+   "charge": 0,
+   "M": 208.23,
+   "reagents": [
+    "BaCl2"
+   ],
+   "name_kk": "Барий хлориді",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "BaCO3",
+   "display": "BaCO₃",
+   "charge": 0,
+   "M": 197.338,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "BaSO4",
+   "display": "BaSO₄",
+   "charge": 0,
+   "M": 233.386,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "C14H14N3NaO3S",
+   "display": "C₁₄H₁₄N₃NaO₃S",
+   "charge": 0,
+   "M": 327.334,
+   "reagents": [
+    "MethylOrange"
+   ],
+   "name_kk": "Метилоранж (Метил сары-қызылы)",
+   "phase": "aq",
+   "color": "#fb923c"
+  },
+  {
+   "id": "C14H14N3O3S^-",
+   "display": "C₁₄H₁₄N₃O₃S⁻",
+   "charge": -1,
+   "M": 304.344,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "C14H15N3O3S",
+   "display": "C₁₄H₁₅N₃O₃S",
+   "charge": 0,
+   "M": 305.352,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "C20H12O4^2-",
+   "display": "C₂₀H₁₂O₄²⁻",
+   "charge": -2,
+   "M": 316.312,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "C20H14O4",
+   "display": "C₂₀H₁₄O₄",
+   "charge": 0,
+   "M": 318.328,
+   "reagents": [
+    "Phenolphthalein"
+   ],
+   "name_kk": "Фенолфталеин (1% спирттік ерітінді)",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "C6H10O5",
+   "display": "C₆H₁₀O₅",
+   "charge": 0,
+   "M": 162.141,
+   "reagents": [
+    "Starch"
+   ],
+   "name_kk": "Крахмал клейстері (0.5%)",
+   "phase": "aq",
+   "color": "#f1f5f9"
+  },
+  {
+   "id": "C9H10NO5",
+   "display": "C₉H₁₀NO₅",
+   "charge": 0,
+   "M": 212.181,
+   "reagents": [
+    "Litmus"
+   ],
+   "name_kk": "Бейтарап лакмус ерітіндісі",
+   "phase": "aq",
+   "color": "#8b5cf6"
+  },
+  {
+   "id": "C9H11NO5^+",
+   "display": "C₉H₁₁NO₅⁺",
+   "charge": 1,
+   "M": 213.189,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "C9H9NO5^-",
+   "display": "C₉H₉NO₅⁻",
+   "charge": -1,
+   "M": 211.173,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Ca(OH)2",
+   "display": "Ca(OH)₂",
+   "charge": 0,
+   "M": 74.092,
+   "reagents": [
+    "Ca(OH)2"
+   ],
+   "name_kk": "Кальций гидроксиді (Әк суы)",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "Ca3(PO4)2",
+   "display": "Ca₃(PO₄)₂",
+   "charge": 0,
+   "M": 310.174,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "CaCl2",
+   "display": "CaCl₂",
+   "charge": 0,
+   "M": 110.978,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "CaCO3",
+   "display": "CaCO₃",
+   "charge": 0,
+   "M": 100.086,
+   "reagents": [],
+   "phase": "s",
+   "name_kk": "Мәрмәр түйірлері (Кальций карбонаты)"
+  },
+  {
+   "id": "CaSO4",
+   "display": "CaSO₄",
+   "charge": 0,
+   "M": 136.134,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "CH3COOH",
+   "display": "CH₃COOH",
+   "charge": 0,
+   "M": 60.052,
+   "reagents": [
+    "CH3COOH"
+   ],
+   "name_kk": "Сірке қышқылы (Этан қышқылы)",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "CH3COOK",
+   "display": "CH₃COOK",
+   "charge": 0,
+   "M": 98.142,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "CH3COONa",
+   "display": "CH₃COONa",
+   "charge": 0,
+   "M": 82.034,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Cl2",
+   "display": "Cl₂",
+   "charge": 0,
+   "M": 70.9,
+   "reagents": [],
+   "phase": "g"
+  },
+  {
+   "id": "Co(NO3)2",
+   "display": "Co(NO₃)₂",
+   "charge": 0,
+   "M": 182.941,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Co(OH)2",
+   "display": "Co(OH)₂",
+   "charge": 0,
+   "M": 92.947,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "CO2",
+   "display": "CO₂",
+   "charge": 0,
+   "M": 44.009,
+   "reagents": [],
+   "phase": "g"
+  },
+  {
+   "id": "CO3^2-",
+   "display": "CO₃²⁻",
+   "charge": -2,
+   "M": 60.008,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "CoCl2",
+   "display": "CoCl₂",
+   "charge": 0,
+   "M": 129.833,
+   "reagents": [
+    "CoCl2"
+   ],
+   "name_kk": "Кобальт(II) хлориді",
+   "phase": "aq",
+   "color": "#f43f5e"
+  },
+  {
+   "id": "Cr2(SO4)3",
+   "display": "Cr₂(SO₄)₃",
+   "charge": 0,
+   "M": 392.16,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "CrO(O2)2",
+   "display": "CrO(O₂)₂",
+   "charge": 0,
+   "M": 131.991,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Cu",
+   "display": "Cu",
+   "charge": 0,
+   "M": 63.546,
+   "reagents": [
+    "Cu_turnings"
+   ],
+   "name_kk": "Мыс жоңқалары (пластинкасы)",
+   "phase": "s",
+   "color": "#c2410c"
+  },
+  {
+   "id": "Cu(NO3)2",
+   "display": "Cu(NO₃)₂",
+   "charge": 0,
+   "M": 187.554,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Cu(OH)2",
+   "display": "Cu(OH)₂",
+   "charge": 0,
+   "M": 97.56,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "Cu(SCN)2",
+   "display": "Cu(SCN)₂",
+   "charge": 0,
+   "M": 179.702,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "CuCl2",
+   "display": "CuCl₂",
+   "charge": 0,
+   "M": 134.446,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "CuI",
+   "display": "CuI",
+   "charge": 0,
+   "M": 190.446,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "CuS",
+   "display": "CuS",
+   "charge": 0,
+   "M": 95.606,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "CuSO4",
+   "display": "CuSO₄",
+   "charge": 0,
+   "M": 159.602,
+   "reagents": [
+    "CuSO4"
+   ],
+   "name_kk": "Мыс(II) сульфаты (Мыс купоросы)",
+   "phase": "aq",
+   "color": "#0284c7"
+  },
+  {
+   "id": "Fe",
+   "display": "Fe",
+   "charge": 0,
+   "M": 55.845,
+   "reagents": [
+    "Fe_filings"
+   ],
+   "name_kk": "Темір үгінділері (шегелер)",
+   "phase": "s",
+   "color": "#52525b"
+  },
+  {
+   "id": "Fe(NO3)2",
+   "display": "Fe(NO₃)₂",
+   "charge": 0,
+   "M": 179.853,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Fe(NO3)3",
+   "display": "Fe(NO₃)₃",
+   "charge": 0,
+   "M": 241.857,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Fe(OH)2",
+   "display": "Fe(OH)₂",
+   "charge": 0,
+   "M": 89.859,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "Fe(OH)3",
+   "display": "Fe(OH)₃",
+   "charge": 0,
+   "M": 106.866,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "Fe2(SO4)3",
+   "display": "Fe₂(SO₄)₃",
+   "charge": 0,
+   "M": 399.858,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Fe2O3",
+   "display": "Fe₂O₃",
+   "charge": 0,
+   "M": 159.687,
+   "reagents": [],
+   "name_kk": "Темір(III) оксиді",
+   "phase": "s"
+  },
+  {
+   "id": "FeCl2",
+   "display": "FeCl₂",
+   "charge": 0,
+   "M": 126.745,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "FeCl3",
+   "display": "FeCl₃",
+   "charge": 0,
+   "M": 162.195,
+   "reagents": [
+    "FeCl3"
+   ],
+   "name_kk": "Темір(III) хлориді",
+   "phase": "aq",
+   "color": "#d97706"
+  },
+  {
+   "id": "FeS",
+   "display": "FeS",
+   "charge": 0,
+   "M": 87.905,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "FeSO4",
+   "display": "FeSO₄",
+   "charge": 0,
+   "M": 151.901,
+   "reagents": [
+    "FeSO4"
+   ],
+   "name_kk": "Темір(II) сульфаты (Темір купоросы)",
+   "phase": "aq",
+   "color": "#86efac"
+  },
+  {
+   "id": "H^+",
+   "display": "H⁺",
+   "charge": 1,
+   "M": 1.008,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "H2",
+   "display": "H₂",
+   "charge": 0,
+   "M": 2.016,
+   "reagents": [],
+   "phase": "g"
+  },
+  {
+   "id": "H2[CoCl4]",
+   "display": "H₂[CoCl₄]",
+   "charge": 0,
+   "M": 202.749,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "H2O",
+   "display": "H₂O",
+   "charge": 0,
+   "M": 18.015,
+   "reagents": [
+    "H2O"
+   ],
+   "name_kk": "Дистилденген су",
+   "phase": "l",
+   "color": "#e0f2fe"
+  },
+  {
+   "id": "H2O2",
+   "display": "H₂O₂",
+   "charge": 0,
+   "M": 34.014,
+   "reagents": [
+    "H2O2"
+   ],
+   "name_kk": "Сутек пероксиді (Сутек асқын тотығы)",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "H2S",
+   "display": "H₂S",
+   "charge": 0,
+   "M": 34.076,
+   "reagents": [
+    "H2S_aq"
+   ],
+   "name_kk": "Күкіртсутек суы",
+   "phase": "aq",
+   "color": "#f1f5f9"
+  },
+  {
+   "id": "H2SiO3",
+   "display": "H₂SiO₃",
+   "charge": 0,
+   "M": 78.098,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "H2SO4",
+   "display": "H₂SO₄",
+   "charge": 0,
+   "M": 98.072,
+   "reagents": [
+    "H2SO4"
+   ],
+   "name_kk": "Күкірт қышқылы",
+   "phase": "aq",
+   "color": "#f1f5f9"
+  },
+  {
+   "id": "H3O^+",
+   "display": "H₃O⁺",
+   "charge": 1,
+   "M": 19.023,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "H3PO4",
+   "display": "H₃PO₄",
+   "charge": 0,
+   "M": 97.994,
+   "reagents": [
+    "H3PO4"
+   ],
+   "name_kk": "Ортофосфор қышқылы",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "HCl",
+   "display": "HCl",
+   "charge": 0,
+   "M": 36.458,
+   "reagents": [
+    "HCl"
+   ],
+   "name_kk": "Тұз қышқылы (Хлорсутек ерітіндісі)",
+   "phase": "aq",
+   "color": "#eef6fb"
+  },
+  {
+   "id": "HCO3^-",
+   "display": "HCO₃⁻",
+   "charge": -1,
+   "M": 61.016,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "HNO3",
+   "display": "HNO₃",
+   "charge": 0,
+   "M": 63.012,
+   "reagents": [
+    "HNO3"
+   ],
+   "name_kk": "Азот қышқылы",
+   "phase": "aq",
+   "color": "#fefce8"
+  },
+  {
+   "id": "I2",
+   "display": "I₂",
+   "charge": 0,
+   "M": 253.8,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "I2*C6H10O5",
+   "display": "I₂·C₆H₁₀O₅",
+   "charge": 0,
+   "M": 415.941,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "K",
+   "display": "K",
+   "charge": 0,
+   "M": 39.098,
+   "reagents": [
+    "K_metal"
+   ],
+   "name_kk": "Металдық калий (вазелин майында)",
+   "phase": "s",
+   "color": "#e2e8f0"
+  },
+  {
+   "id": "K[Al(OH)4]",
+   "display": "K[Al(OH)₄]",
+   "charge": 0,
+   "M": 134.108,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "K2[Co(SCN)4]",
+   "display": "K₂[Co(SCN)₄]",
+   "charge": 0,
+   "M": 369.441,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "K2[Pb(OH)4]",
+   "display": "K₂[Pb(OH)₄]",
+   "charge": 0,
+   "M": 353.424,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "K2[Zn(OH)4]",
+   "display": "K₂[Zn(OH)₄]",
+   "charge": 0,
+   "M": 211.604,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "K2C20H12O4",
+   "display": "K₂C₂₀H₁₂O₄",
+   "charge": 0,
+   "M": 394.508,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "K2Cr2O7",
+   "display": "K₂Cr₂O₇",
+   "charge": 0,
+   "M": 294.181,
+   "reagents": [
+    "K2Cr2O7"
+   ],
+   "name_kk": "Калий дихроматы (Хромпик)",
+   "phase": "aq",
+   "color": "#ea580c"
+  },
+  {
+   "id": "K2CrO4",
+   "display": "K₂CrO₄",
+   "charge": 0,
+   "M": 194.188,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "K2MnO4",
+   "display": "K₂MnO₄",
+   "charge": 0,
+   "M": 197.13,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "K2SO4",
+   "display": "K₂SO₄",
+   "charge": 0,
+   "M": 174.252,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "KCl",
+   "display": "KCl",
+   "charge": 0,
+   "M": 74.548,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "KI",
+   "display": "KI",
+   "charge": 0,
+   "M": 165.998,
+   "reagents": [
+    "KI"
+   ],
+   "name_kk": "Калий йодиді",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "KIO",
+   "display": "KIO",
+   "charge": 0,
+   "M": 181.997,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "KMnO4",
+   "display": "KMnO₄",
+   "charge": 0,
+   "M": 158.032,
+   "reagents": [
+    "KMnO4"
+   ],
+   "name_kk": "Калий перманганаты (Марганцовка)",
+   "phase": "aq",
+   "color": "#6b21a8"
+  },
+  {
+   "id": "KNO3",
+   "display": "KNO₃",
+   "charge": 0,
+   "M": 101.102,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "KOH",
+   "display": "KOH",
+   "charge": 0,
+   "M": 56.105,
+   "reagents": [
+    "KOH"
+   ],
+   "name_kk": "Калий гидроксиді (Күйдіргіш кали)",
+   "phase": "aq",
+   "color": "#f0f9ff"
+  },
+  {
+   "id": "KSCN",
+   "display": "KSCN",
+   "charge": 0,
+   "M": 97.176,
+   "reagents": [
+    "KSCN"
+   ],
+   "name_kk": "Калий тиоцианаты (Калий роданиді)",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "Mg",
+   "display": "Mg",
+   "charge": 0,
+   "M": 24.305,
+   "reagents": [
+    "Mg_ribbon"
+   ],
+   "name_kk": "Магний таспасы",
+   "phase": "s",
+   "color": "#e5e7eb"
+  },
+  {
+   "id": "MgCl2",
+   "display": "MgCl₂",
+   "charge": 0,
+   "M": 95.205,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "MgO",
+   "display": "MgO",
+   "charge": 0,
+   "M": 40.304,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "MgSO4",
+   "display": "MgSO₄",
+   "charge": 0,
+   "M": 120.361,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "MnCl2",
+   "display": "MnCl₂",
+   "charge": 0,
+   "M": 125.838,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "MnO2",
+   "display": "MnO₂",
+   "charge": 0,
+   "M": 86.936,
+   "reagents": [],
+   "phase": "s",
+   "name_kk": "Марганец(IV) оксиді (өршіткі)"
+  },
+  {
+   "id": "MnSO4",
+   "display": "MnSO₄",
+   "charge": 0,
+   "M": 150.994,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Na",
+   "display": "Na",
+   "charge": 0,
+   "M": 22.99,
+   "reagents": [
+    "Na_metal"
+   ],
+   "name_kk": "Металдық натрий (керосин астында)",
+   "phase": "s",
+   "color": "#cbd5e1"
+  },
+  {
+   "id": "Na2[Zn(OH)4]",
+   "display": "Na₂[Zn(OH)₄]",
+   "charge": 0,
+   "M": 179.388,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Na2CO3",
+   "display": "Na₂CO₃",
+   "charge": 0,
+   "M": 105.988,
+   "reagents": [
+    "Na2CO3"
+   ],
+   "name_kk": "Натрий карбонаты (Кальцийленген сода)",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "Na2CrO4",
+   "display": "Na₂CrO₄",
+   "charge": 0,
+   "M": 161.972,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Na2S",
+   "display": "Na₂S",
+   "charge": 0,
+   "M": 78.04,
+   "reagents": [
+    "Na2S"
+   ],
+   "name_kk": "Натрий сульфиді",
+   "phase": "aq",
+   "color": "#fef9c3"
+  },
+  {
+   "id": "Na2SiO3",
+   "display": "Na₂SiO₃",
+   "charge": 0,
+   "M": 122.062,
+   "reagents": [
+    "Na2SiO3"
+   ],
+   "name_kk": "Натрий силикаты (Сұйық шыны)",
+   "phase": "aq",
+   "color": "#e2e8f0"
+  },
+  {
+   "id": "Na2SO4",
+   "display": "Na₂SO₄",
+   "charge": 0,
+   "M": 142.036,
+   "reagents": [
+    "Na2SO4"
+   ],
+   "name_kk": "Натрий сульфаты (Глаубер тұзы)",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "Na3PO4",
+   "display": "Na₃PO₄",
+   "charge": 0,
+   "M": 163.94,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "NaCl",
+   "display": "NaCl",
+   "charge": 0,
+   "M": 58.44,
+   "reagents": [
+    "NaCl"
+   ],
+   "name_kk": "Натрий хлориді (Ас тұзы)",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "NaHCO3",
+   "display": "NaHCO₃",
+   "charge": 0,
+   "M": 84.006,
+   "reagents": [
+    "NaHCO3"
+   ],
+   "name_kk": "Натрий гидрокарбонаты (Ас содасы)",
+   "phase": "s",
+   "color": "#ffffff"
+  },
+  {
+   "id": "NaNO3",
+   "display": "NaNO₃",
+   "charge": 0,
+   "M": 84.994,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "NaOH",
+   "display": "NaOH",
+   "charge": 0,
+   "M": 39.997,
+   "reagents": [
+    "NaOH"
+   ],
+   "name_kk": "Натрий гидроксиді (Күйдіргіш натр)",
+   "phase": "aq",
+   "color": "#f0f9ff"
+  },
+  {
+   "id": "NH3*H2O",
+   "display": "NH₃·H₂O",
+   "charge": 0,
+   "M": 35.046,
+   "reagents": [
+    "NH4OH"
+   ],
+   "name_kk": "Аммиактың сулы ерітіндісі (Мүсәтір спирті)",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "NH4^+",
+   "display": "NH₄⁺",
+   "charge": 1,
+   "M": 18.039,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "NH4Cl",
+   "display": "NH₄Cl",
+   "charge": 0,
+   "M": 53.489,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "NH4NO3",
+   "display": "NH₄NO₃",
+   "charge": 0,
+   "M": 80.043,
+   "reagents": [],
+   "phase": "aq",
+   "name_kk": "Аммоний нитраты (кристалл)"
+  },
+  {
+   "id": "Ni",
+   "display": "Ni",
+   "charge": 0,
+   "M": 58.693,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "Ni(NO3)2",
+   "display": "Ni(NO₃)₂",
+   "charge": 0,
+   "M": 182.701,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Ni(OH)2",
+   "display": "Ni(OH)₂",
+   "charge": 0,
+   "M": 92.707,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "NiCl2",
+   "display": "NiCl₂",
+   "charge": 0,
+   "M": 129.593,
+   "reagents": [
+    "NiCl2"
+   ],
+   "name_kk": "Никель(II) хлориді",
+   "phase": "aq",
+   "color": "#10b981"
+  },
+  {
+   "id": "NO",
+   "display": "NO",
+   "charge": 0,
+   "M": 30.006,
+   "reagents": [],
+   "phase": "g"
+  },
+  {
+   "id": "NO2",
+   "display": "NO₂",
+   "charge": 0,
+   "M": 46.005,
+   "reagents": [],
+   "phase": "g"
+  },
+  {
+   "id": "O2",
+   "display": "O₂",
+   "charge": 0,
+   "M": 31.998,
+   "reagents": [],
+   "phase": "g"
+  },
+  {
+   "id": "OH^-",
+   "display": "OH⁻",
+   "charge": -1,
+   "M": 17.007,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Pb",
+   "display": "Pb",
+   "charge": 0,
+   "M": 207.2,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "Pb(NO3)2",
+   "display": "Pb(NO₃)₂",
+   "charge": 0,
+   "M": 331.208,
+   "reagents": [
+    "Pb(NO3)2"
+   ],
+   "name_kk": "Қорғасын(II) нитраты",
+   "phase": "aq",
+   "color": "#f8fafc"
+  },
+  {
+   "id": "Pb(OH)2",
+   "display": "Pb(OH)₂",
+   "charge": 0,
+   "M": 241.214,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "PbCl2",
+   "display": "PbCl₂",
+   "charge": 0,
+   "M": 278.1,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "PbI2",
+   "display": "PbI₂",
+   "charge": 0,
+   "M": 461,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "PbS",
+   "display": "PbS",
+   "charge": 0,
+   "M": 239.26,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "PbSO4",
+   "display": "PbSO₄",
+   "charge": 0,
+   "M": 303.256,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "S",
+   "display": "S",
+   "charge": 0,
+   "M": 32.06,
+   "reagents": [],
+   "phase": "s",
+   "name_kk": "Күкірт ұнтағы"
+  },
+  {
+   "id": "Zn",
+   "display": "Zn",
+   "charge": 0,
+   "M": 65.38,
+   "reagents": [
+    "Zn_granules"
+   ],
+   "name_kk": "Мырыш түйіршіктері",
+   "phase": "s",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "Zn(NO3)2",
+   "display": "Zn(NO₃)₂",
+   "charge": 0,
+   "M": 189.388,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "Zn(OH)2",
+   "display": "Zn(OH)₂",
+   "charge": 0,
+   "M": 99.394,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "ZnCl2",
+   "display": "ZnCl₂",
+   "charge": 0,
+   "M": 136.28,
+   "reagents": [],
+   "phase": "aq"
+  },
+  {
+   "id": "ZnS",
+   "display": "ZnS",
+   "charge": 0,
+   "M": 97.44,
+   "reagents": [],
+   "phase": "s"
+  },
+  {
+   "id": "ZnSO4",
+   "display": "ZnSO₄",
+   "charge": 0,
+   "M": 161.436,
+   "reagents": [
+    "ZnSO4"
+   ],
+   "name_kk": "Мырыш сульфаты (Ақ купорос)",
+   "phase": "aq",
+   "color": "#f8fafc"
+  }
+ ]
+}
