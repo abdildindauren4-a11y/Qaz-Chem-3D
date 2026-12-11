@@ -28,3 +28,7 @@ __pycache__/
 *.pyc
 *.zip
 
+
+# Playwright
+test-results
+playwright-report
