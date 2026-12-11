@@ -49,12 +49,17 @@ export default function FreeLabPanel() {
 
   useEffect(() => {
     if (!running) return undefined;
+    // Уақыт нақты өткен уақытпен жүреді: баяу құрылғыда (3D сахна таймерді тежесе) симуляция баяуламайды
+    let last = performance.now();
     const id = setInterval(() => {
+      const now = performance.now();
+      const real = Math.min(1, (now - last) / 1000);
+      last = now;
       const w = world();
       // Әлі ештеңе қосылмаса, уақыт жүрмейді
       if (!w.actions.length) return;
       const t0 = w.state.t;
-      w.step((TICK_MS / 1000) * speed);
+      w.step(real * speed);
       const s = seriesRef.current;
       if (Math.floor(w.state.t / SAMPLE_S) > Math.floor(t0 / SAMPLE_S)) {
         const rr = w.readings();

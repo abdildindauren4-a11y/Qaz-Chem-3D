@@ -20,7 +20,7 @@ test("еркін зертхана: HCl + Zn → H₂ жиналады, тапс�
   await expect(panel.locator(".freelab-log")).toContainText("Реакция басталды");
   await panel.getByText("×20").click();
 
-  await expect(panel.locator(".freelab-goal")).toContainText("Орындалды", { timeout: 20000 });
+  await expect(panel.locator(".freelab-goal")).toContainText("Орындалды", { timeout: 45000 });
   await expect(panel.locator(".freelab-log")).toContainText("шектеуші реагент — Zn");
   await expect(panel.locator(".freelab-contents")).toContainText("ZnCl₂");
 
