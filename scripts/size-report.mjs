@@ -1,5 +1,6 @@
 // dist/assets өлшемін (raw, gzip) және бастапқы маршруттың JS көлемін есептейді.
-// Қолдану: node scripts/size-report.mjs [--md] [--check] [--limit-kib=300]
+// Қолдану: node scripts/size-report.mjs [--md] [--check] [--limit-kib=300] [--route=OverviewRoute]
+//   --route  бастапқы маршрут бетінің lazy chunk атауы («/» үшін OverviewRoute; бос болса тек entry)
 //   --md     Markdown кестесін шығарады
 //   --check  бастапқы маршрут JS (gzip) шектен асса, 1 кодымен шығады
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
@@ -10,6 +11,8 @@ const DIST = "dist";
 const args = process.argv.slice(2);
 const md = args.includes("--md");
 const check = args.includes("--check");
+const routeArg = args.find((a) => a.startsWith("--route="));
+const routeChunk = routeArg ? routeArg.split("=")[1] : "OverviewRoute";
 const limitKiB = Number((args.find((a) => a.startsWith("--limit-kib=")) || "--limit-kib=300").split("=")[1]);
 
 if (!existsSync(join(DIST, "index.html"))) {
@@ -33,6 +36,10 @@ const html = readFileSync(join(DIST, "index.html"), "utf8");
 const entry = new Set();
 for (const m of html.matchAll(/<script[^>]+type="module"[^>]+src="\/assets\/([^"]+)"/g)) entry.add(m[1]);
 for (const m of html.matchAll(/<link[^>]+rel="modulepreload"[^>]+href="\/assets\/([^"]+)"/g)) entry.add(m[1]);
+// «/» бетінің өз chunk-ы (React.lazy арқылы бірден жүктеледі)
+if (routeChunk) {
+  for (const f of readdirSync(join(DIST, "assets"))) if (f.startsWith(`${routeChunk}-`) && f.endsWith(".js")) entry.add(f);
+}
 const queue = [...entry];
 while (queue.length) {
   const f = queue.pop();
@@ -58,7 +65,7 @@ if (md) {
   for (const a of assets) console.log(`| \`${a.file}\` | ${kib(a.raw)} | ${kib(a.gzip)} | ${entry.has(a.file) ? "✓" : ""} |`);
   console.log(`| **Барлығы (${assets.length} файл)** | **${kib(total.raw)}** | **${kib(total.gzip)}** | |`);
   console.log("");
-  console.log(`Бастапқы маршрут JS: **${kib(initialRaw)} KiB raw / ${kib(initialGzip)} KiB gzip** (${initial.length} файл). Шек: ${limitKiB} KiB gzip.`);
+  console.log(`Бастапқы маршрут${routeChunk ? ` («/», ${routeChunk})` : ""} JS: **${kib(initialRaw)} KiB raw / ${kib(initialGzip)} KiB gzip** (${initial.length} файл). Шек: ${limitKiB} KiB gzip.`);
 } else {
   for (const a of assets) console.log(`${entry.has(a.file) ? "*" : " "} ${a.file.padEnd(48)} ${kib(a.raw).padStart(9)} KiB  gzip ${kib(a.gzip).padStart(8)} KiB`);
   console.log(`Барлығы: ${kib(total.raw)} KiB raw / ${kib(total.gzip)} KiB gzip`);
