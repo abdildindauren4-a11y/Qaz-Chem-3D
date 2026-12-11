@@ -440,6 +440,18 @@ export const BEAKER_CHEMICALS = [
     solubility_kk: "Ерімейді (өршіткі)",
   },
   {
+    id: "Fe2O3",
+    symbol: "Fe₂O₃",
+    name_kk: "Темір(III) оксиді (термит қоспасы)",
+    name_en: "Iron(III) oxide",
+    cat: "neutrals",
+    phase: "solid",
+    molarMass: 159.69,
+    color: "#7f1d1d",
+    swatch: "#991b1b",
+    solubility_kk: "Ерімейді",
+  },
+  {
     id: "S",
     symbol: "S",
     name_kk: "Күкірт ұнтағы",
