@@ -47,7 +47,7 @@ import {
   buildPhotorealMatchbox,
   buildPhotorealRetortStand,
   buildPhotorealStopperedBottle,
-} from "./nobookGlassware3D.js";
+} from "./benchGlassware3D.js";
 import {
   attachLiveMechanics,
   triggerApparatusClick,
@@ -202,7 +202,7 @@ const READY_EXPERIMENTS = [
   },
 ];
 
-function makeStudioWallTexture(mode = "nobook") {
+function makeStudioWallTexture(mode = "bench") {
   const c = document.createElement("canvas");
   c.width = 512;
   c.height = 512;
@@ -228,14 +228,14 @@ function makeStudioWallTexture(mode = "nobook") {
 
 export default function InteractiveWorkbench3D({
   onSwitchToFullRoom,
-  initialStudioMode = "nobook",
+  initialStudioMode = "bench",
 }) {
   const mountRef = useRef(null);
   const SRef = useRef(null);
   const holdTimerRef = useRef(null);
 
-  // "nobook" = Dark-Slate Modular 3D Bench | "beaker" = White Mirrored Infinity Reactor
-  const [studioMode, setStudioMode] = useState(initialStudioMode === "beaker" ? "beaker" : "nobook");
+  // "bench" = Dark-Slate Modular 3D Bench | "beaker" = White Mirrored Infinity Reactor
+  const [studioMode, setStudioMode] = useState(initialStudioMode === "beaker" ? "beaker" : "bench");
   const [beakerHudTab, setBeakerHudTab] = useState("contents");
   const [beakerCat, setBeakerCat] = useState("neutrals");
   const [doseScale, setDoseScale] = useState(1.0);
@@ -322,14 +322,14 @@ export default function InteractiveWorkbench3D({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const darkWallTex = makeStudioWallTexture("nobook");
+    const darkWallTex = makeStudioWallTexture("bench");
     const lightWallTex = makeStudioWallTexture("beaker");
     const darkEnv = createStudioSoftboxEnv(renderer, "dark");
     const lightEnv = createStudioSoftboxEnv(renderer, "light");
     scene.background = darkWallTex;
     scene.environment = darkEnv;
 
-    // Eye-level Telephoto Camera (exact NOBOOK & BEAKER studio perspective — ZERO top-down distortion!)
+    // Eye-level Telephoto Camera (exact BENCH & BEAKER studio perspective — ZERO top-down distortion!)
     const camera = new THREE.PerspectiveCamera(25, width / height, 0.04, 18);
     camera.position.set(0.045, 0.205, 1.18);
 
@@ -388,7 +388,7 @@ export default function InteractiveWorkbench3D({
     benchTop.receiveShadow = true;
     scene.add(benchTop);
 
-    // Sleek Front Metallic Bevel Trim Lip + Dark Slate Counter Apron (exact NOBOOK bench front in v3_06s!)
+    // Sleek Front Metallic Bevel Trim Lip + Dark Slate Counter Apron (exact BENCH bench front in v3_06s!)
     const frontLipGroup = new THREE.Group();
     const frontLipMat = new THREE.MeshStandardMaterial({
       color: 0x64748b,
@@ -427,12 +427,12 @@ export default function InteractiveWorkbench3D({
     const puffTex = createSoftPuffTexture();
     const defaultFlameTex = createRealisticFlameTexture(null);
 
-    const nobookPropsGroup = new THREE.Group(); // Retort stand, alcohol lamp, matchbox, dropper, bottles
+    const benchPropsGroup = new THREE.Group(); // Retort stand, alcohol lamp, matchbox, dropper, bottles
     const beakerModeGroup = new THREE.Group(); // Overhead blue-stopcock burette
     const extraGlbGroup = new THREE.Group();
     const dynamicShardsGroup = new THREE.Group();
     const ionsGroup = new THREE.Group();
-    scene.add(nobookPropsGroup, beakerModeGroup, extraGlbGroup, dynamicShardsGroup, ionsGroup);
+    scene.add(benchPropsGroup, beakerModeGroup, extraGlbGroup, dynamicShardsGroup, ionsGroup);
 
     // 3D Acidic H2–O2 Fuel Cell (hidden until preset selected)
     const fuelCell3D = buildPhotorealFuelCell3D(false);
@@ -454,26 +454,26 @@ export default function InteractiveWorkbench3D({
     // Build Photorealistic Modular Apparatus!
     const stand = buildPhotorealRetortStand();
     stand.position.set(-0.20, 0, -0.02);
-    nobookPropsGroup.add(stand);
+    benchPropsGroup.add(stand);
 
     const alcoholLamp = buildPhotorealAlcoholLamp(false, defaultFlameTex);
     alcoholLamp.position.set(-0.145, 0, -0.02); // Right under wire gauze!
-    nobookPropsGroup.add(alcoholLamp);
+    benchPropsGroup.add(alcoholLamp);
 
     const { boxGroup: matchbox, stickGroup: matchstick, matchFlame } = buildPhotorealMatchbox(defaultFlameTex);
     matchbox.position.set(-0.265, 0, 0.11);
     const matchHome = new THREE.Vector3(-0.265, 0.024, 0.08);
     matchstick.position.copy(matchHome);
-    nobookPropsGroup.add(matchbox, matchstick);
+    benchPropsGroup.add(matchbox, matchstick);
 
     const dropper = buildPhotorealDropper(false);
     const dropperHome = new THREE.Vector3(-0.035, 0.002, 0.07);
     dropper.position.copy(dropperHome);
     dropper.rotation.z = 0.22;
-    nobookPropsGroup.add(dropper);
+    benchPropsGroup.add(dropper);
 
     const bottlesGroup = new THREE.Group();
-    nobookPropsGroup.add(bottlesGroup);
+    benchPropsGroup.add(bottlesGroup);
 
     // Overhead Blue-Stopcock Burette for BEAKER Studio Mode (exact v4_06s.jpg!)
     const overheadBurette = buildOverheadStopcockDispenser(true);
@@ -627,7 +627,7 @@ export default function InteractiveWorkbench3D({
       loader: new GLTFLoader(),
       glbCache: new Map(),
 
-      nobookPropsGroup,
+      benchPropsGroup,
       beakerModeGroup,
       overheadBurette,
       stand,
@@ -926,7 +926,7 @@ export default function InteractiveWorkbench3D({
       for (const h of hits) {
         // 1) Bottle grab
         const bottle = findAncestor(h.object, (p) => p.userData?.kind === "reagent_bottle");
-        if (bottle && liveFlags.current.studioMode === "nobook" && !S.shattered) {
+        if (bottle && liveFlags.current.studioMode === "bench" && !S.shattered) {
           controls.enabled = false;
           if (bottle.userData.cap) bottle.userData.cap.visible = false;
           dragPlane.setFromNormalAndCoplanarPoint(camN, S.beakerPos);
@@ -937,7 +937,7 @@ export default function InteractiveWorkbench3D({
 
         // 2) Silicone-Bulb Dropper grab (v2_12s!)
         const isDropper = findAncestor(h.object, (p) => p === S.dropper);
-        if (isDropper && liveFlags.current.studioMode === "nobook") {
+        if (isDropper && liveFlags.current.studioMode === "bench") {
           controls.enabled = false;
           gsap.to(S.dropper.rotation, { z: 0, duration: 0.18 });
           dragPlane.setFromNormalAndCoplanarPoint(camN, S.beakerPos);
@@ -947,7 +947,7 @@ export default function InteractiveWorkbench3D({
         }
 
         // 3) Matchstick grab (v2_02s!)
-        if (h.object.name === "Matchstick3D" && liveFlags.current.studioMode === "nobook") {
+        if (h.object.name === "Matchstick3D" && liveFlags.current.studioMode === "bench") {
           controls.enabled = false;
           dragPlane.setFromNormalAndCoplanarPoint(camN, S.alcoholLamp.position);
           S.drag = { type: "match", id: e.pointerId };
@@ -957,7 +957,7 @@ export default function InteractiveWorkbench3D({
 
         // 4) Main Beaker grab (snap onto Retort Stand wire gauze OR place on bench!)
         const isBeaker = findAncestor(h.object, (p) => p === S.mainBeaker);
-        if (isBeaker && liveFlags.current.studioMode === "nobook" && !S.shattered) {
+        if (isBeaker && liveFlags.current.studioMode === "bench" && !S.shattered) {
           controls.enabled = false;
           dragPlane.setFromNormalAndCoplanarPoint(camN, S.beakerPos);
           S.drag = { type: "beaker", id: e.pointerId };
@@ -1319,9 +1319,9 @@ export default function InteractiveWorkbench3D({
           if (v.phase === "precipitate" && v.mol > 0.003) pptHex = v.color || "#f8fafc";
         }
 
-        // Thermal Physics (Alcohol lamp under Retort Stand in NOBOOK mode OR Heater Slider in BEAKER mode!)
+        // Thermal Physics (Alcohol lamp under Retort Stand in BENCH mode OR Heater Slider in BEAKER mode!)
         const onLitStand =
-          flags.studioMode === "nobook" &&
+          flags.studioMode === "bench" &&
           S.lampLit &&
           S.beakerPos.distanceTo(S.standVesselPos) < 0.04;
         const targetEnvC =
@@ -1334,7 +1334,7 @@ export default function InteractiveWorkbench3D({
 
         // Wire gauze glows warm orange when alcohol lamp heats it!
         if (S.stand.userData.gauzeMat) {
-          const glow = flags.studioMode === "nobook" && S.lampLit ? 0.55 + Math.sin(elapsed * 6) * 0.08 : 0;
+          const glow = flags.studioMode === "bench" && S.lampLit ? 0.55 + Math.sin(elapsed * 6) * 0.08 : 0;
           S.stand.userData.gauzeMat.emissive.setRGB(glow, glow * 0.24, 0.02);
         }
 
@@ -1430,7 +1430,7 @@ export default function InteractiveWorkbench3D({
 
       // 5) Alcohol Lamp Multi-Zone Flame Flicker
       const lamp = S.alcoholLamp.userData;
-      const showLampFlame = flags.studioMode === "nobook" && S.lampLit;
+      const showLampFlame = flags.studioMode === "bench" && S.lampLit;
       lamp.flameSprite.visible = showLampFlame;
       lamp.cap.position.set(showLampFlame ? 0.068 : 0, showLampFlame ? 0.019 : 0.106, showLampFlame ? 0.02 : 0);
       if (showLampFlame) {
@@ -1500,7 +1500,7 @@ export default function InteractiveWorkbench3D({
 
       if (S.thermiteDish.visible) {
         const td = S.thermiteDish.userData;
-        const lit = flags.studioMode === "nobook" && S.lampLit;
+        const lit = flags.studioMode === "bench" && S.lampLit;
         S.thermiteHeat = Math.max(0, Math.min(1, S.thermiteHeat + (lit ? dt * 0.22 : -dt * 0.15)));
         const h = S.thermiteHeat;
         td.powderMat.emissive.setRGB(h * 1.6, h * h * 0.9, h * h * h * 0.5);
@@ -1592,7 +1592,7 @@ export default function InteractiveWorkbench3D({
     };
   }, [showToast]);
 
-  /* ---------------- Seamless Studio Mode Transition (NOBOOK Dark Bench ↔ BEAKER White Cyclorama!) ---------------- */
+  /* ---------------- Seamless Studio Mode Transition (BENCH Dark Bench ↔ BEAKER White Cyclorama!) ---------------- */
   const switchStudioMode = useCallback((nextMode) => {
     setStudioMode(nextMode);
     setCustom3dMode(null);
@@ -1628,12 +1628,12 @@ export default function InteractiveWorkbench3D({
     S.mainBeaker.position.copy(S.beakerPos);
     S.scene.add(S.mainBeaker);
 
-    S.nobookPropsGroup.visible = !isBeaker;
+    S.benchPropsGroup.visible = !isBeaker;
     S.beakerModeGroup.visible = isBeaker && !S.runner?.active;
     S.extraGlbGroup.visible = !isBeaker || Boolean(S.runner?.active); // аспап тәжірибесі екі режимде де көрінеді
     S.frontLip.visible = !isBeaker;
 
-    // White glossy infinity floor in BEAKER mode vs dark matte slate bench in NOBOOK mode!
+    // White glossy infinity floor in BEAKER mode vs dark matte slate bench in BENCH mode!
     S.benchMat.color.set(isBeaker ? 0xeef2f7 : 0x2c3340);
     S.benchMat.opacity = isBeaker ? 0.74 : 0.78;
     S.mirrorFloor.scale.set(1, isBeaker ? 1.6 : 1, 1);
@@ -1854,7 +1854,7 @@ export default function InteractiveWorkbench3D({
   const loadPresetExperiment = useCallback(
     (exp) => {
       setActiveExpId(exp.id);
-      if (studioMode !== "nobook") switchStudioMode("nobook");
+      if (studioMode !== "bench") switchStudioMode("bench");
       setCustom3dMode(exp.custom3d || null);
       resetReactor(exp.initialMol);
       const S = SRef.current;
@@ -1868,7 +1868,7 @@ export default function InteractiveWorkbench3D({
           S.fuelCell3D.visible = true;
           S.thermiteDish.visible = false;
           S.mainBeaker.visible = false;
-          S.nobookPropsGroup.visible = false;
+          S.benchPropsGroup.visible = false;
           S.precipGroup.visible = false;
           S.bubblesGroup.visible = false;
           gsap.to(S.camera.position, { x: -0.015, y: 0.165, z: 0.78, duration: 0.5, ease: "power2.out" });
@@ -1878,7 +1878,7 @@ export default function InteractiveWorkbench3D({
           S.thermiteDish.visible = true;
           S.thermiteHeat = 0.68;
           S.mainBeaker.visible = false;
-          S.nobookPropsGroup.visible = true;
+          S.benchPropsGroup.visible = true;
           S.precipGroup.visible = false;
           S.bubblesGroup.visible = false;
           S.spawnBottles(exp.reagents, false);
@@ -1888,7 +1888,7 @@ export default function InteractiveWorkbench3D({
           S.fuelCell3D.visible = false;
           S.thermiteDish.visible = false;
           S.thermiteHeat = 0;
-          S.nobookPropsGroup.visible = true;
+          S.benchPropsGroup.visible = true;
           S.mainBeaker.visible = true;
           S.beakerPos.copy(exp.beakerOnStand ? S.standVesselPos : S.benchVesselPos);
           S.mainBeaker.position.copy(S.beakerPos);
@@ -1953,13 +1953,13 @@ export default function InteractiveWorkbench3D({
       {/* PHOTOREALISTIC 3D WEBGL CANVAS */}
       <div ref={mountRef} className="wb3d-canvas-mount" />
 
-      {/* TOP-LEFT: SEAMLESS STUDIO SWITCHER (NOBOOK 3D Үстел | BEAKER 3D Реактор | Зертхана Залы) */}
+      {/* TOP-LEFT: SEAMLESS STUDIO SWITCHER (BENCH 3D Үстел | BEAKER 3D Реактор | Зертхана Залы) */}
       <div className="wb3d-top-left">
         <div className={`wb3d-mode-pill ${studioMode === "beaker" ? "light-glass" : ""}`}>
           <button
             type="button"
-            className={studioMode === "nobook" ? "is-active" : ""}
-            onClick={() => switchStudioMode("nobook")}
+            className={studioMode === "bench" ? "is-active" : ""}
+            onClick={() => switchStudioMode("bench")}
           >
             <FlaskConical size={14} /> 3D Конструктор
           </button>
@@ -2145,9 +2145,9 @@ export default function InteractiveWorkbench3D({
       {pourBadge && !hud.shattered && <div className="wb3d-pour-badge chem-mono">{pourBadge}</div>}
 
       {/* =====================================================================
-          MODE B: NOBOOK DARK-SLATE 3D SANDBOX HUD + 2-COLUMN ICON DRAWER
+          MODE B: BENCH DARK-SLATE 3D SANDBOX HUD + 2-COLUMN ICON DRAWER
          ===================================================================== */}
-      {studioMode === "nobook" && (
+      {studioMode === "bench" && (
         <>
           {/* Quick 1-Click Preset Strip (minimal, sleek dark glass pills) */}
           <div className="nb3d-quick-strip" style={appxOpen ? { display: "none" } : undefined}>
@@ -2237,7 +2237,7 @@ export default function InteractiveWorkbench3D({
             </div>
           )}
 
-          {/* Right Collapsible NOBOOK Vertical-Rail + 2-Column Glass Grid Drawer (exact v2_06s & v3_06s!) */}
+          {/* Right Collapsible BENCH Vertical-Rail + 2-Column Glass Grid Drawer (exact v2_06s & v3_06s!) */}
           <button
             type="button"
             className="wb3d-drawer-toggle"

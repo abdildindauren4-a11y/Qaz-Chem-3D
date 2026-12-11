@@ -1,6 +1,6 @@
 /* ============================================================================
  * Photorealistic Modular 3D Glassware & Apparatus Builders
- * Matches NOBOOK (v2_12s, v3_06s) & BEAKER/CHEMIST (v4_06s) studio photography!
+ * Matches BENCH (v2_12s, v3_06s) & BEAKER/CHEMIST (v4_06s) studio photography!
  * ============================================================================ */
 import * as THREE from "three";
 import {
@@ -599,7 +599,7 @@ export function buildPhotorealStopperedBottle(chem, lightBg = false) {
   contents.renderOrder = 2;
   group.add(contents);
 
-  // Crisp Framed White Lab Label (exact NOBOOK "Litmus" label style!)
+  // Crisp Framed White Lab Label (exact BENCH "Litmus" label style!)
   const lc = document.createElement("canvas");
   lc.width = 256;
   lc.height = 140;
