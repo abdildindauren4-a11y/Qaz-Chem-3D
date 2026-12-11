@@ -1,0 +1,46 @@
+/* Еркін зертхана панелі (S2). Тек tokens.css токендері. */
+.freelab { display: flex; flex-direction: column; gap: 14px; margin-top: var(--gap-grid); }
+.freelab-head { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; justify-content: space-between; }
+.freelab-head h2 { margin: 0; font-family: var(--font-display); color: var(--ink-primary); font-size: 1.15rem; }
+.freelab-sub { margin: 4px 0 0; color: var(--ink-secondary); font-size: 0.85rem; max-width: 60ch; }
+.freelab-goal {
+  padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+  background-color: var(--bg-subtle); color: var(--ink-secondary); font-size: 0.85rem;
+}
+.freelab-goal.is-done { border-color: var(--accent-emerald); background-color: var(--accent-emerald-soft); color: var(--ink-primary); }
+.freelab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--gap-grid); }
+.freelab-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.freelab-add { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.freelab-add legend { padding: 0 4px; color: var(--ink-muted); font-size: 0.8rem; }
+.freelab-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.freelab-pick, .freelab-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; min-height: 36px;
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background-color: var(--bg-input);
+  color: var(--ink-secondary); font-size: 0.8rem; cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.freelab-pick input, .freelab-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.freelab-pick.is-active, .freelab-chip.is-active { border-color: var(--accent-primary); background-color: var(--accent-primary-soft); color: var(--ink-primary); }
+.freelab-pick:focus-within, .freelab-chip:focus-within { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.freelab-row, .freelab-speed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--ink-muted); }
+.freelab-add input[type="number"] { width: 100%; padding: 6px 8px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background-color: var(--bg-input); color: var(--ink-primary); font-family: var(--font-mono); }
+.freelab-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.freelab-scene { width: 100%; max-height: 220px; background-color: var(--bg-subtle); border-radius: var(--radius-md); }
+.fl-glass { fill: none; stroke: var(--ink-muted); stroke-width: 1.5; }
+.fl-tube { fill: none; stroke: var(--ink-muted); stroke-width: 2; }
+.fl-liquid { fill: var(--phase-liquid); opacity: 0.35; }
+.fl-gas { fill: var(--phase-gas); opacity: 0.35; }
+.fl-zn { fill: var(--ink-muted); }
+.fl-cu { fill: var(--accent-coral); }
+.fl-bubble { fill: none; stroke: var(--ink-secondary); stroke-width: 0.8; }
+.fl-label { fill: var(--ink-secondary); font-family: var(--font-mono); font-size: 10px; }
+.freelab-h3 { margin: 0; font-size: 0.9rem; color: var(--ink-primary); }
+.freelab-contents { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; }
+.freelab-contents li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 4px 0; border-bottom: 1px solid var(--border-subtle); color: var(--ink-secondary); }
+.freelab-empty { margin: 0; color: var(--ink-muted); font-size: 0.8rem; }
+.freelab-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--ink-secondary); }
+.freelab-log li { display: flex; gap: 8px; }
+.freelab-log li > span:first-child { flex: none; min-width: 4.5ch; white-space: nowrap; }
+.freelab-log li.is-warning { color: var(--accent-coral); }
+.freelab-log li.is-reaction { color: var(--ink-primary); }
+@media (max-width: 480px) { .freelab-picks { grid-template-columns: 1fr; } }

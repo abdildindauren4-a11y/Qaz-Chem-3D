@@ -1,6 +1,7 @@
 import React from "react";
 import InteractiveWorkbench3D from "../components/three/InteractiveWorkbench3D.jsx";
 import VirtualLabRoomPage from "../pages/VirtualLabRoomPage.jsx";
+import FreeLabPanel from "../components/lab/FreeLabPanel.jsx";
 import {
   LAB_REAGENTS,
   CHEMICAL_REACTIONS_DB,
@@ -16,11 +17,15 @@ import {
 export default function LabRoute({ labView, protocolId, stationId, onSwitchView }) {
   if (labView !== "room") {
     return (
-      <InteractiveWorkbench3D
-        key={labView}
-        initialStudioMode={labView === "beaker" ? "beaker" : "bench"}
-        onSwitchToFullRoom={() => onSwitchView("room")}
-      />
+      <>
+        <InteractiveWorkbench3D
+          key={labView}
+          initialStudioMode={labView === "beaker" ? "beaker" : "bench"}
+          onSwitchToFullRoom={() => onSwitchView("room")}
+        />
+        {/* S2: тақтадағы еркін тәжірибе (Zn + HCl). 3D логикасы өзгермейді */}
+        {labView === "workbench" && <FreeLabPanel />}
+      </>
     );
   }
   return (
