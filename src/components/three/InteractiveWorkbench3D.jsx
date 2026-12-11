@@ -94,7 +94,7 @@ const READY_EXPERIMENTS = [
     id: "exp_thermite",
     title: "Термит реакциясы (2500 °C)",
     eq: "2Al + Fe₂O₃ → Al₂O₃ + 2Fe",
-    reagents: ["Fe", "Cu", "S"],
+    reagents: ["Al", "Fe2O3"],
     initialMol: { H2O: 0.0 },
     beakerOnStand: true,
     lampLit: true,

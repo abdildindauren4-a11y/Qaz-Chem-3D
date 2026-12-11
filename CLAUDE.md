@@ -17,6 +17,8 @@
 - `src/routes/*Route.jsx` — бет + оның деректері (деректер тек сол беттің chunk-ына түседі)
 - `src/pages/`, `src/components/three/` (3D), `src/components/lab/` (аспап панелі)
 - `src/data/` — химиялық мазмұн (реакциялар, реагенттер, элементтер, сабақтар)
+- `src/lab/engine/` — еркін зертхана ядросы (таза JS, react/three-сіз); `src/lab/data/*.json` — оның деректері
+  (`reactions.json`, `substances.json` → `npm run lab:data`; `tables.json`, `rules.json` қолмен)
 - `src/styles/tokens.css` — дизайн токендері; сипаттамасы `DESIGN.md`
 - `tests/unit` (vitest), `tests/e2e` (Playwright: 390×844 және 1920×1080)
 - `docs/handoff/` — еркін зертхананың толық жоспары; `docs/perf/baseline.md` — өлшем
