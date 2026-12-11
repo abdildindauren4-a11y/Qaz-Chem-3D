@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
+    "lab:data": "node scripts/build-lab-data.mjs",
     "test:apparatus": "node scripts/test-apparatus.mjs",
     "test:e2e": "playwright test",
     "size": "node scripts/size-report.mjs",
@@ -19,12 +20,14 @@
   "dependencies": {
     "cannon-es": "^0.20.0",
     "gsap": "^3.15.1",
+    "immer": "11.2.14",
     "lucide-react": "^1.84.0",
     "pptxgenjs": "^4.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0",
-    "wouter": "3.13.0"
+    "wouter": "3.13.0",
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
