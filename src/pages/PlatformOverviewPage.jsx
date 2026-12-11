@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import {
   ArrowRight,
   Atom,
@@ -9,7 +9,8 @@ import {
   Layers,
   Orbit,
 } from "lucide-react";
-import LabRoom3DStage from "../components/three/LabRoom3DStage.jsx";
+// 3D алдын ала көрініс (three.js) бет мәтіні шыққаннан кейін бөлек жүктеледі
+const LabRoom3DStage = lazy(() => import("../components/three/LabRoom3DStage.jsx"));
 
 export default function PlatformOverviewPage({
   onNavigate,
@@ -50,6 +51,7 @@ export default function PlatformOverviewPage({
         </div>
 
         <div>
+          <Suspense fallback={<div className="stage-3d-frame" style={{ height: "450px" }} aria-busy="true" />}>
           <LabRoom3DStage
             activeStation="overview"
             onSelectStation={() => onNavigate("lab", "room")}
@@ -61,6 +63,7 @@ export default function PlatformOverviewPage({
             showLabels={false}
             compactHud={true}
           />
+          </Suspense>
         </div>
       </section>
 

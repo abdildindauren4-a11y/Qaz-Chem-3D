@@ -1,0 +1,44 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright браузері
+        run: npx playwright install --with-deps chromium
+      - name: npm run check (lint + vitest + build + size + playwright)
+        run: npm run check
+      - name: Өлшем есебі
+        if: always()
+        run: |
+          if [ -f dist/index.html ]; then
+            node scripts/size-report.mjs --md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Скриншоттар
+        if: always()
+        # artifact квотасы толса, тексеріс құламасын (скриншот — қосымша)
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: |
+            test-results/screens
+            playwright-report
+          if-no-files-found: ignore
+          retention-days: 14

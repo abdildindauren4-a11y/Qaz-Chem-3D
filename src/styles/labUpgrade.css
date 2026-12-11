@@ -64,7 +64,7 @@
   color: var(--accent-emerald);
 }
 
-/* 3. REAL-3D INTERACTIVE WORKBENCH (NOBOOK + BEAKER IN 100% REAL 3D) */
+/* 3. REAL-3D INTERACTIVE WORKBENCH (BENCH + BEAKER IN 100% REAL 3D) */
 .wb3d-viewport {
   position: relative;
   flex: 1;
@@ -1114,10 +1114,10 @@
 }
 
 /* ============================================================================
-   5. PHOTOREALISTIC STUDIO MODES — NOBOOK (v3_06s) & BEAKER WHITE (v4_06s)
+   5. PHOTOREALISTIC STUDIO MODES — BENCH (v3_06s) & BEAKER WHITE (v4_06s)
    ============================================================================ */
 
-.wb3d-viewport.mode-nobook {
+.wb3d-viewport.mode-bench {
   background: #212630;
 }
 
@@ -1489,7 +1489,7 @@
   font-weight: 700;
 }
 
-/* ---------------- B. NOBOOK DARK-SLATE HUD & 2-COLUMN ICON-RAIL DRAWER (v3_06s & v2_12s) ---------------- */
+/* ---------------- B. BENCH DARK-SLATE HUD & 2-COLUMN ICON-RAIL DRAWER (v3_06s & v2_12s) ---------------- */
 
 .nb3d-vessel-tag {
   position: absolute;
@@ -1533,13 +1533,13 @@
   transform: translateX(0);
 }
 
-.wb3d-viewport.mode-nobook .wb3d-drawer-toggle {
+.wb3d-viewport.mode-bench .wb3d-drawer-toggle {
   top: 12px;
   right: 344px;
   transition: right 0.22s ease;
 }
 
-.wb3d-viewport.mode-nobook:has(.nb3d-drawer:not(.is-open)) .wb3d-drawer-toggle {
+.wb3d-viewport.mode-bench:has(.nb3d-drawer:not(.is-open)) .wb3d-drawer-toggle {
   right: 14px;
 }
 
@@ -1655,7 +1655,7 @@
   overflow: hidden;
 }
 
-/* Mini Stoppered Glass Bottle Visual Preview inside NOBOOK Reagent Cards */
+/* Mini Stoppered Glass Bottle Visual Preview inside BENCH Reagent Cards */
 .nb3d-bottle-preview {
   position: relative;
   width: 44px;
@@ -1704,7 +1704,7 @@
   gap: 7px;
 }
 
-/* Live Pour Mass Readout ("42.0g" floating above pouring bottle — exact NOBOOK video_2!) */
+/* Live Pour Mass Readout ("42.0g" floating above pouring bottle — exact BENCH video_2!) */
 .wb3d-pour-badge {
   position: absolute;
   top: 23%;
@@ -1726,7 +1726,7 @@
   text-shadow: 0 2px 12px rgba(255, 255, 255, 0.95);
 }
 
-/* Sleek Top-Center Quick Preset Pill Bar in NOBOOK 3D Mode */
+/* Sleek Top-Center Quick Preset Pill Bar in BENCH 3D Mode */
 .nb3d-quick-strip {
   position: absolute;
   top: 14px;
@@ -1766,7 +1766,7 @@
   box-shadow: 0 2px 10px rgba(37, 99, 235, 0.45);
 }
 
-/* Fuel Cell Bottom Pill Bar: [⏸ | Реакция | Ток өндіру | Тепе-теңдік] (exact NOBOOK video_3 00:08!) */
+/* Fuel Cell Bottom Pill Bar: [⏸ | Реакция | Ток өндіру | Тепе-теңдік] (exact BENCH video_3 00:08!) */
 .nb3d-fc-pillbar {
   position: absolute;
   bottom: 18px;

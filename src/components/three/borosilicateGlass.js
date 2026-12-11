@@ -120,7 +120,7 @@ export function createBorosilicateMaterial({
         gl_FragColor.rgb = mix(gl_FragColor.rgb, rimTint, clamp(fresnel * 0.88, 0.0, 0.90));
         gl_FragColor.a = clamp(gl_FragColor.a + fresnel * 0.78, 0.08, 0.94);
       } else {
-        // Bright gleaming crystal rim on dark slate NOBOOK bench!
+        // Bright gleaming crystal rim on dark slate BENCH bench!
         gl_FragColor.rgb += vec3(0.86, 0.94, 1.0) * fresnel * 0.66;
         gl_FragColor.a = clamp(gl_FragColor.a + fresnel * 0.80, 0.07, 0.95);
       }
@@ -172,7 +172,7 @@ export function upgradeGlbGlassMaterials(root, lightBackground = false) {
 }
 
 /**
- * Crisp Etched Volumetric Scale Texture (50..250 mL or 50..350 mL) like NOBOOK & BEAKER!
+ * Crisp Etched Volumetric Scale Texture (50..250 mL or 50..350 mL) like BENCH & BEAKER!
  */
 export function createGraduationScaleTexture({
   maxMl = 250,
