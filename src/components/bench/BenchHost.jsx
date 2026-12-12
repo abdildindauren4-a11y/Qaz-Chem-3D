@@ -4,6 +4,8 @@ import { createBench } from "../../lab/bench/benchStore.js";
 import { substance } from "../../lab/engine/index.js";
 import BenchStage2D from "./BenchStage2D.jsx";
 import { playFx, readSoundOn, setFizz, writeSoundOn } from "./benchSound.js";
+import { AmountSheet, EquationChips, ParticleInset, ProtocolPanel } from "./BenchInsight.jsx";
+import { boardHash, readBoardHash } from "../../lab/bench/boardState.js";
 import "../../styles/bench.css";
 
 /* WebGL2 бар ма — three.js-ті жүктемей тексереміз (3D chunk тек керек болса жүктеледі) */
@@ -16,15 +18,50 @@ function detectWebGL2() {
   }
 }
 
-const fmt = (x, d = 1) => x.toLocaleString("kk-KZ", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+const readParam = (name) => {
+  try {
+    return new URLSearchParams(window.location.search).get(name);
+  } catch {
+    return null;
+  }
+};
+
+// URL-ді тарихқа жаңа жазба қоспай ауыстыру («Артқа» басқа бетке апарады, үстелдің әр басуына емес)
+const replaceUrl = (search, hash) => {
+  try {
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${search}${hash}`);
+  } catch {
+    /* ескі браузер: күй сақталмайды, бірақ үстел жұмыс істейді */
+  }
+};
+
+const INFO_TABS = [
+  { id: "protocol", label: "Тәжірибе" },
+  { id: "sheet", label: "Мөлшер" },
+  { id: "particles", label: "Бөлшектер" },
+];
+
+const fmt = (x, d = 1) => String(Math.round(x * 10 ** d) / 10 ** d).replace(".", ",");
 
 export default function BenchHost() {
-  const bench = useMemo(() => createBench(), []);
+  // Тақта күйі: URL-дің #kuy= бөлігінде болса, үстел сол жерден жалғасады
+  const bench = useMemo(() => {
+    const b = createBench();
+    try {
+      const st = readBoardHash(window.location.hash);
+      if (st) b.importState(st);
+    } catch {
+      /* бұзылған сілтеме — бос үстел */
+    }
+    return b;
+  }, []);
   const snap = useSyncExternalStore(bench.subscribe, bench.getSnapshot);
   const [category, setCategory] = useState(SHELF[0].id);
   const [want3d] = useState(detectWebGL2);
   const [mode, setMode] = useState(want3d ? "3d-loading" : "2d");
   const [soundOn, setSoundOn] = useState(readSoundOn);
+  const [board, setBoard] = useState(() => readParam("taqta") === "1");
+  const [info, setInfo] = useState("protocol");
   const stageRef = useRef(null);
   const fxSeqRef = useRef(0);
   const sceneRef = useRef(null);
@@ -84,18 +121,44 @@ export default function BenchHost() {
     return () => clearInterval(id);
   }, [snap.busy, bench]);
 
+  // Күйді URL-ге жазу: жиі емес (400 мс-та бір рет), реакция жүріп жатса да (күй әр қадамда өзгереді)
+  const urlTimer = useRef(0);
+  useEffect(() => {
+    if (urlTimer.current) return;
+    urlTimer.current = setTimeout(() => {
+      urlTimer.current = 0;
+      const st = bench.exportState();
+      const empty = !st.actions.length && !Object.keys(st.answers).length;
+      replaceUrl(window.location.search, empty ? "" : boardHash(st));
+    }, 400);
+  }, [snap, bench]);
+  useEffect(() => () => clearTimeout(urlTimer.current), []);
+
+  const toggleBoard = () => {
+    const next = !board;
+    setBoard(next);
+    const q = new URLSearchParams(window.location.search);
+    if (next) q.set("taqta", "1");
+    else q.delete("taqta");
+    const qs = q.toString();
+    replaceUrl(qs ? `?${qs}` : "", window.location.hash);
+  };
+
   const sel = snap.views.find((v) => v.id === snap.selected);
   const cat = SHELF.find((c) => c.id === category);
   const ev = snap.status;
 
   return (
-    <section className="bench" aria-label="Жарық үстел">
+    <section className={`bench ${board ? "is-board" : ""}`} aria-label="Жарық үстел">
       <header className="bench-head">
         <div>
           <h1 className="bench-title">Жарық үстел</h1>
           <p className="bench-sub">Пробирканы таңдап, сөреден затты басыңыз. Әр басу — бір өлшем.</p>
         </div>
         <div className="bench-actions">
+          <button type="button" className="btn-ghost" aria-pressed={board} onClick={toggleBoard}>
+            {board ? "Тақта режимі: қосулы" : "Тақта режимі"}
+          </button>
           <button
             type="button"
             className="btn-ghost"
@@ -140,6 +203,7 @@ export default function BenchHost() {
           <p className={`bench-status ${ev?.rejected ? "is-warning" : ""} ${ev?.kind === "reaction" ? "is-reaction" : ""}`} role="status" aria-live="polite">
             {ev ? ev.text_kk : "Үстел бос. Алдымен пробирканы таңдаңыз."}
           </p>
+          <EquationChips equations={snap.equations} verdicts={snap.verdicts} />
         </div>
 
         <div className="bench-shelf">
@@ -188,6 +252,31 @@ export default function BenchHost() {
             ) : (
               <p className="bench-empty">Бос.</p>
             )}
+          </div>
+
+          <div className="bench-info">
+            <div className="bench-tabs" role="tablist" aria-label="Түсіндірме">
+              {INFO_TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  id={`bench-info-${t.id}`}
+                  aria-selected={t.id === info}
+                  aria-controls="bench-info-panel"
+                  className={`bench-tab ${t.id === info ? "is-active" : ""}`}
+                  onClick={() => setInfo(t.id)}
+                >
+                  {t.label}
+                  {t.id === "protocol" && snap.protocol.finished ? " ✓" : ""}
+                </button>
+              ))}
+            </div>
+            <div className="bench-info-panel" role="tabpanel" id="bench-info-panel" aria-labelledby={`bench-info-${info}`}>
+              {info === "protocol" && <ProtocolPanel p={snap.protocol} onAnswer={(stage, id) => bench.answer(stage, id)} />}
+              {info === "sheet" && <AmountSheet sheet={snap.sheet} name={sel?.name_kk ?? ""} />}
+              {info === "particles" && <ParticleInset particles={snap.particles} />}
+            </div>
           </div>
         </div>
       </div>
