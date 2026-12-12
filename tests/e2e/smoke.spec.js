@@ -7,6 +7,7 @@ const PAGES = [
   { url: "/zerthana/ustel", canvas: true },
   { url: "/zerthana/reaktor", canvas: true },
   { url: "/zerthana/zal", canvas: true },
+  { url: "/zerthana/zharyq", canvas: true },
   { url: "/molekulalar" },
   { url: "/keste" },
   { url: "/sabaqtar" },

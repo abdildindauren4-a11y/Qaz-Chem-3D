@@ -13,7 +13,7 @@
     "test:apparatus": "node scripts/test-apparatus.mjs",
     "test:e2e": "playwright test",
     "size": "node scripts/size-report.mjs",
-    "check:size": "node scripts/size-report.mjs --check --limit-kib=300",
+    "check:size": "node scripts/size-report.mjs --check --limit-kib=300 && node scripts/bench-3d-size.mjs --limit-kib=250",
     "check:fast": "npm run lint && npm run test && npm run build",
     "check": "npm run check:fast && npm run check:size && npm run test:e2e"
   },

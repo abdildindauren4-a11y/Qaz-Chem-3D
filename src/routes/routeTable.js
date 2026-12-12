@@ -18,6 +18,7 @@ export const LAB_VIEWS = [
   { view: "workbench", slug: "ustel", label: "3D Үстел" },
   { view: "beaker", slug: "reaktor", label: "BEAKER 3D Реактор" },
   { view: "room", slug: "zal", label: "Зертхана залы 3D" },
+  { view: "lightbench", slug: "zharyq", label: "Жарық үстел" },
 ];
 export const DEFAULT_LAB_VIEW = "workbench";
 

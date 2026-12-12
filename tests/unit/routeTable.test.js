@@ -33,6 +33,7 @@ describe("зертхана көріністері", () => {
     ["ustel", "workbench"],
     ["reaktor", "beaker"],
     ["zal", "room"],
+    ["zharyq", "lightbench"],
     [undefined, "workbench"],
     ["zhoq", null],
   ])("/zerthana/%s → %s", (slug, view) => {

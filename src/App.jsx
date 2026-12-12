@@ -39,6 +39,7 @@ import {
 // Әр бөлім өз файлында: бет ашылғанда ғана жүктеледі
 const OverviewRoute = lazy(() => import("./routes/OverviewRoute.jsx"));
 const LabRoute = lazy(() => import("./routes/LabRoute.jsx"));
+const LightBenchRoute = lazy(() => import("./routes/LightBenchRoute.jsx"));
 const MoleculesRoute = lazy(() => import("./routes/MoleculesRoute.jsx"));
 const PeriodicRoute = lazy(() => import("./routes/PeriodicRoute.jsx"));
 const CurriculumRoute = lazy(() => import("./routes/CurriculumRoute.jsx"));
@@ -63,6 +64,7 @@ function LabScreen({ navigate }) {
   const search = useSearch();
   const labView = labViewForSlug(korinis);
   if (!labView) return <NotFoundPage />;
+  if (labView === "lightbench") return <LightBenchRoute />;
   const { protocol, station } = readLabParams(search);
   return <LabRoute labView={labView} protocolId={protocol} stationId={station} onSwitchView={(v) => navigate(labPath(v))} />;
 }
