@@ -1,11 +1,29 @@
 import { expect, test } from "@playwright/test";
 
-// S3c: Zn + HCl тек таптармен — «болжа → істе → бақыла → түсіндір», Cu + HCl себебі, тақта күйі
-test("протокол: Zn + HCl соңына дейін, Cu + HCl себебімен, күй сақталады", async ({ page }) => {
+// S3c/S3d: Zn + HCl тек таптармен — «болжа → істе → бақыла → түсіндір», Cu + HCl себебі, тақта күйі.
+// Екі рет: 3D-мен және WebGL мүлде жоқ браузерде (2D режим).
+for (const render of ["3d", "webgl-жоқ"]) {
+test(`протокол (${render}): Zn + HCl соңына дейін, Cu + HCl себебімен, күй сақталады`, async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  if (render !== "3d") {
+    // WebGL-ді өшіреміз: ескі тақта/драйвер бұғатталған компьютер сияқты
+    await page.addInitScript(() => {
+      delete window.WebGL2RenderingContext;
+      delete window.WebGLRenderingContext;
+      const orig = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        return /webgl/i.test(type) ? null : orig.call(this, type, ...rest);
+      };
+    });
+  }
   await page.goto("/zerthana/zharyq");
-  await expect(page.locator(".bench-stage")).toHaveAttribute("data-mode", /3d|2d/);
+  await expect(page.locator(".bench-stage")).toHaveAttribute("data-mode", render === "3d" ? "3d" : "2d");
+  if (render !== "3d") {
+    await expect(page.locator(".bench-2d")).toBeVisible();
+    await expect(page.locator(".bench-mode-note")).toContainText("WebGL жоқ");
+    await expect(page.locator(".bench-stage canvas")).toHaveCount(0);
+  }
   const stage = (name) => page.locator(".bench-stages li", { hasText: name });
 
   // 1. Болжа
@@ -26,6 +44,7 @@ test("протокол: Zn + HCl соңына дейін, Cu + HCl себебі�
   await page.getByRole("tab", { name: "Су мен құралдар" }).click();
   await page.locator(".bench-item[data-key='tool:match']").click();
   await expect(stage("Түсіндір")).toHaveAttribute("aria-current", "step");
+  if (render !== "3d") await expect(page.locator(".bench-2d-flash")).toHaveCount(1);
   await expect(page.locator(".bench-compare")).toContainText("сәйкес келмеді");
 
   // 4. Түсіндір: алдымен қате, сосын дұрыс
@@ -65,4 +84,19 @@ test("протокол: Zn + HCl соңына дейін, Cu + HCl себебі�
   await page.getByRole("button", { name: "Қайта бастау" }).click();
   await expect(page).not.toHaveURL(/#kuy=/);
   expect(errors, errors.join("\n")).toEqual([]);
+});
+}
+
+test("2D/3D ауыстырғыш: күй сақталады", async ({ page }) => {
+  await page.goto("/zerthana/zharyq");
+  await expect(page.locator(".bench-stage")).toHaveAttribute("data-mode", "3d");
+  await page.getByRole("tab", { name: "Қышқылдар" }).click();
+  await page.locator(".bench-item[data-key='HCl']").click();
+  await page.getByRole("button", { name: "2D көрініс" }).click();
+  await expect(page.locator(".bench-stage")).toHaveAttribute("data-mode", "2d");
+  await expect(page).toHaveURL(/render=2d/);
+  await expect(page.locator(".bench-2d-liquid")).toHaveCount(1);
+  await page.getByRole("button", { name: "3D көрініс" }).click();
+  await expect(page.locator(".bench-stage")).toHaveAttribute("data-mode", "3d");
+  await expect(page.locator(".bench-stage canvas")).toHaveCount(1);
 });

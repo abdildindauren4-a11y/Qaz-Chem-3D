@@ -3,7 +3,7 @@ import React from "react";
 /* Үстелдің түсіндірме бөліктері: теңдеу чипі, мөлшер парағы, бөлшектер кірістірмесі, протокол. */
 
 // Мектеп оқулығындағыдай: ондық бөлшек үтірмен (браузер тілі қандай болса да)
-export const fmt = (x, d = 3) => String(Math.round(x * 10 ** d) / 10 ** d).replace(".", ",").replace(/^-0$/, "0");
+const fmt = (x, d = 3) => String(Math.round(x * 10 ** d) / 10 ** d).replace(".", ",").replace(/^-0$/, "0");
 const PHASE = { s: "қатты", aq: "ерітінді", l: "сұйық", g: "газ" };
 
 export function EquationChips({ equations, verdicts }) {

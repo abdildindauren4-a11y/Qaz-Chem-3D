@@ -12,18 +12,41 @@
   touch-action: manipulation;
 }
 .bench-stage canvas { display: block; cursor: pointer; }
+.bench-3d-host { position: absolute; inset: 0; }
+.bench-3d-host[hidden] { display: none; }
+.bench-mode-note { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: var(--radius-pill); background-color: var(--bg-glass); color: var(--ink-muted); font-size: 0.75rem; pointer-events: none; }
 .bench-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; color: var(--ink-muted); font-size: 0.9rem; }
 .bench-2d { display: block; width: 100%; height: 100%; }
-.bench-2d g { cursor: pointer; }
+.bench-2d-tube { cursor: pointer; }
+.bench-2d-hit { fill: transparent; }
 .bench-2d-top { fill: var(--bg-surface); stroke: var(--border-strong); }
-.bench-2d-glass { fill: none; stroke: var(--ink-muted); stroke-width: 1.5; }
-.bench-2d-liquid { fill: var(--phase-liquid); opacity: 0.45; }
-.bench-2d-solid { fill: var(--ink-muted); }
+.bench-2d-glass { fill: none; stroke: var(--ink-muted); stroke-width: 1.5; stroke-linecap: round; }
+.bench-2d-liquid { fill: var(--phase-liquid); opacity: 0.35; transition: y var(--dur-med) var(--ease-out); }
+.bench-2d-meniscus { fill: none; stroke: var(--ink-secondary); stroke-width: 0.8; opacity: 0.6; }
+.bench-2d-solid { fill: var(--ink-muted); stroke: var(--ink-secondary); stroke-width: 0.5; }
 .bench-2d-ring { fill: transparent; }
-.bench-2d-bubble { fill: none; stroke: var(--ink-secondary); stroke-width: 0.8; animation: bench-rise 1.2s linear infinite; }
-@keyframes bench-rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(var(--rise)); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .bench-2d-bubble { animation: none; } }
 .bench-2d .is-selected .bench-2d-ring { fill: var(--accent-primary); }
+.bench-2d-label { fill: var(--ink-muted); font-family: var(--font-mono); font-size: 10px; }
+.bench-2d .is-selected .bench-2d-label { fill: var(--accent-primary); font-weight: 700; }
+.bench-2d-bubble { fill: none; stroke: var(--ink-secondary); stroke-width: 0.8; animation: bench-rise 1.1s linear infinite; }
+@keyframes bench-rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(var(--rise)); opacity: 0; } }
+.bench-2d-stream { fill: var(--phase-liquid); opacity: 0; animation: bench-pour 0.6s var(--ease-out) forwards; transform-box: fill-box; transform-origin: top; }
+@keyframes bench-pour { 0% { opacity: 0.7; transform: scaleY(0); } 40% { opacity: 0.7; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1); } }
+.bench-2d-drop { fill: var(--ink-muted); animation: bench-fall 0.5s var(--ease-out) forwards; }
+@keyframes bench-fall { from { transform: translateY(var(--fall)); opacity: 1; } 90% { opacity: 1; } to { transform: translateY(0); opacity: 0; } }
+.bench-2d-match { animation: bench-match 1.8s var(--ease-out) forwards; }
+.bench-2d-match.is-pop { animation-duration: 1.4s; }
+@keyframes bench-match { 0% { transform: translate(14px, -10px); opacity: 0; } 20% { transform: translate(0, 0); opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+.bench-2d-stick { stroke: var(--cat-halogen); stroke-width: 2; stroke-linecap: round; }
+.bench-2d-head { fill: var(--cat-actinide); }
+.bench-2d-flame { fill: var(--accent-amber); transform-box: fill-box; transform-origin: bottom; animation: bench-flicker 0.15s ease-in-out infinite alternate; }
+@keyframes bench-flicker { from { transform: scale(1, 1); } to { transform: scale(0.9, 1.08); } }
+.bench-2d-flash { fill: var(--accent-amber); opacity: 0; transform-box: fill-box; transform-origin: center; animation: bench-flash 1.1s ease-out forwards; }
+@keyframes bench-flash { 0%, 30% { opacity: 0; transform: scale(0.1); } 40% { opacity: 0.85; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .bench-2d-bubble, .bench-2d-flame { animation: none; }
+  .bench-2d-stream, .bench-2d-drop, .bench-2d-match, .bench-2d-flash { animation-duration: 0.01s; }
+}
 .bench-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .bench-slot, .bench-tab, .bench-item {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; padding: 8px 10px;

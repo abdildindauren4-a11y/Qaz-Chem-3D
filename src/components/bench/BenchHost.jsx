@@ -11,7 +11,6 @@ import "../../styles/bench.css";
 /* WebGL2 бар ма — three.js-ті жүктемей тексереміз (3D chunk тек керек болса жүктеледі) */
 function detectWebGL2() {
   try {
-    if (new URLSearchParams(window.location.search).get("render") === "2d") return false;
     return Boolean(window.WebGL2RenderingContext && document.createElement("canvas").getContext("webgl2"));
   } catch {
     return false;
@@ -57,8 +56,12 @@ export default function BenchHost() {
   }, []);
   const snap = useSyncExternalStore(bench.subscribe, bench.getSnapshot);
   const [category, setCategory] = useState(SHELF[0].id);
-  const [want3d] = useState(detectWebGL2);
-  const [mode, setMode] = useState(want3d ? "3d-loading" : "2d");
+  const [webgl, setWebgl] = useState(detectWebGL2);
+  // ?render=2d — 3D бар құрылғыда да 2D (әлсіз тақта, баяу компьютер)
+  const [prefer2d, setPrefer2d] = useState(() => readParam("render") === "2d");
+  const want3d = webgl && !prefer2d;
+  const [ready3d, setReady3d] = useState(false);
+  const mode = !want3d ? "2d" : ready3d ? "3d" : "3d-loading";
   const [soundOn, setSoundOn] = useState(readSoundOn);
   const [board, setBoard] = useState(() => readParam("taqta") === "1");
   const [info, setInfo] = useState("protocol");
@@ -74,17 +77,23 @@ export default function BenchHost() {
       .then(({ mountBenchScene }) => {
         if (!alive || !stageRef.current) return;
         const scene = mountBenchScene(stageRef.current, { slots: SLOTS, onSelect: (id) => bench.select(id) });
-        if (!scene) return setMode("2d");
+        if (!scene) {
+          // рендерер жасалмады (драйвер бұғатталған т.б.) — 2D-ге өтеміз
+          stageRef.current.innerHTML = "";
+          setWebgl(false);
+          return;
+        }
         sceneRef.current = scene;
         const s = bench.getSnapshot();
         scene.update(s.views, s.selected, s.fx);
-        setMode("3d");
+        setReady3d(true);
       })
-      .catch(() => alive && setMode("2d"));
+      .catch(() => alive && setWebgl(false));
     return () => {
       alive = false;
       sceneRef.current?.dispose();
       sceneRef.current = null;
+      setReady3d(false);
     };
   }, [want3d, bench]);
 
@@ -134,6 +143,16 @@ export default function BenchHost() {
   }, [snap, bench]);
   useEffect(() => () => clearTimeout(urlTimer.current), []);
 
+  const toggle2d = () => {
+    const next = !prefer2d;
+    setPrefer2d(next);
+    const q = new URLSearchParams(window.location.search);
+    if (next) q.set("render", "2d");
+    else q.delete("render");
+    const qs = q.toString();
+    replaceUrl(qs ? `?${qs}` : "", window.location.hash);
+  };
+
   const toggleBoard = () => {
     const next = !board;
     setBoard(next);
@@ -156,6 +175,11 @@ export default function BenchHost() {
           <p className="bench-sub">Пробирканы таңдап, сөреден затты басыңыз. Әр басу — бір өлшем.</p>
         </div>
         <div className="bench-actions">
+          {webgl && (
+            <button type="button" className="btn-ghost" onClick={toggle2d}>
+              {prefer2d ? "3D көрініс" : "2D көрініс"}
+            </button>
+          )}
           <button type="button" className="btn-ghost" aria-pressed={board} onClick={toggleBoard}>
             {board ? "Тақта режимі: қосулы" : "Тақта режимі"}
           </button>
@@ -181,9 +205,12 @@ export default function BenchHost() {
 
       <div className="bench-layout">
         <div className="bench-stage-wrap">
-          <div className="bench-stage" ref={stageRef} data-mode={mode}>
-            {mode === "2d" && <BenchStage2D views={snap.views} selected={snap.selected} onSelect={(id) => bench.select(id)} />}
+          <div className="bench-stage" data-mode={mode}>
+            {/* 3D кенепті React басқармайды — бөлек түйін (three.js өзі салады/алып тастайды) */}
+            <div className="bench-3d-host" ref={stageRef} hidden={mode === "2d"} />
+            {mode === "2d" && <BenchStage2D views={snap.views} selected={snap.selected} fx={snap.fx} onSelect={(id) => bench.select(id)} />}
             {mode === "3d-loading" && <p className="bench-loading">3D жүктелуде…</p>}
+            {mode === "2d" && <span className="bench-mode-note">{webgl ? "2D көрініс" : "2D көрініс: бұл құрылғыда 3D (WebGL) жоқ"}</span>}
           </div>
           <div className="bench-slots" role="radiogroup" aria-label="Ыдыс">
             {snap.views.map((v) => (
