@@ -131,15 +131,24 @@ export default function BenchHost() {
   }, [snap.busy, bench]);
 
   // Күйді URL-ге жазу: жиі емес (400 мс-та бір рет), реакция жүріп жатса да (күй әр қадамда өзгереді)
+  // Оқушы әрекеті (зат қосу, ыдыс таңдау, жауап) бірден жазылады; реакцияның уақыт қадамдары —
+  // 400 мс-та бір реттен жиі емес (күй әр қадамда өзгереді)
   const urlTimer = useRef(0);
+  const lastKey = useRef("");
   useEffect(() => {
-    if (urlTimer.current) return;
-    urlTimer.current = setTimeout(() => {
+    const write = () => {
       urlTimer.current = 0;
       const st = bench.exportState();
       const empty = !st.actions.length && !Object.keys(st.answers).length;
       replaceUrl(window.location.search, empty ? "" : boardHash(st));
-    }, 400);
+    };
+    const st = bench.journal.getState();
+    const key = `${st.actions.filter((x) => x.type !== "tick").length}|${snap.selected}|${JSON.stringify(snap.protocol.predict.answer)}|${snap.protocol.explain.answer}|${snap.fx?.seq ?? 0}`;
+    if (key !== lastKey.current) {
+      lastKey.current = key;
+      clearTimeout(urlTimer.current);
+      write();
+    } else if (!urlTimer.current) urlTimer.current = setTimeout(write, 400);
   }, [snap, bench]);
   useEffect(() => () => clearTimeout(urlTimer.current), []);
 
