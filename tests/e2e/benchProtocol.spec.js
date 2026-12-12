@@ -21,7 +21,7 @@ test(`протокол (${render}): Zn + HCl соңына дейін, Cu + HCl �
   await expect(page.locator(".bench-stage")).toHaveAttribute("data-mode", render === "3d" ? "3d" : "2d");
   if (render !== "3d") {
     await expect(page.locator(".bench-2d")).toBeVisible();
-    await expect(page.locator(".bench-mode-note")).toContainText("WebGL жоқ");
+    await expect(page.locator(".bench-mode-note")).toContainText("(WebGL) жоқ");
     await expect(page.locator(".bench-stage canvas")).toHaveCount(0);
   }
   const stage = (name) => page.locator(".bench-stages li", { hasText: name });
@@ -99,4 +99,12 @@ test("2D/3D ауыстырғыш: күй сақталады", async ({ page }) =
   await page.getByRole("button", { name: "3D көрініс" }).click();
   await expect(page.locator(".bench-stage")).toHaveAttribute("data-mode", "3d");
   await expect(page.locator(".bench-stage canvas")).toHaveCount(1);
+});
+
+test("жарық үстел: көлденең айналдыру жоқ (бет экранға сыяды)", async ({ page }) => {
+  await page.goto("/zerthana/zharyq?taqta=1");
+  await expect(page.locator(".bench-stage")).toHaveAttribute("data-mode", /3d|2d/);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(over).toBeLessThanOrEqual(1);
+  for (const b of await page.locator(".bench-actions button").all()) await expect(b).toBeInViewport();
 });

@@ -3,7 +3,7 @@
 .bench-head { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-end; justify-content: space-between; }
 .bench-title { margin: 0; font-family: var(--font-display); font-size: 1.4rem; color: var(--ink-primary); }
 .bench-sub { margin: 4px 0 0; color: var(--ink-secondary); font-size: 0.9rem; }
-.bench-actions { display: flex; gap: 8px; }
+.bench-actions { display: flex; flex-wrap: wrap; gap: 6px 8px; max-width: 100%; }
 .bench-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: var(--gap-grid); align-items: start; }
 .bench-stage-wrap { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .bench-stage {
