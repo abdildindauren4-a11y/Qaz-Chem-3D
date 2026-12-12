@@ -23,6 +23,10 @@ export default function BenchStage2D({ views, selected, onSelect }) {
             {v.solids.map((s, k) => (
               <circle key={s.id} className="bench-2d-solid" cx={x + 10 + k * 8} cy={y + TUBE_H - 8} r="4" style={s.color ? { fill: s.color } : undefined} />
             ))}
+            {v.gassing &&
+              [0, 1, 2, 3, 4].map((k) => (
+                <circle key={k} className="bench-2d-bubble" cx={x + 9 + k * 4} cy={y + TUBE_H - 10} r="2" style={{ animationDelay: `${k * 0.23}s`, "--rise": `${-Math.max(8, lh - 14)}px` }} />
+              ))}
             <rect className="bench-2d-glass" x={x} y={y} width={TUBE_W} height={TUBE_H} rx={TUBE_W / 2} />
             <rect className="bench-2d-ring" x={x - 6} y={H - 28} width={TUBE_W + 12} height="4" rx="2" />
           </g>

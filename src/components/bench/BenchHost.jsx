@@ -3,6 +3,7 @@ import { SHELF, SLOTS } from "../../lab/bench/catalog.js";
 import { createBench } from "../../lab/bench/benchStore.js";
 import { substance } from "../../lab/engine/index.js";
 import BenchStage2D from "./BenchStage2D.jsx";
+import { playFx, readSoundOn, setFizz, writeSoundOn } from "./benchSound.js";
 import "../../styles/bench.css";
 
 /* WebGL2 бар ма — three.js-ті жүктемей тексереміз (3D chunk тек керек болса жүктеледі) */
@@ -23,7 +24,9 @@ export default function BenchHost() {
   const [category, setCategory] = useState(SHELF[0].id);
   const [want3d] = useState(detectWebGL2);
   const [mode, setMode] = useState(want3d ? "3d-loading" : "2d");
+  const [soundOn, setSoundOn] = useState(readSoundOn);
   const stageRef = useRef(null);
+  const fxSeqRef = useRef(0);
   const sceneRef = useRef(null);
 
   // 3D сахна: динамикалық import — three.js осы бетке кіргенде ғана жүктеледі
@@ -37,7 +40,7 @@ export default function BenchHost() {
         if (!scene) return setMode("2d");
         sceneRef.current = scene;
         const s = bench.getSnapshot();
-        scene.update(s.views, s.selected);
+        scene.update(s.views, s.selected, s.fx);
         setMode("3d");
       })
       .catch(() => alive && setMode("2d"));
@@ -49,8 +52,25 @@ export default function BenchHost() {
   }, [want3d, bench]);
 
   useEffect(() => {
-    sceneRef.current?.update(snap.views, snap.selected);
+    sceneRef.current?.update(snap.views, snap.selected, snap.fx);
   }, [snap]);
+
+  // Дыбыс: әр жаңа эффект бір рет; көпіршік шуы газ бөлініп жатқанда
+  useEffect(() => {
+    if (snap.fx && snap.fx.seq !== fxSeqRef.current) {
+      fxSeqRef.current = snap.fx.seq;
+      if (soundOn && snap.fx.kind === "pop") {
+        // «пуф» сіріңке пробирка ауызына жеткенде естіледі (3D анимациямен бірге)
+        playFx("match");
+        setTimeout(() => playFx("pop"), 380);
+      } else if (soundOn) playFx(snap.fx.kind);
+    }
+  }, [snap.fx, soundOn]);
+  const gassingCount = snap.views.filter((v) => v.gassing).length;
+  useEffect(() => {
+    setFizz(soundOn ? gassingCount / 3 : 0);
+  }, [gassingCount, soundOn]);
+  useEffect(() => () => setFizz(0), []);
 
   // Нақты уақыт: тек үстелде бір нәрсе жүріп жатса
   useEffect(() => {
@@ -66,7 +86,7 @@ export default function BenchHost() {
 
   const sel = snap.views.find((v) => v.id === snap.selected);
   const cat = SHELF.find((c) => c.id === category);
-  const ev = snap.lastEvent;
+  const ev = snap.status;
 
   return (
     <section className="bench" aria-label="Жарық үстел">
@@ -76,6 +96,17 @@ export default function BenchHost() {
           <p className="bench-sub">Пробирканы таңдап, сөреден затты басыңыз. Әр басу — бір өлшем.</p>
         </div>
         <div className="bench-actions">
+          <button
+            type="button"
+            className="btn-ghost"
+            aria-pressed={soundOn}
+            onClick={() => {
+              writeSoundOn(!soundOn);
+              setSoundOn(!soundOn);
+            }}
+          >
+            {soundOn ? "Дыбыс: қосулы" : "Дыбыс: өшірулі"}
+          </button>
           <button type="button" className="btn-secondary" onClick={() => bench.undo()} disabled={!snap.canUndo}>
             Болдырмау
           </button>
@@ -134,7 +165,7 @@ export default function BenchHost() {
               return (
                 <button key={key} type="button" className="bench-item" data-key={key} onClick={() => bench.place(key)}>
                   <strong>{it.label}</strong>
-                  <span className="bench-item-formula">{it.tool ? "t°" : (substance(it.id)?.display ?? it.id)}</span>
+                  <span className="bench-item-formula">{it.tool === "heat" ? "t°" : it.tool === "match" ? "жалын" : (substance(it.id)?.display ?? it.id)}</span>
                   <small>{it.note}</small>
                 </button>
               );

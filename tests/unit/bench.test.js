@@ -110,3 +110,46 @@ describe("жарық үстел: күй", () => {
     expect(n).toBe(1);
   });
 });
+
+describe("жарық үстел: газ және сіріңке", () => {
+  it("Zn + HCl → H₂ пробиркада жиналады → сіріңке «пуф»", () => {
+    const b = createBench();
+    b.place("HCl");
+    b.place("Zn");
+    expect(b.getSnapshot().fx.kind).toBe("drop");
+    run(b, 3);
+    expect(b.getSnapshot().gas.t1.H2).toBeGreaterThan(2e-5);
+    expect(b.place("tool:match")).toBe(true);
+    const s = b.getSnapshot();
+    expect(s.fx.kind).toBe("pop");
+    expect(s.status.text_kk).toContain("Пуф");
+    expect(s.gas.t1.H2).toBe(0);
+  });
+
+  it("Cu + HCl: газ жоқ → сіріңке жай жанады", () => {
+    const b = createBench();
+    b.place("HCl");
+    expect(b.getSnapshot().fx.kind).toBe("pour");
+    b.place("Cu");
+    run(b, 3);
+    expect(b.place("tool:match")).toBe(false);
+    expect(b.getSnapshot().fx.kind).toBe("match");
+    expect(b.getSnapshot().status.text_kk).toContain("жанатын газ жиналмаған");
+  });
+
+  it("газ уақыт өте ұшып кетеді; жаңа оқиға үстел хабарын ығыстырады", () => {
+    const b = createBench();
+    b.place("HCl");
+    b.place("Zn");
+    run(b, 2);
+    b.place("tool:match");
+    b.select("t2");
+    b.place("H2O");
+    expect(b.getSnapshot().status.text_kk).toContain("H₂O қосылды");
+    const h0 = () => b.getSnapshot().gas.t1.H2 ?? 0;
+    run(b, 200);
+    const left = h0();
+    for (let i = 0; i < 300; i++) b.advance(1);
+    expect(h0()).toBeLessThanOrEqual(left);
+  });
+});

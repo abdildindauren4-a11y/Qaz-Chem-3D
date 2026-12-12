@@ -20,6 +20,9 @@
 .bench-2d-liquid { fill: var(--phase-liquid); opacity: 0.45; }
 .bench-2d-solid { fill: var(--ink-muted); }
 .bench-2d-ring { fill: transparent; }
+.bench-2d-bubble { fill: none; stroke: var(--ink-secondary); stroke-width: 0.8; animation: bench-rise 1.2s linear infinite; }
+@keyframes bench-rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(var(--rise)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bench-2d-bubble { animation: none; } }
 .bench-2d .is-selected .bench-2d-ring { fill: var(--accent-primary); }
 .bench-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .bench-slot, .bench-tab, .bench-item {

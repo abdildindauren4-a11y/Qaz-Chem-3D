@@ -40,6 +40,7 @@ export const SHELF = [
     items: [
       { id: "H2O", label: "Су", note: "2 мл", dose: { mL: 2 } },
       { tool: "heat", label: "Спиртовка", note: "80 °C-қа дейін" },
+      { tool: "match", label: "Сіріңке", note: "ауызына жақындату" },
     ],
   },
 ];
