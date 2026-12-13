@@ -84,13 +84,13 @@ export default function ReferenceAndCalculatorsPage({
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "18px" }}>
-        <h1 style={{ fontSize: "1.45rem" }}>Кесте & Есептегіш</h1>
+        <h1 style={{ fontSize: "1.45rem" }}>Есептер мен анықтамалық</h1>
 
         <div className="underline-tabs" role="tablist" aria-label="Анықтамалық бөлімдер" style={{ marginTop: 0 }}>
           {[
-            { id: "calculators", label: "Химиялық калькуляторлар (4)" },
+            { id: "calculators", label: "Калькуляторлар" },
             { id: "solubility", label: "Ерігіштік кестесі (24×18)" },
-            { id: "electrochem", label: "Кернеу қатары & Индикаторлар" },
+            { id: "electrochem", label: "Кернеу қатары және индикаторлар" },
             { id: "diagrams", label: "Ғылыми схемалар" },
           ].map((tb) => (
             <button
@@ -109,7 +109,7 @@ export default function ReferenceAndCalculatorsPage({
 
       {/* SUBTAB 1: 4 Quantitative Chemistry Calculators */}
       {subTab === "calculators" && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: "16px" }}>
+        <div className="calc-grid">
           {/* 1. Molar Mass & Elemental Mass Fraction */}
           <section className="surface-panel">
             <h2 style={{ fontSize: "1.12rem" }}>1. Молярлық масса және Элементтік үлес (%)</h2>
@@ -484,7 +484,7 @@ export default function ReferenceAndCalculatorsPage({
 
       {/* SUBTAB 3: Beketov Electrochemical Series & Acid-Base Indicators */}
       {subTab === "electrochem" && (
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.35fr) minmax(0, 1fr)", gap: "16px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(420px, 100%), 1fr))", gap: "16px" }}>
           <section className="surface-panel">
             <h2 style={{ fontSize: "1.15rem", marginBottom: "10px" }}>
               Металдардың стандартты электродтық потенциалдар қатары (Н.Н. Бекетов қатары, 298 K)

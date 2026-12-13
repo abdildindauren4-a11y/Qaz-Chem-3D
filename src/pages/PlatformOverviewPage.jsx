@@ -1,145 +1,47 @@
 import React from "react";
-import {
-  ArrowRight,
-  Atom,
-  BookOpenCheck,
-  Calculator,
-  FlaskConical,
-  Gamepad2,
-  Layers,
-  Orbit,
-} from "lucide-react";
-import LabRoom3DStage from "../components/three/LabRoom3DStage.jsx";
+import {ArrowRight, ArrowUpRight, FlaskConical, Box, Trophy, CheckCircle2} from "lucide-react";
+import MoleculeSpotlight from "../components/MoleculeSpotlight.jsx";
 
-export default function PlatformOverviewPage({
-  onNavigate,
-  onOpenGrade,
-  gradePathways = [],
-}) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
-      {/* Clean Minimalist Hero + Live 3D Preview */}
-      <section className="hero-split-grid">
-        <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "center" }}>
-          <h1 style={{ fontSize: "clamp(1.9rem, 3vw, 2.55rem)", lineHeight: 1.15 }}>
-            Интерактивті 3D Химия Платформасы
-          </h1>
-
-          <p style={{ fontSize: "0.98rem", maxWidth: "46ch", color: "var(--ink-secondary)" }}>
-            Шынайы 3D құралдармен тәжірибе жасаңыз, молекулаларды 3D кеңістікте құрастырыңыз және 7–11 сынып сабақтарын ашыңыз.
-          </p>
-
-          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "4px" }}>
-            <button type="button" className="btn-primary" onClick={() => onNavigate("lab", "workbench")}>
-              <FlaskConical size={17} />
-              3D Конструктор
-            </button>
-            <button type="button" className="btn-secondary" onClick={() => onNavigate("lab", "beaker")}>
-              <FlaskConical size={17} />
-              BEAKER 3D
-            </button>
-            <button type="button" className="btn-secondary" onClick={() => onNavigate("molecules")}>
-              <Orbit size={17} />
-              3D Молекулалар
-            </button>
-            <button type="button" className="btn-secondary" onClick={() => onNavigate("lab", "room")}>
-              <Layers size={17} />
-              3D Зал
-            </button>
-          </div>
+const tools=[
+  ["table","periodic","Периодтық кесте","118 элементтің қасиеттері"],
+  ["books","curriculum","Сабақтар","7–11-сынып бағдарламасы"],
+  ["game","games","Ойындар","Сыныппен бірге ойна"],
+  ["calc","reference","Есептер","Калькуляторлар мен кестелер"]
+];
+const grades=["Заттар мен қоспалар","Атом және байланыс","Химиялық реакциялар","Термодинамика","Органикалық химия"];
+export default function PlatformOverviewPage({progress}){
+  return <div className="study-width dashboard">
+    <section className="welcome">
+      <div className="welcome-text">
+        <h1>Химияны<br/><span>3D-де</span> зертте</h1>
+        <p>Молекулаларды айналдырып қара, тәжірибе жаса және химиялық реакцияларды өз көзіңмен көр.</p>
+        <div className="welcome-actions">
+          <a href="#lab"><FlaskConical size={20}/>Зертханаға кіру</a>
+          <a href="#molecules"><Box size={20}/>Молекулалар</a>
         </div>
-
-        <div>
-          <LabRoom3DStage
-            activeStation="overview"
-            onSelectStation={() => onNavigate("lab", "room")}
-            labVisualState={{
-              reactionColor: "#10b981",
-              titrationColor: "#f472b6",
-              flameColor: "#38bdf8",
-            }}
-            showLabels={false}
-            compactHud={true}
-          />
-        </div>
-      </section>
-
-      {/* Clean 4-Card Section Grid */}
-      <section className="clean-overview-4grid">
-        <button type="button" className="interactive-card clean-nav-card" onClick={() => onNavigate("curriculum")}>
-          <div className="clean-card-icon teal"><BookOpenCheck size={20} /></div>
-          <div>
-            <h3>Сабақтар 7–11</h3>
-            <p>Презентациялар, ҚМЖ және ҰБТ есептері</p>
-          </div>
-          <ArrowRight size={16} />
-        </button>
-
-        <button type="button" className="interactive-card clean-nav-card" onClick={() => onNavigate("periodic")}>
-          <div className="clean-card-icon blue"><Atom size={20} /></div>
-          <div>
-            <h3>Менделеев кестесі</h3>
-            <p>118 элемент, 3D атом және орбитальдар</p>
-          </div>
-          <ArrowRight size={16} />
-        </button>
-
-        <button type="button" className="interactive-card clean-nav-card" onClick={() => onNavigate("games")}>
-          <div className="clean-card-icon amber"><Gamepad2 size={20} /></div>
-          <div>
-            <h3>Тақта ойындары</h3>
-            <p>Kahoot, Алтын ұяшық, Арқан тартыс</p>
-          </div>
-          <ArrowRight size={16} />
-        </button>
-
-        <button type="button" className="interactive-card clean-nav-card" onClick={() => onNavigate("reference")}>
-          <div className="clean-card-icon emerald"><Calculator size={20} /></div>
-          <div>
-            <h3>Кесте & Есептегіш</h3>
-            <p>Ерігіштік кестесі мен 4 калькулятор</p>
-          </div>
-          <ArrowRight size={16} />
-        </button>
-      </section>
-
-      {/* Compact 7–11 Grade Strip */}
-      {gradePathways.length > 0 && (
-        <section>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-            <h2 style={{ fontSize: "1.18rem" }}>Сыныптар (7–11)</h2>
-            <button type="button" className="btn-ghost" onClick={() => onNavigate("curriculum")}>
-              Барлығы <ArrowRight size={15} />
-            </button>
-          </div>
-
-          <div className="grades-5-grid">
-            {gradePathways.map((gp) => (
-              <button
-                key={gp.grade}
-                type="button"
-                className="interactive-card"
-                style={{ padding: 0, display: "flex", flexDirection: "column" }}
-                onClick={() => (onOpenGrade ? onOpenGrade(gp.grade) : onNavigate("curriculum"))}
-              >
-                <img
-                  src={gp.banner}
-                  alt={gp.title_kk}
-                  style={{ width: "100%", height: "104px", objectFit: "cover", display: "block" }}
-                />
-                <div style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: "4px" }}>
-                  <span className={`tag-badge ${gp.accent}`} style={{ alignSelf: "flex-start" }}>
-                    {gp.grade}-сынып
-                  </span>
-                  <h3 style={{ fontSize: "0.94rem", lineHeight: 1.3 }}>
-                    {gp.title_kk.split(":")[1]?.trim() || gp.title_kk}
-                  </h3>
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-    </div>
-  );
+      </div>
+      <MoleculeSpotlight/>
+    </section>
+    <section aria-labelledby="tools-title">
+      <div className="dashboard-line"><h2 id="tools-title">Оқу құралдары</h2>
+        <a href="#curriculum/quiz"><Trophy size={17}/>ҰБТ-ға дайындық<ArrowRight size={17}/></a>
+      </div>
+      <div className="tools-grid">{tools.map(([image,to,name,caption])=>
+        <a href={"#"+to} key={to} className={"tool-link tool-"+image}>
+          <img src={"/study/"+image+".webp"} alt="" width="132" height="116"/>
+          <ArrowUpRight className="tool-arrow" size={20}/>
+          <h3>{name}</h3><p>{caption}</p>
+        </a>
+      )}</div>
+    </section>
+    <section aria-labelledby="grades-title">
+      <div className="dashboard-line"><h2 id="grades-title">Сыныбыңды таңда</h2>
+        {progress.completedLessons.length>0&&<span><CheckCircle2 size={17}/>Аяқталған сабақтар · {progress.completedLessons.length}</span>}
+      </div>
+      <div className="grade-links">{grades.map((g,i)=>
+        <a key={g} href={"#curriculum/"+(i+7)}><b>{i+7}-сынып</b><ArrowRight size={17}/><p>{g}</p></a>
+      )}</div>
+    </section>
+    <footer className="study-foot"><b>QazChem 3D</b><a href="#lab/room">Зертхана залы</a><a href="#lab/beaker">BEAKER 3D</a></footer>
+  </div>;
 }

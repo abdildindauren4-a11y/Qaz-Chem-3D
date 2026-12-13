@@ -63,7 +63,7 @@ const STORAGE_KEY = "qazchem_v3_progress";
 export function loadProgressState() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { xp: 120, completedLessons: ["les_7_01"], gamesPlayed: 0 };
+    if (!raw) return { xp: 0, completedLessons: [], gamesPlayed: 0 };
     const parsed = JSON.parse(raw);
     return {
       xp: Number(parsed.xp) || 0,
@@ -71,7 +71,7 @@ export function loadProgressState() {
       gamesPlayed: Number(parsed.gamesPlayed) || 0,
     };
   } catch {
-    return { xp: 120, completedLessons: ["les_7_01"], gamesPlayed: 0 };
+    return { xp: 0, completedLessons: [], gamesPlayed: 0 };
   }
 }
 

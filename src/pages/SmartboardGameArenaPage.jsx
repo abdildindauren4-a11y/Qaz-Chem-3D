@@ -33,8 +33,8 @@ const INITIAL_TEAMS = [
 const GAME_CATALOG = [
   {
     id: "kahoot",
-    label: "ChemKahoot! Блиц",
-    badge: "Жылдамдық & Серия",
+    label: "Жедел викторина",
+    badge: "Жылдам жауап",
     desc: "Уақытпен жарысып 4 түсті геометриялық батырманың бірін таңдау. Жылдам жауапқа көбірек ұпай беріледі.",
     color: "#e11d48",
     bgSoft: "rgba(225, 29, 72, 0.10)",
@@ -42,8 +42,8 @@ const GAME_CATALOG = [
   },
   {
     id: "jeopardy",
-    label: "Алтын Ұяшық (Jeopardy)",
-    badge: "2–4 Команда",
+    label: "Алтын ұяшық",
+    badge: "2–4 команда",
     desc: "5 тақырыптық баған мен 100–400 ұпайлық ұяшықтар. Ішінде «×2 Еселеу» және «Ұпай тартып алу» бонустары бар.",
     color: "#2563eb",
     bgSoft: "rgba(37, 99, 235, 0.10)",
@@ -51,8 +51,8 @@ const GAME_CATALOG = [
   },
   {
     id: "tug",
-    label: "Арқан Тартыс (2 Топ)",
-    badge: "Тақтада 2 Оқушы",
+    label: "Арқан тартыс",
+    badge: "2 ойыншы",
     desc: "Тақтаның екі жағына шыққан екі оқушы бір уақытта есеп шешіп, арқанды өз тобына қарай тартады.",
     color: "#d97706",
     bgSoft: "rgba(217, 119, 6, 0.12)",
@@ -60,7 +60,7 @@ const GAME_CATALOG = [
   },
   {
     id: "memory",
-    label: "Жұбын Тап (Wordwall)",
+    label: "Жұбын тап",
     badge: "Сәйкестендіру",
     desc: "Химиялық формулалар мен олардың атауын немесе қасиетін жылдам сәйкестендіру және жад карталарын ашу.",
     color: "#059669",
@@ -69,8 +69,8 @@ const GAME_CATALOG = [
   },
   {
     id: "millionaire",
-    label: "Химия Миллионері",
-    badge: "10 Деңгей + 3 Көмек",
+    label: "Химия миллионері",
+    badge: "10 деңгей · 3 көмек",
     desc: "500-ден 1 000 000 ұпайға дейінгі білім сатысы. «50:50», «Зертханашы кеңесі» және «Сынып дауысы» көмектері бар.",
     color: "#0d9488",
     bgSoft: "rgba(13, 148, 136, 0.11)",
@@ -214,7 +214,7 @@ export default function SmartboardGameArenaPage({
             3. ОЙЫН ФОРМАТЫН ТАҢДАП ІСКЕ ҚОСЫҢЫЗ
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "18px" }}>
+          <div className="games-grid">
             {GAME_CATALOG.map((gm) => {
               const Icon = gm.icon;
               return (

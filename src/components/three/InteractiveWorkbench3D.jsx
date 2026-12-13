@@ -241,7 +241,7 @@ export default function InteractiveWorkbench3D({
   const [doseScale, setDoseScale] = useState(1.0);
   const [heaterSliderC, setHeaterSliderC] = useState(22);
 
-  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [drawerOpen, setDrawerOpen] = useState(() => window.innerWidth >= 1100);
   const [railTab, setRailTab] = useState("vessels"); // "vessels" | "solids" | "liquids" | "presets"
   const [search, setSearch] = useState("");
   const [showMicroIons, setShowMicroIons] = useState(false);
@@ -1573,6 +1573,8 @@ export default function InteractiveWorkbench3D({
       const nw = container.clientWidth || 1080;
       const nh = container.clientHeight || 680;
       camera.aspect = nw / nh;
+      // Keep both the stand and bottles inside a portrait screen.
+      camera.fov = THREE.MathUtils.clamp(2 * Math.atan(0.292 / camera.aspect) * 180 / Math.PI, 25, 78);
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
     });
@@ -1961,7 +1963,7 @@ export default function InteractiveWorkbench3D({
             className={studioMode === "nobook" ? "is-active" : ""}
             onClick={() => switchStudioMode("nobook")}
           >
-            <FlaskConical size={14} /> 3D Конструктор
+            <FlaskConical size={14} /> Құрастыру
           </button>
           <button
             type="button"
@@ -1972,7 +1974,7 @@ export default function InteractiveWorkbench3D({
           </button>
           {onSwitchToFullRoom && (
             <button type="button" onClick={onSwitchToFullRoom}>
-              <Layers size={14} /> 3D Зал
+              <Layers size={14} /> 3D зал
             </button>
           )}
         </div>
@@ -2240,9 +2242,10 @@ export default function InteractiveWorkbench3D({
           {/* Right Collapsible NOBOOK Vertical-Rail + 2-Column Glass Grid Drawer (exact v2_06s & v3_06s!) */}
           <button
             type="button"
-            className="wb3d-drawer-toggle"
+            className={"wb3d-drawer-toggle" + (drawerOpen ? " expanded" : "")}
+            aria-expanded={drawerOpen}
             onClick={() => setDrawerOpen((v) => !v)}
-            aria-label="Шкаф"
+            aria-label={drawerOpen ? "Құралдарды жабу" : "Құралдарды ашу"}
           >
             {drawerOpen ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}
           </button>
@@ -2366,6 +2369,7 @@ export default function InteractiveWorkbench3D({
         <button
           type="button"
           className="wb3d-ctrl-pill"
+          aria-label={muted ? "Дыбысты қосу" : "Дыбысты өшіру"}
           onClick={() => setMuted((m) => !m)}
         >
           {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
@@ -2373,6 +2377,7 @@ export default function InteractiveWorkbench3D({
         <button
           type="button"
           className="wb3d-ctrl-pill"
+          aria-label="Бастапқы күйге қайтару"
           onClick={() => resetReactor({ H2O: 8.0 })}
         >
           <RotateCcw size={14} />
@@ -2387,7 +2392,8 @@ export default function InteractiveWorkbench3D({
           <button
             type="button"
             className="bk3d-pink-reset"
-            onClick={() => resetReactor({ H2O: 8.0 })}
+            aria-label="Бастапқы күйге қайтару"
+          onClick={() => resetReactor({ H2O: 8.0 })}
             aria-label="Жаңа стақан"
           >
             <RotateCcw size={34} />

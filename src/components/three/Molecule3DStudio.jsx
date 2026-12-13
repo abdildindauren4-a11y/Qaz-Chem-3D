@@ -5,7 +5,6 @@ import gsap from "gsap";
 import {
   CheckCircle2,
   ChevronRight,
-  Eye,
   Hammer,
   HelpCircle,
   Library,
@@ -204,7 +203,7 @@ function buildCustomMoleculeWithHydrogens(heavyAtoms, heavyBonds) {
   });
 }
 
-export default function Molecule3DStudio({ molecules = [] }) {
+export default function Molecule3DStudio({ molecules = [], initialId }) {
   // Merge extra StudyFetch organic stereoisomers at the top so students immediately discover them!
   const enrichedCatalog = useMemo(() => {
     const existingIds = new Set(molecules.map((m) => m.id));
@@ -217,7 +216,7 @@ export default function Molecule3DStudio({ molecules = [] }) {
 
   const [leftTab, setLeftTab] = useState("library"); // "library" | "build"
   const [search, setSearch] = useState("");
-  const [selectedId, setSelectedId] = useState(enrichedCatalog[0]?.id || "");
+  const [selectedId, setSelectedId] = useState(enrichedCatalog.find(m => m.id === initialId)?.id || enrichedCatalog[0]?.id || "");
   const [renderStyle, setRenderStyle] = useState("ball_stick"); // "ball_stick" | "spacefill" | "electrostatic"
   const [showHydrogens, setShowHydrogens] = useState(true);
   const [showAtomBadges, setShowAtomBadges] = useState(true);
@@ -227,7 +226,7 @@ export default function Molecule3DStudio({ molecules = [] }) {
 
   // Mastery tracking (EXPLORED | MASTERED | REVIEW)
   const [masteryMap, setMasteryMap] = useState(() => ({
-    [enrichedCatalog[0]?.id]: "explored",
+    [selectedId]: "explored",
   }));
 
   // Step-by-step IUPAC Naming Walkthrough state
@@ -810,6 +809,7 @@ export default function Molecule3DStudio({ molecules = [] }) {
       </aside>
 
       {/* 2. CENTER 3D VIEWPORT WITH 2D SKELETAL OVERLAY & BOTTOM PILL CONTROLS */}
+      <div className="mobile-molecule"><strong>{activeMol.name_kk}</strong> <span className="chem-mono">{activeMol.formula}</span></div>
       <section className={`sf-center-stage ${studioLightBg ? "is-light" : "is-dark"}`}>
         {/* Floating Top-Left 2D Skeletal Formula Card (video_1!) */}
         <SkeletalFormula2D

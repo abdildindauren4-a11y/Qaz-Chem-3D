@@ -1,3 +1,4 @@
+import {elementPhase} from "../../engines/elementPhase.js";
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { createSafeRenderer } from "./safeRenderer.js";
@@ -69,17 +70,12 @@ export default function Element3DStageV2({ element, temperatureK = 298 }) {
   const [viewMode, setViewMode] = useState("specimen");
   const [showMillerPlane, setShowMillerPlane] = useState(false);
 
-  const meltK = element?.melt ?? 900;
-  const boilK = element?.boil ?? 2200;
-  let activePhase = "Қатты";
-  if (temperatureK >= 4800) activePhase = "Плазма";
-  else if (boilK && temperatureK >= boilK) activePhase = "Газ";
-  else if (meltK && temperatureK >= meltK) activePhase = "Сұйық";
-  else if (!meltK && element?.phase === "Gas" && temperatureK > 30) activePhase = "Газ";
+  const meltK = element?.melt;
+  const activePhase = elementPhase(element,temperatureK).name;
 
   useEffect(() => {
     const container = mountRef.current;
-    if (!container || !element) return undefined;
+    if (!container || !element || (viewMode==="specimen" && activePhase==="Дерек жеткіліксіз")) return undefined;
 
     const width = container.clientWidth || 560;
     const height = container.clientHeight || 420;
@@ -197,7 +193,7 @@ export default function Element3DStageV2({ element, temperatureK = 298 }) {
           liq.rotation.z = Math.sin(t * 2.1) * 0.04;
         });
       } else {
-        // Gas / Plasma discharge glass vial + kinetic gas atoms
+        // Gas glass vial + kinetic gas atoms
         const tubeGeo = new THREE.CapsuleGeometry(0.75, 1.5, 16, 36);
         const tubeMat = new THREE.MeshPhysicalMaterial({
           color: 0xe2e8f0,
@@ -208,12 +204,11 @@ export default function Element3DStageV2({ element, temperatureK = 298 }) {
         root.add(new THREE.Mesh(tubeGeo, tubeMat));
 
         const coreGlowGeo = new THREE.CapsuleGeometry(0.42, 1.28, 12, 24);
-        const isPlasma = activePhase === "Плазма";
         const glowColor = new THREE.Color(element.flame_color || element.specimen_color || "#38bdf8");
         const coreMat = new THREE.MeshBasicMaterial({
           color: glowColor,
           transparent: true,
-          opacity: isPlasma ? 0.68 : 0.28,
+          opacity: 0.28,
         });
         const coreMesh = new THREE.Mesh(coreGlowGeo, coreMat);
         root.add(coreMesh);
@@ -233,7 +228,7 @@ export default function Element3DStageV2({ element, temperatureK = 298 }) {
         pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
         const pMat = new THREE.PointsMaterial({
           color: glowColor,
-          size: isPlasma ? 0.095 : 0.065,
+          size: 0.065,
           transparent: true,
           opacity: 0.92,
         });
@@ -242,9 +237,9 @@ export default function Element3DStageV2({ element, temperatureK = 298 }) {
 
         dynamicUpdaters.push((t) => {
           root.rotation.y = t * 0.25;
-          coreMat.opacity = (isPlasma ? 0.58 : 0.22) + Math.sin(t * 6.0) * 0.08;
+          coreMat.opacity = (0.22) + Math.sin(t * 6.0) * 0.08;
           const arr = pGeo.attributes.position.array;
-          const speedMult = isPlasma ? 2.2 : 1.0;
+          const speedMult = 1.0;
           for (let i = 0; i < pCount; i++) {
             arr[i * 3] += pVel[i * 3] * speedMult;
             arr[i * 3 + 1] += pVel[i * 3 + 1] * speedMult;
@@ -455,7 +450,13 @@ export default function Element3DStageV2({ element, temperatureK = 298 }) {
       resizeObserver.disconnect();
       cancelAnimationFrame(rafId);
       controls.dispose();
+      scene.traverse(object=>{
+        object.geometry?.dispose();
+        const materials=Array.isArray(object.material)?object.material:[object.material];
+        for (const material of materials){material?.map?.dispose();material?.dispose();}
+      });
       renderer.dispose();
+      renderer.domElement.remove();
     };
   }, [element, viewMode, activePhase, temperatureK, meltK, showMillerPlane]);
 
@@ -490,7 +491,9 @@ export default function Element3DStageV2({ element, temperatureK = 298 }) {
           </span>
         </div>
 
-        <div ref={mountRef} style={{ width: "100%", height: "100%" }} />
+        {activePhase==="Дерек жеткіліксіз" && viewMode==="specimen" ?
+          <p className="phase-note">Бұл температурадағы күйі белгісіз. Атом моделін басқа қойындыдан көре аласың.</p> :
+          <div ref={mountRef} style={{ width: "100%", height: "100%" }} />}
 
         <div className="stage-hud-bottom">
           <span className="tag-badge">

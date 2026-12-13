@@ -23,8 +23,8 @@ export default class AppErrorBoundary extends React.Component {
       <div className="surface-panel" role="alert" style={{ maxWidth: "640px", margin: "40px auto", textAlign: "center" }}>
         <h2 style={{ fontSize: "1.3rem" }}>Бұл бөлім осы браузерде ашылмады</h2>
         <p style={{ marginTop: "8px" }}>
-          Браузерді (Chrome, Edge, Firefox, Safari) немесе Android System WebView-ті жаңартып көріңіз. Басқа бөлімдерді бүйір
-          панельден аша беруге болады.
+          Браузерді (Chrome, Edge, Firefox, Safari) немесе Android System WebView-ті жаңартып көріңіз. Басқа бөлімдерді жоғарғы
+          мәзірден аша беруге болады.
         </p>
         <p className="chem-mono" style={{ marginTop: "10px", fontSize: "0.75rem", color: "var(--ink-muted)", wordBreak: "break-all" }}>
           {String(error?.message || error)}

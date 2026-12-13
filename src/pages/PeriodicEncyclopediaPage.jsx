@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import {elementPhase} from "../engines/elementPhase.js";
+import React, { useEffect, useMemo, useState } from "react";
 import Element3DStageV2 from "../components/three/Element3DStageV2.jsx";
 import LottieBadge from "../components/common/LottieBadge.jsx";
 
@@ -77,12 +78,13 @@ function renderOrbitalBoxes(subshell) {
 }
 
 export default function PeriodicEncyclopediaPage({
+  initialNumber,
   elements = [],
   isotopesByZ = {},
   spectraByZ = {},
   literatureSources = [],
 }) {
-  const [selectedZ, setSelectedZ] = useState(79); // Gold (Au) default showcase or any element
+  const [selectedZ, setSelectedZ] = useState(elements.some(el => el.number === initialNumber) ? initialNumber : 79);
   const [searchQuery, setSearchQuery] = useState("");
   const [blockFilter, setBlockFilter] = useState("all");
   const [tableLayout, setTableLayout] = useState("18"); // "18" | "32"
@@ -128,6 +130,12 @@ export default function PeriodicEncyclopediaPage({
     return set;
   }, [elements, searchQuery, blockFilter]);
 
+  useEffect(() => {
+    const wrap = document.querySelector(".pt-scroll-wrap");
+    const tile = wrap?.querySelector(".el-tile.is-selected");
+    if (tile && (initialNumber || selectedZ !== 79)) wrap.scrollLeft = tile.offsetLeft - wrap.clientWidth / 2 + tile.offsetWidth / 2;
+  }, [tableLayout, selectedZ, initialNumber]);
+
   const elementIsotopes = isotopesByZ[selectedElement?.number] || [];
   const elementSpectra = spectraByZ[selectedElement?.number] || [];
   const citedRefs = useMemo(() => {
@@ -137,16 +145,6 @@ export default function PeriodicEncyclopediaPage({
     return matched.length > 0 ? matched : literatureSources.slice(0, 6);
   }, [selectedElement, literatureSources]);
 
-  const computePhaseAtT = (el) => {
-    if (temperatureK >= 4800) return { code: "Пл", color: "var(--phase-plasma)" };
-    const m = el.melt;
-    const b = el.boil;
-    if (b && temperatureK >= b) return { code: "Г", color: "var(--phase-gas)" };
-    if (m && temperatureK >= m) return { code: "С", color: "var(--phase-liquid)" };
-    if (!m && el.phase === "Gas" && temperatureK > 25) return { code: "Г", color: "var(--phase-gas)" };
-    return { code: "Қ", color: "var(--phase-solid)" };
-  };
-
   if (!selectedElement) return null;
 
   return (
@@ -155,7 +153,7 @@ export default function PeriodicEncyclopediaPage({
       <header className="section-mast">
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
           <LottieBadge src="/lottie/orbital_spin.json" size={34} />
-          <h1 style={{ fontSize: "1.45rem" }}>Менделеев кестесі (118)</h1>
+          <h1 style={{ fontSize: "1.45rem" }}>Периодтық кесте</h1>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
           <div className="seg-track" role="group" aria-label="Кесте пішімі">
@@ -241,7 +239,7 @@ export default function PeriodicEncyclopediaPage({
               type="range"
               min="4"
               max="5500"
-              step="10"
+              step="1"
               className="range-slider"
               value={temperatureK}
               onChange={(e) => setTemperatureK(Number(e.target.value))}
@@ -263,13 +261,25 @@ export default function PeriodicEncyclopediaPage({
         )}
 
         {/* Periodic Table Grid (18-col or 32-col) */}
-        <div className="pt-scroll-wrap">
+        <div className="pt-focus">
+          <button onClick={()=>document.getElementById("element-details").scrollIntoView({block:"start"})}>
+            <strong>{selectedElement.number} · {selectedElement.symbol}</strong> {selectedElement.name_kk} ↓
+          </button>
+          <small>Қ — қатты · С — сұйық · Г — газ · Сызықша — дерек жеткіліксіз</small>
+        </div>
+        {(searchQuery.trim() || blockFilter!=="all") && <div className="pt-results">
+          <span role="status">{matchedSet.size ? "Табылды · "+matchedSet.size : "Элемент табылмады"}</span>
+          {elements.filter(e=>matchedSet.has(e.number)).map(e=>
+            <button key={e.symbol} onClick={()=>setSelectedZ(e.number)}>{e.symbol} · {e.name_kk}</button>
+          )}
+        </div>}
+        <div className="pt-scroll-wrap" tabIndex={0} aria-label="Периодтық кесте">
           <div className={tableLayout === "32" ? "pt-grid-32" : "pt-grid-18"}>
             {elements.map((el) => {
               const isSelected = el.number === selectedElement.number;
               const isMatched = matchedSet.has(el.number);
               const catStyle = getCategoryStyle(el.category);
-              const phaseInfo = computePhaseAtT(el);
+              const phaseInfo = elementPhase(el, temperatureK);
               const pos =
                 tableLayout === "32"
                   ? getWide32Coords(el)
@@ -322,7 +332,7 @@ export default function PeriodicEncyclopediaPage({
       </section>
 
       {/* Deep Scientific Monograph Workbench for Selected Element */}
-      <div className="encyclopedia-split">
+      <div className="encyclopedia-split" id="element-details">
         {/* Left Column: 3D Specimen / Orbital / Crystal / Bohr + Quick Summary */}
         <div className="surface-panel">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", flexWrap: "wrap", marginBottom: "12px" }}>

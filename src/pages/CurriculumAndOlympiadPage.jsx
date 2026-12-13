@@ -26,6 +26,7 @@ export default function CurriculumAndOlympiadPage({
   gradePathways = [],
   quizBank = [],
   literatureSources = [],
+  initialLesson = "",
   initialGrade = "8",
   initialTab = "curriculum",
   completedLessons = [],
@@ -37,7 +38,7 @@ export default function CurriculumAndOlympiadPage({
   const [activeTab, setActiveTab] = useState(initialTab || "curriculum");
   const [selectedGrade, setSelectedGrade] = useState(startGrade);
   const [lessonViewMode, setLessonViewMode] = useState("slides");
-  const [selectedModuleId, setSelectedModuleId] = useState("");
+  const [selectedModuleId, setSelectedModuleId] = useState(initialLesson);
 
   // UNT / Olympiad Quiz State
   const [quizDifficulty, setQuizDifficulty] = useState("all");
@@ -104,7 +105,7 @@ export default function CurriculumAndOlympiadPage({
     <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
       {/* Clean Page Header + Borderless Underline Tabs */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
-        <h1 style={{ fontSize: "1.45rem" }}>Сабақтар 7–11</h1>
+        <h1 style={{ fontSize: "1.45rem" }}>7–11-сынып сабақтары</h1>
 
         <div className="underline-tabs" role="tablist" style={{ marginTop: 0 }}>
           <button
@@ -115,7 +116,7 @@ export default function CurriculumAndOlympiadPage({
             onClick={() => setActiveTab("curriculum")}
           >
             <BookOpen size={17} />
-            Оқу курстары мен ҚМЖ ({curriculumModules.length})
+            Сабақтар мен ҚМЖ ({curriculumModules.length})
           </button>
           <button
             type="button"
@@ -125,7 +126,7 @@ export default function CurriculumAndOlympiadPage({
             onClick={() => setActiveTab("unt_quiz")}
           >
             <Trophy size={17} />
-            ҰБТ & Олимпиада тренажері ({quizBank.length})
+            ҰБТ және олимпиада ({quizBank.length})
           </button>
           <button
             type="button"
@@ -135,7 +136,7 @@ export default function CurriculumAndOlympiadPage({
             onClick={() => setActiveTab("sources")}
           >
             <Library size={17} />
-            Ғылыми дереккөздер ({literatureSources.length})
+            Дереккөздер ({literatureSources.length})
           </button>
         </div>
       </div>
@@ -180,6 +181,13 @@ export default function CurriculumAndOlympiadPage({
             )}
           </div>
 
+          <label className="mobile-syllabus">Сабақ тақырыбы
+            <select className="select-field" value={activeModule?.id || ""} onChange={event=>setSelectedModuleId(event.target.value)}>
+              {groupedByQuarter.map(q=><optgroup label={q.label} key={q.quarter}>
+                {q.items.map(l=><option key={l.id} value={l.id}>{completedLessons.includes(l.id)?"✓ ":""}{l.title_kk}</option>)}
+              </optgroup>)}
+            </select>
+          </label>
           <div className="course-studio-grid">
             {/* LEFT SIDEBAR: Clean Quarter-Grouped Syllabus Tree */}
             <aside className="surface-panel" style={{ padding: 0, overflow: "hidden" }}>
