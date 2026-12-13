@@ -50,3 +50,25 @@ if (fails.length) {
   process.exit(1);
 }
 console.log(`✓ ${n} тәжірибе × 2 режим аяқталды, графиктер мен ${Object.values(APPARATUS_QUIZ).flat().length} сұрақ дұрыс`);
+
+import {existsSync} from "node:fs";
+import assert from "node:assert/strict";
+import {visualTrials} from "../src/data/lab/visualTrials.js";
+import {APPARATUS_LIST} from "../src/data/lab/apparatusExperiments.js";
+import {APPARATUS_CATALOG} from "../src/data/lab/apparatusCatalog.js";
+
+const cards = [...visualTrials, ...APPARATUS_EXPERIMENTS];
+assert.equal(new Set(cards.map(e=>e.id)).size,cards.length);
+for (const trial of visualTrials) {
+  assert.ok(trial.options[trial.correct] && trial.result && trial.eq,trial.id);
+  assert.equal(trial.actions.length,3);
+  for (const [label,tool,x,y,observation] of trial.actions) {
+    assert.ok(label && tool && observation && x>0 && x<720 && y>0 && y<440,trial.id);
+  }
+}
+for (const trial of APPARATUS_EXPERIMENTS) {
+  const glb=APPARATUS_LIST.find(a=>a.id===trial.apparatus)?.glb;
+  const model=APPARATUS_CATALOG.find(a=>a.id===glb);
+  assert.ok(model && existsSync("public"+model.glb) && existsSync("public"+model.thumb),trial.id);
+}
+console.log("✓ Каталог",cards.length,"карточка, барлық аспаптар мен суреттер бар");

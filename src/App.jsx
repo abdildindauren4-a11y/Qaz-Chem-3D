@@ -71,7 +71,7 @@ export default function App(){
   }
   const args={
     lab: sub==="room"?{initialProtocolId:param,onSwitchToWorkbench:()=>go("lab")}:
-      {initialStudioMode:sub==="beaker"?"beaker":"nobook",onSwitchToFullRoom:()=>go("lab/room")},
+      {sub,param,initialStudioMode:sub==="beaker"?"beaker":"nobook",onSwitchToFullRoom:()=>go("lab/room")},
     molecules:{initialId:sub},
     periodic:{initialNumber:Number(sub)},
     curriculum:{

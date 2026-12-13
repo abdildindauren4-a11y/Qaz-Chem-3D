@@ -7,7 +7,7 @@ const lessons = () => import("./data/fullCurriculum7to11AndGames.js");
 const tables = () => import("./data/referenceTablesAndCurriculum.js");
 
 export const sections = {
-  lab: lazy(() => import("./components/three/InteractiveWorkbench3D.jsx")),
+  lab: lazy(() => import("./pages/LabPage.jsx")),
   room: lazy(async () => {
     const [{default: Room}, d] = await Promise.all([
       import("./pages/VirtualLabRoomPage.jsx"), import("./data/reactionsAndLabEngineData.js")

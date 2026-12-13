@@ -226,8 +226,22 @@ function makeStudioWallTexture(mode = "nobook") {
   return tex;
 }
 
+function frameTrial(S) {
+  const bounds = new THREE.Box3().setFromObject(S.extraGlbGroup);
+  if (bounds.isEmpty()) return;
+  const c = bounds.getCenter(new THREE.Vector3());
+  const size = bounds.getSize(new THREE.Vector3());
+  const half = Math.tan(S.camera.fov * Math.PI / 360);
+  const distance = Math.max(size.x / S.camera.aspect, size.y + 0.19 * size.z) * 0.64 / half + size.z * 0.42;
+  S.camera.position.set(c.x + distance * 0.09, c.y + distance * 0.18, c.z + distance);
+  S.controls.target.copy(c);
+  S.controls.update();
+}
+
 export default function InteractiveWorkbench3D({
   onSwitchToFullRoom,
+  focusTrial,
+  presetId,
   initialStudioMode = "nobook",
 }) {
   const mountRef = useRef(null);
@@ -241,21 +255,22 @@ export default function InteractiveWorkbench3D({
   const [doseScale, setDoseScale] = useState(1.0);
   const [heaterSliderC, setHeaterSliderC] = useState(22);
 
-  const [drawerOpen, setDrawerOpen] = useState(() => window.innerWidth >= 1100);
+  const [drawerOpen, setDrawerOpen] = useState(() => !focusTrial && !presetId && window.innerWidth >= 1100);
   const [railTab, setRailTab] = useState("vessels"); // "vessels" | "solids" | "liquids" | "presets"
   const [search, setSearch] = useState("");
   const [showMicroIons, setShowMicroIons] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [activeExpId, setActiveExpId] = useState("exp_boil_sublimation");
+  const [activeExpId, setActiveExpId] = useState(presetId || "exp_boil_sublimation");
   const [custom3dMode, setCustom3dMode] = useState(null); // null | "fuel_cell" | "thermite"
   const [fuelCellMode, setFuelCellMode] = useState("generating"); // "reacting" | "generating" | "equilibrium"
   const [fuelCellPaused, setFuelCellPaused] = useState(false);
   const [pourBadge, setPourBadge] = useState("");
   const [toast, setToast] = useState("");
   // «Аспаптар»: 13 аспаптың дайын тәжірибелері (3D Зал-дағыдай)
-  const [appxOpen, setAppxOpen] = useState(false);
-  const [appxId, setAppxId] = useState("kipp");
-  const [appxExpId, setAppxExpId] = useState("");
+  const [appxOpen, setAppxOpen] = useState(Boolean(focusTrial));
+  const [appxId, setAppxId] = useState(focusTrial?.apparatus || "kipp");
+  const [appxExpId, setAppxExpId] = useState(focusTrial?.id || "");
+  const [loadingModel, setLoadingModel] = useState(Boolean(focusTrial));
   const [appxSnap, setAppxSnap] = useState(null);
 
   const [hud, setHud] = useState({
@@ -844,12 +859,12 @@ export default function InteractiveWorkbench3D({
     };
 
     // three.js жасырын мештерді де «тиді» дейді — аспап тәжірибесі үшін тек көрінетіндерін аламыз
+    const visibleHit = h => {
+      for (let q = h.object; q; q = q.parent) if (!q.visible) return false;
+      return true;
+    };
     const shownNames = (hits) =>
       hits
-        .filter((h) => {
-          for (let q = h.object; q; q = q.parent) if (!q.visible) return false;
-          return true;
-        })
         .slice(0, 6)
         .map((h) => h.object.name || "");
     const findAncestor = (obj, pred) => {
@@ -908,7 +923,7 @@ export default function InteractiveWorkbench3D({
     const onPointerDown = (e) => {
       downXY = { x: e.clientX, y: e.clientY };
       setRay(e);
-      const hits = raycaster.intersectObjects(scene.children, true);
+      const hits = raycaster.intersectObjects(scene.children, true).filter(visibleHit);
       if (!hits.length) return;
 
       // «Өзім істеймін»: аспап тәжірибесінде басып тұру / шайқау
@@ -1102,7 +1117,7 @@ export default function InteractiveWorkbench3D({
 
       if (isTap) {
         setRay(e);
-        const hits = raycaster.intersectObjects(scene.children, true);
+        const hits = raycaster.intersectObjects(scene.children, true).filter(visibleHit);
         const names = hits.map((h) => h.object.name || "").filter(Boolean);
 
         if (names.includes("FuelCellSwitch3D")) {
@@ -1152,7 +1167,8 @@ export default function InteractiveWorkbench3D({
     let lastUi = 0;
 
     const animate = (now) => {
-      const dt = Math.min(0.045, Math.max(0.004, (now - lastNow) / 1000));
+      const frameSeconds = Math.max(0, (now - lastNow) / 1000);
+      const dt = Math.min(0.045, Math.max(0.004, frameSeconds));
       lastNow = now;
       const elapsed = now / 1000;
       const flags = liveFlags.current;
@@ -1525,7 +1541,13 @@ export default function InteractiveWorkbench3D({
         }
       }
 
-      if (S.runner) S.runner.update(dt);
+      // Advance the lesson clock independently of the physics frame cap on slower devices.
+      // Limit catch-up after a suspended tab and keep every integration step small.
+      if (S.runner?.active && !document.hidden) {
+        const seconds = Math.min(frameSeconds, 0.5);
+        const ticks = Math.ceil(seconds / 0.045);
+        for (let i = 0; i < ticks; i++) S.runner.update(seconds / ticks);
+      }
       if (S.extraMech) updateApparatusMechanics(S.extraMech, dt, elapsed);
 
       if (S.pourLabelTtl > 0) {
@@ -1581,6 +1603,7 @@ export default function InteractiveWorkbench3D({
     ro.observe(container);
 
     return () => {
+      SRef.current = null;
       ro.disconnect();
       cancelAnimationFrame(rafId);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
@@ -1724,6 +1747,7 @@ export default function InteractiveWorkbench3D({
     (apparatusId, onReady) => {
       const S = SRef.current;
       if (!S) return;
+      const request = S.modelRequest = (S.modelRequest || 0) + 1;
       if (S.runner) {
         S.runner.stop();
         S.runner = null;
@@ -1761,13 +1785,31 @@ export default function InteractiveWorkbench3D({
         finish(S.glbCache.get(item.glb).clone(true));
       } else {
         S.loader.load(item.glb, (g) => {
+          if (SRef.current !== S || request !== S.modelRequest) return;
           S.glbCache.set(item.glb, g.scene);
           finish(g.scene.clone(true));
+        }, undefined, () => {
+          if (SRef.current === S && request === S.modelRequest) {
+            setLoadingModel(false);
+            showToast("Аспап жүктелмеді. Қайта бастау үшін тәжірибе батырмасын басыңыз.");
+          }
         });
       }
     },
     [showToast]
   );
+
+  useEffect(() => {
+    const S = SRef.current;
+    if (!focusTrial || !S) return;
+    S.mainBeaker.visible = S.nobookPropsGroup.visible = S.lampLit = false;
+    S.tempC = 22;
+    const glb = APPARATUS_LIST.find(a=>a.id===focusTrial.apparatus)?.glb;
+    spawnGlbInstrument(glb, () => {
+      frameTrial(S);
+      setLoadingModel(false);
+    });
+  }, [focusTrial, spawnGlbInstrument]);
 
   /* ---------------- Аспаптың дайын тәжірибесі: модельді үстелге қойып, қадамдарды жүргізу ---------------- */
   const appxCommand = useCallback(
@@ -1782,7 +1824,7 @@ export default function InteractiveWorkbench3D({
       if (cmd === "stop") {
         S.runner?.stop();
         setAppxSnap(null);
-        S.mainBeaker.visible = !S.shattered;
+        S.mainBeaker.visible = !focusTrial && !S.shattered;
         S.bottlesGroup.visible = true;
         S.beakerModeGroup.visible = liveFlags.current.studioMode === "beaker";
         S.extraGlbGroup.visible = liveFlags.current.studioMode !== "beaker";
@@ -1808,6 +1850,8 @@ export default function InteractiveWorkbench3D({
         S.beakerModeGroup.visible = false; // BEAKER режимінің штативі де аспапты жаппасын
         S.bottlesGroup.visible = false; // алдындағы реактив бөтелкелері аспапты жаппасын
         S.extraGlbGroup.visible = true;
+        if (focusTrial) frameTrial(S);
+        else {
         const box = new THREE.Box3().setFromObject(S.extraGlbGroup);
         if (!box.isEmpty()) {
           const c = box.getCenter(new THREE.Vector3());
@@ -1818,13 +1862,15 @@ export default function InteractiveWorkbench3D({
           gsap.to(S.camera.position, { x: c.x + sx + d * 0.1, y: c.y + d * 0.22, z: c.z + d, duration: 0.6, ease: "power2.out" });
           gsap.to(S.controls.target, { x: c.x + sx, y: c.y, z: c.z, duration: 0.6, ease: "power2.out" });
         }
+        }
+        setLoadingModel(false);
         S.runner.start(exp.id, opts || {});
         setAppxSnap(S.runner.snapshot());
       };
       if (S.extraGlbId === glbId && S.runner) go();
-      else spawnGlbInstrument(glbId, go);
+      else {setLoadingModel(true); spawnGlbInstrument(glbId, go);}
     },
-    [spawnGlbInstrument]
+    [spawnGlbInstrument, focusTrial]
   );
 
   const resetReactor = useCallback((initialMol = { H2O: 8.0 }) => {
@@ -1904,6 +1950,16 @@ export default function InteractiveWorkbench3D({
     [resetReactor, spawnGlbInstrument, studioMode, switchStudioMode]
   );
 
+  const presetLoaded = useRef(null);
+  useEffect(() => {
+    if (!presetId || presetLoaded.current === SRef.current) return;
+    const preset = READY_EXPERIMENTS.find(e => e.id === presetId);
+    if (preset) {
+      presetLoaded.current = SRef.current;
+      loadPresetExperiment(preset);
+    }
+  }, [presetId, loadPresetExperiment]);
+
   const addBottleToBench = (chemId) => {
     const S = SRef.current;
     if (!S) return;
@@ -1951,11 +2007,12 @@ export default function InteractiveWorkbench3D({
   );
 
   return (
-    <div className={`wb3d-viewport mode-${studioMode}`}>
+    <div className={`wb3d-viewport mode-${studioMode}${focusTrial ? " qa-focused" : ""}`}>
       {/* PHOTOREALISTIC 3D WEBGL CANVAS */}
       <div ref={mountRef} className="wb3d-canvas-mount" />
 
       {/* TOP-LEFT: SEAMLESS STUDIO SWITCHER (NOBOOK 3D Үстел | BEAKER 3D Реактор | Зертхана Залы) */}
+      {loadingModel && <div className="qa-loading" role="status">Аспап жүктелуде…</div>}
       <div className="wb3d-top-left">
         <div className={`wb3d-mode-pill ${studioMode === "beaker" ? "light-glass" : ""}`}>
           <button
@@ -1990,6 +2047,7 @@ export default function InteractiveWorkbench3D({
         >
           <Microscope size={14} /> Аспаптар · 36 тәжірибе
         </button>
+        <a className="qa-back" href="#lab">Каталог</a>
       </div>
 
       {appxOpen && (
