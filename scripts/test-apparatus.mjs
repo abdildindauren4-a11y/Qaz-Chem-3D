@@ -62,8 +62,8 @@ assert.equal(new Set(cards.map(e=>e.id)).size,cards.length);
 for (const trial of visualTrials) {
   assert.ok(trial.options[trial.correct] && trial.result && trial.eq,trial.id);
   assert.equal(trial.actions.length,3);
-  for (const [label,tool,x,y,observation] of trial.actions) {
-    assert.ok(label && tool && observation && x>0 && x<720 && y>0 && y<440,trial.id);
+  for (const [label,tool,observation] of trial.actions) {
+    assert.ok(label && tool && observation,trial.id);
   }
 }
 for (const trial of APPARATUS_EXPERIMENTS) {
@@ -72,3 +72,17 @@ for (const trial of APPARATUS_EXPERIMENTS) {
   assert.ok(model && existsSync("public"+model.glb) && existsSync("public"+model.thumb),trial.id);
 }
 console.log("✓ Каталог",cards.length,"карточка, барлық аспаптар мен суреттер бар");
+
+// All experimental routes need either a procedural setup or an existing GLB.
+assert.ok(existsSync("public/bench.webp"));
+assert.equal(visualTrials.length,18,"Update the preview sheet when adding scenes");
+for (const trial of visualTrials) {
+  if (trial.kind) {
+    assert.equal(trial.colors.length,3,trial.id);
+    assert.equal(trial.reagents.length,2,trial.id);
+    assert.ok(trial.colors.every(Number.isInteger),trial.id);
+    assert.ok(["solid","gas","layers","metal","color","dilution","diffusion"].includes(trial.kind),trial.id);
+  } else assert.ok(["thermite","ethene","fuel","ph","flame"].includes(trial.id),trial.id);
+  assert.equal(trial.options.length,2,trial.id);
+  assert.equal(new Set(trial.options).size,2,trial.id);
+}

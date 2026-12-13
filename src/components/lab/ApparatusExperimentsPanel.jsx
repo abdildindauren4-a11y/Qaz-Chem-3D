@@ -32,7 +32,7 @@ const DO_HINT = {
 /* «Аспаптар» режимі: аспап → дайын тәжірибе → 3D-де қадамдар, тірі өлшемдер, нәтиже кестесі.
  * «Өзім істеймін» — әр қадамды оқушы 3D-де өзі орындайды; «Көрсетілім» — өзі жүреді.
  * onCommand(cmd, exp, opts): start {manual, params} · param {key, val} · skip · pause · resume · stop */
-export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, expId, onExp, snap, onCommand }) {
+export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, expId, onExp, snap, onCommand, focused=false }) {
   const list = useMemo(() => experimentsFor(apparatusId), [apparatusId]);
   const exp = list.find((e) => e.id === expId) || list[0];
   const running = snap && snap.id === exp?.id;
@@ -86,6 +86,7 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
 
   return (
     <div className="appx-panel">
+      {!focused&&<>
       <div className="appx-chips" role="tablist" aria-label="Аспаптар">
         {APPARATUS_LIST.map((a) => (
           <button
@@ -123,6 +124,7 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
         ))}
       </div>
 
+      </>}
       {exp && (
         <div className="appx-card">
           <div className="appx-goal">
