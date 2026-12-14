@@ -1682,7 +1682,8 @@ export default function InteractiveWorkbench3D({
 
   useEffect(() => {
     if (initialStudioMode === "beaker") {
-      switchStudioMode("beaker");
+      const id = requestAnimationFrame(() => switchStudioMode("beaker"));
+      return () => cancelAnimationFrame(id);
     }
   }, [initialStudioMode, switchStudioMode]);
 
@@ -1955,8 +1956,12 @@ export default function InteractiveWorkbench3D({
     if (!presetId || presetLoaded.current === SRef.current) return;
     const preset = READY_EXPERIMENTS.find(e => e.id === presetId);
     if (preset) {
-      presetLoaded.current = SRef.current;
-      loadPresetExperiment(preset);
+      const id = requestAnimationFrame(() => {
+        if (!SRef.current) return;
+        presetLoaded.current = SRef.current;
+        loadPresetExperiment(preset);
+      });
+      return () => cancelAnimationFrame(id);
     }
   }, [presetId, loadPresetExperiment]);
 
@@ -2450,8 +2455,7 @@ export default function InteractiveWorkbench3D({
           <button
             type="button"
             className="bk3d-pink-reset"
-            aria-label="Бастапқы күйге қайтару"
-          onClick={() => resetReactor({ H2O: 8.0 })}
+            onClick={() => resetReactor({ H2O: 8.0 })}
             aria-label="Жаңа стақан"
           >
             <RotateCcw size={34} />

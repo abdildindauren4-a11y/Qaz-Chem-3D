@@ -27,24 +27,17 @@ export default function KahootBlitzGame({
   const [soloScore, setSoloScore] = useState(0);
   const [finished, setFinished] = useState(false);
 
-  useEffect(() => {
-    setQIdx(0);
-    setSecondsLeft(roundDuration);
-    setPickedIdx(null);
-    setStreak(0);
-    setSoloScore(0);
-    setFinished(false);
-  }, [questions, roundDuration]);
 
   useEffect(() => {
     if (finished || pickedIdx !== null || !questions.length) return undefined;
-    if (secondsLeft <= 0) {
-      setPickedIdx(-1);
-      setStreak(0);
-      playSoundEffect("wrong", muted);
-      return undefined;
-    }
     const id = window.setTimeout(() => {
+      if (secondsLeft <= 1) {
+        setSecondsLeft(0);
+        setPickedIdx(-1);
+        setStreak(0);
+        playSoundEffect("wrong", muted);
+        return;
+      }
       if (secondsLeft <= 5) playSoundEffect("tick", muted);
       setSecondsLeft((s) => s - 1);
     }, 1000);
@@ -166,7 +159,7 @@ export default function KahootBlitzGame({
                   type="button"
                   className={`btn-ghost chem-mono ${roundDuration === sec ? "is-active" : ""}`}
                   style={{ padding: "4px 8px", fontSize: "0.78rem", border: "1px solid var(--border-subtle)" }}
-                  onClick={() => setRoundDuration(sec)}
+                  onClick={() => {if(sec!==roundDuration){handleRestart();setRoundDuration(sec);setSecondsLeft(sec)}}}
                 >
                   {sec}с
                 </button>

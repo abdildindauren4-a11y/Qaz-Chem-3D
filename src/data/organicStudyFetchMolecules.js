@@ -253,7 +253,6 @@ function inferClassAndGroups(mol) {
   const atoms = mol.atoms || [];
   const bonds = mol.bonds || [];
   const hasC = atoms.some((a) => a.el === "C");
-  const hasO = atoms.some((a) => a.el === "O");
   const hasN = atoms.some((a) => a.el === "N");
   const hasDoubleCC = bonds.some(
     ([i, j, o]) => o === 2 && atoms[i]?.el === "C" && atoms[j]?.el === "C"

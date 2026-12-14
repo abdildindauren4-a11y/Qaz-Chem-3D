@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Eye, HelpCircle, Percent, RotateCcw, Trophy, Users } from "lucide-react";
 import Game3DVisual from "../three/Game3DVisual.jsx";
 import { playSoundEffect } from "../../engines/gameSoundEngine.js";
@@ -19,26 +19,29 @@ export function MemoryMatchSmartboardGame({
   muted = false,
 }) {
   const [openMode, setOpenMode] = useState(true); // true = Wordwall open speed match; false = hidden memory flip
-  const [cards, setCards] = useState([]);
+  const [cards, setCards] = useState(buildDeck);
+  const mismatch = useRef(null);
+  useEffect(() => () => window.clearTimeout(mismatch.current), []);
   const [selectedIds, setSelectedIds] = useState([]);
   const [matchedPairIds, setMatchedPairIds] = useState({});
   const [moves, setMoves] = useState(0);
 
-  const initDeck = () => {
+  function buildDeck() {
     const built = [];
     pairs.slice(0, 6).forEach((p) => {
       built.push({ uid: `${p.id}_L`, pairId: p.id, text: p.left, kind: "Термин / Формула" });
       built.push({ uid: `${p.id}_R`, pairId: p.id, text: p.right, kind: "Анықтама / Қасиет" });
     });
-    setCards(shuffleArray(built));
+    return shuffleArray(built);
+  }
+  const initDeck = () => {
+    window.clearTimeout(mismatch.current);
+    setCards(buildDeck());
     setSelectedIds([]);
     setMatchedPairIds({});
     setMoves(0);
   };
 
-  useEffect(() => {
-    initDeck();
-  }, [pairs, openMode]);
 
   const handleCardTap = (card) => {
     if (matchedPairIds[card.pairId]) return;
@@ -60,7 +63,7 @@ export function MemoryMatchSmartboardGame({
         }
       } else {
         playSoundEffect("wrong", muted);
-        window.setTimeout(() => setSelectedIds([]), 750);
+        mismatch.current = window.setTimeout(() => setSelectedIds([]), 750);
       }
     }
   };
@@ -75,14 +78,14 @@ export function MemoryMatchSmartboardGame({
           <button
             type="button"
             className={`seg-btn ${openMode ? "is-active" : ""}`}
-            onClick={() => setOpenMode(true)}
+            onClick={() => {if(openMode!==true){setOpenMode(true);initDeck()}}}
           >
             <Eye size={15} /> Ашық сәйкестендіру (Wordwall)
           </button>
           <button
             type="button"
             className={`seg-btn ${!openMode ? "is-active" : ""}`}
-            onClick={() => setOpenMode(false)}
+            onClick={() => {if(openMode!==false){setOpenMode(false);initDeck()}}}
           >
             Жабық жад карталары (Memory)
           </button>
@@ -178,16 +181,6 @@ export function MillionaireLadderGame({
     return out;
   }, [questions]);
 
-  useEffect(() => {
-    setStep(0);
-    setHiddenOpts([]);
-    setUsed5050(false);
-    setUsedHint(false);
-    setUsedPoll(false);
-    setShowHintText(false);
-    setPollData(null);
-    setStatus("playing");
-  }, [deck]);
 
   const curQ = deck[step];
   if (!curQ) return null;

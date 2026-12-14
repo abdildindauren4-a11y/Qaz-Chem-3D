@@ -30,9 +30,6 @@ export default function LessonSlideDeckPlayer({ deck, onOpenLabProtocol }) {
 
   const stageRef = useRef(null);
 
-  useEffect(() => {
-    setSlideIdx(0);
-  }, [deck?.lesson_id]);
 
   useEffect(() => {
     const onKey = (e) => {

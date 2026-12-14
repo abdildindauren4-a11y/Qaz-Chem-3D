@@ -388,6 +388,7 @@ export default function SmartboardGameArenaPage({
       {/* Focused Game Board */}
       {playingMode === "kahoot" && (
         <KahootBlitzGame
+          key={activeLesson?.id}
           questions={pack.kahoot_questions}
           packTitle={pack.title_kk}
           teams={teams}
@@ -400,6 +401,7 @@ export default function SmartboardGameArenaPage({
 
       {playingMode === "jeopardy" && (
         <JeopardySmartboardGame
+          key={selectedGrade}
           categories={jeopardyByGrade[selectedGrade] || jeopardyByGrade[8] || []}
           grade={selectedGrade}
           teams={teams}
@@ -413,6 +415,7 @@ export default function SmartboardGameArenaPage({
 
       {playingMode === "tug" && (
         <TugOfWarDuelGame
+          key={activeLesson?.id}
           prompts={pack.tug_prompts}
           teams={teams}
           onAwardPoints={handleAwardPoints}
@@ -422,6 +425,7 @@ export default function SmartboardGameArenaPage({
 
       {playingMode === "memory" && (
         <MemoryMatchSmartboardGame
+          key={activeLesson?.id}
           pairs={pack.match_pairs}
           activeTeamIdx={activeTeamIdx}
           onAwardPoints={handleAwardPoints}
@@ -431,6 +435,7 @@ export default function SmartboardGameArenaPage({
 
       {playingMode === "millionaire" && (
         <MillionaireLadderGame
+          key={activeLesson?.id}
           questions={pack.kahoot_questions}
           activeTeamIdx={activeTeamIdx}
           onAwardPoints={handleAwardPoints}

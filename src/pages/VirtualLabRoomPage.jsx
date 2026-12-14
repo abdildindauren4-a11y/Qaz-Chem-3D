@@ -2,12 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { BatteryCharging, Droplets, Microscope, Eye, Flame, FlaskConical, Hand, Info, ListChecks, Pause, PersonStanding, Play, RotateCcw } from "lucide-react";
 import LabRoom3DStage from "../components/three/LabRoom3DStage.jsx";
 import { hasWebGL2 } from "../components/three/safeRenderer.js";
-import LottieBadge from "../components/common/LottieBadge.jsx";
 import QualitativeDetectivePanel from "../components/lab/QualitativeDetectivePanel.jsx";
 import ApparatusExperimentsPanel from "../components/lab/ApparatusExperimentsPanel.jsx";
 import { APPARATUS_EXPERIMENTS } from "../data/lab/apparatusExperiments.js";
 import { LAB_STATIONS } from "../components/three/labStations.js";
-import { LAB_TOOLS, LAB_TOOL_IDS, MODE_TOOL_REQUIREMENTS, toolTitle } from "../data/lab/labTools.js";
+import { LAB_TOOL_IDS, MODE_TOOL_REQUIREMENTS, toolTitle } from "../data/lab/labTools.js";
 import { guidedPourFor, resolveGuidedVisualState, stationForGuidedStep } from "../data/lab/guidedVisualStates.js";
 
 const FLAME_IONS = [
@@ -825,6 +824,17 @@ export default function VirtualLabRoomPage({
               );
             })}
           </div>
+
+          <details className="room-guide">
+            <summary><Info size={16}/> {activeMode.label} · Нұсқаулық</summary>
+            <ol>{activeMode.steps?.map(line=><li key={line}>{line}</li>)}</ol>
+            {MODE_TOOL_REQUIREMENTS[workbenchTab]?.some(id=>!hasTool(id))&&
+              <button className="btn-secondary" onClick={()=>requestTools(MODE_TOOL_REQUIREMENTS[workbenchTab].filter(id=>!hasTool(id)))}>Қажетті құралдарды алу</button>}
+            {workbenchTab!=="guided"&&workbenchTab!=="apparatus"&&<div>
+              <button className="btn-secondary" onClick={deployAllNow}>Бәрін шығару</button>
+              <button className="btn-secondary" disabled={isPouring||autoDrip||burnerOn} onClick={storeAllNow}>Бәрін жинау</button>
+            </div>}
+          </details>
 
           {/* TAB 1: Free Reagent Combiner */}
           {workbenchTab === "mixer" && (

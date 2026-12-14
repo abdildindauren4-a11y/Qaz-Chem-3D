@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffectEvent, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import gsap from "gsap";
@@ -325,6 +325,8 @@ export default function Molecule3DStudio({ molecules = [], initialId }) {
     });
   };
 
+  const attachPicked = useEffectEvent(attachBuilderAtom);
+
   // Highlighted atoms during IUPAC "Walk me through" stepper
   const highlightedAtoms = useMemo(() => {
     if (walkthroughStep < 0 || !activeMol?.namingSteps_kk) return [];
@@ -553,7 +555,7 @@ export default function Molecule3DStudio({ molecules = [], initialId }) {
       if (hits.length > 0) {
         const aIdx = hits[0].object.userData.atomIndex;
         if (leftTab === "build" && aIdx < builderHeavy.atoms.length) {
-          attachBuilderAtom(aIdx);
+          attachPicked(aIdx);
         } else {
           setPickedAtoms((prev) => {
             if (prev.includes(aIdx)) return prev.filter((x) => x !== aIdx);

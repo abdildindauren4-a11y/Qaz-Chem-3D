@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { RotateCcw, Sparkles, Zap } from "lucide-react";
 import Game3DVisual from "../three/Game3DVisual.jsx";
 import { playSoundEffect } from "../../engines/gameSoundEngine.js";
@@ -17,11 +17,6 @@ export default function JeopardySmartboardGame({
   const [activeTile, setActiveTile] = useState(null);
   const [pickedOpt, setPickedOpt] = useState(null);
 
-  useEffect(() => {
-    setOpenedSet({});
-    setActiveTile(null);
-    setPickedOpt(null);
-  }, [grade, categories]);
 
   const totalTiles = categories.reduce((acc, c) => acc + (c.tiles?.length || 0), 0);
   const usedCount = Object.keys(openedSet).length;

@@ -329,6 +329,7 @@ export default function CurriculumAndOlympiadPage({
 
                   {lessonViewMode === "slides" && PRESENTATIONS_BY_LESSON_ID[activeModule.id] ? (
                     <LessonSlideDeckPlayer
+                      key={activeModule.id}
                       deck={PRESENTATIONS_BY_LESSON_ID[activeModule.id]}
                       onOpenLabProtocol={onOpenLabProtocol}
                     />

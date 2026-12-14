@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { RotateCcw, Trophy } from "lucide-react";
 import Game3DVisual from "../three/Game3DVisual.jsx";
 import { playSoundEffect } from "../../engines/gameSoundEngine.js";
@@ -11,15 +11,9 @@ export default function TugOfWarDuelGame({
 }) {
   const [ropeStep, setRopeStep] = useState(0); // -5 (Left/Blue wins) .. +5 (Right/Coral wins)
   const [leftIdx, setLeftIdx] = useState(0);
-  const [rightIdx, setRightIdx] = useState(1);
+  const [rightIdx, setRightIdx] = useState(prompts.length > 1 ? 1 : 0);
   const [winnerSide, setWinnerSide] = useState(null);
 
-  useEffect(() => {
-    setRopeStep(0);
-    setLeftIdx(0);
-    setRightIdx(prompts.length > 1 ? 1 : 0);
-    setWinnerSide(null);
-  }, [prompts]);
 
   if (!prompts.length) return null;
 
