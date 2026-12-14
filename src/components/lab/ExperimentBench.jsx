@@ -5,6 +5,7 @@ import ApparatusExperimentsPanel from "./ApparatusExperimentsPanel.jsx";
 import {APPARATUS_CATALOG} from "../../data/lab/apparatusCatalog.js";
 import "../../styles/experimentBench.css";
 
+import {systems} from "../../engines/aqueous.js";
 const modes=[["use","Әрекет",MousePointer2],["move","Жылжыту",Move],["orbit","Камера",Orbit]];
 const initial={ready:false,mode:"use",items:[],step:0,busy:false};
 function Tool({icon:Icon,label,action,disabled}){
@@ -34,6 +35,7 @@ function Steps({exp,state,call,dose,setDose}){
     {exp.kind==="dilution"&&<label className="bx-volume">Қосылатын су · {Math.round(dose*250)} мл
       <input type="range" min=".2" max="1" step=".1" disabled={busy||step>=2} value={dose} onChange={e=>{const n=+e.target.value;setDose(n);call("dose",n);}}/>
       <small>Бастапқы ерітінді 250 мл · c₂ / c₁ = {(1/(1+dose)).toFixed(2)}</small></label>}
+    {systems.some(s=>s.id===exp.id)&&<a className="qa-try" href={"#lab/free/"+exp.id}><FlaskConical size={18}/>Көлемді өзім таңдаймын<ChevronRight size={17}/></a>}
   </div>;
 }
 function Shelf({state,call}){

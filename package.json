@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "test:solutions": "node scripts/test-solutions.mjs",
     "test:apparatus": "node scripts/test-apparatus.mjs"
   },
   "dependencies": {

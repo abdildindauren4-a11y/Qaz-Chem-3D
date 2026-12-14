@@ -1,5 +1,6 @@
 import React from "react";
 import {ArrowRight, ArrowUpRight, FlaskConical, Box, Trophy, CheckCircle2} from "lucide-react";
+import {lastVisit,experiments} from "../data/lab/studyIndex.js";
 import MoleculeSpotlight from "../components/MoleculeSpotlight.jsx";
 
 const tools=[
@@ -10,17 +11,31 @@ const tools=[
 ];
 const grades=["Заттар мен қоспалар","Атом және байланыс","Химиялық реакциялар","Термодинамика","Органикалық химия"];
 export default function PlatformOverviewPage({progress}){
+  const recent=lastVisit();
   return <div className="study-width dashboard">
     <section className="welcome">
       <div className="welcome-text">
         <h1>Химияны<br/><span>3D-де</span> зертте</h1>
-        <p>Молекулаларды айналдырып қара, тәжірибе жаса және химиялық реакцияларды өз көзіңмен көр.</p>
+        <p>Ерітінділерді араластыр, реакцияны бақыла және нәтижені тәжірибе журналына жаз.</p>
         <div className="welcome-actions">
-          <a href="#lab"><FlaskConical size={20}/>Зертханаға кіру</a>
-          <a href="#molecules"><Box size={20}/>Молекулалар</a>
+          <a href="#lab/free"><FlaskConical size={20}/>Еркін зертхана</a>
+          <a href="#lab"><Box size={20}/>Каталог · {experiments.length}</a>
         </div>
       </div>
       <MoleculeSpotlight/>
+    </section>
+    <section aria-labelledby="experiments-title">
+      <div className="dashboard-line"><h2 id="experiments-title">3D тәжірибелер</h2>
+        <a href="#lab">Барлық тәжірибе <ArrowRight size={18}/></a>
+      </div>
+      <div className="study-picks">{[
+        ["lab/free/ph","Индикатор және pH","Еркін зертхана",1],
+        ["lab/experiment/copper","Көк тұнбаның түзілуі","Қадаммен орындау",0],
+        ["lab/experiment/flame","Жалынның түсі","Қадаммен орындау",2]
+      ].map(([route,title,detail,i])=><a href={"#"+route} key={route}>
+        <span style={{backgroundPosition:i*50+"% 0%"}}/><div><small>{detail}</small><h3>{title}</h3></div>
+        <ArrowUpRight size={18}/></a>)}</div>
+      {recent&&<a className="study-last" href={"#"+recent[0]}><FlaskConical size={18}/>Соңғы жұмыс · {recent[1]}<ArrowRight size={18}/></a>}
     </section>
     <section aria-labelledby="tools-title">
       <div className="dashboard-line"><h2 id="tools-title">Оқу құралдары</h2>

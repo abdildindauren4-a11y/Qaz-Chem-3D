@@ -1,15 +1,16 @@
 import React,{lazy,useState,useEffect,useSyncExternalStore} from "react";
 import {ArrowLeft, ArrowUpRight, Bookmark, Box, Check, FlaskConical, Search, X} from 'lucide-react';
-import {APPARATUS_EXPERIMENTS,APPARATUS_LIST} from "../data/lab/apparatusExperiments.js";
+import {APPARATUS_EXPERIMENTS} from "../data/lab/apparatusExperiments.js";
 import {journalStore} from "../data/lab/apparatusJournal.js";
 import {visualTrials} from "../data/lab/visualTrials.js";
+const SolutionLab=lazy(()=>import("../components/lab/SolutionLab.jsx"));
 const ExperimentBench=lazy(()=>import("../components/lab/ExperimentBench.jsx"));
 import "../styles/labGallery.css";
 
 const Bench=lazy(()=>import("../components/three/InteractiveWorkbench3D.jsx"));
-const apparatus=Object.fromEntries(APPARATUS_LIST.map(a=>[a.id,a]));
+import {materials as apparatus,experiments as all,topics,keywords,modes,lastVisit} from "../data/lab/studyIndex.js";
 const presets={fuel:"exp_fuel_cell",thermite:"exp_thermite"};
-const all=[...visualTrials,...APPARATUS_EXPERIMENTS];
+
 function getList(key){
   try {const v=JSON.parse(localStorage.getItem(key));return Array.isArray(v)?v:[];}catch{return [];}
 }
@@ -23,14 +24,26 @@ function norm(v){
 function Catalogue({saved,bookmark,finished,query,setQuery,tab,setTab}){
   const journal=useSyncExternalStore(journalStore.subscribe,journalStore.get,journalStore.get);
   const complete=new Set([...finished,...journal.runs.map(r=>r.expId)]);
-  const tabs=[["Барлығы",all],["Реакциялар мен құбылыстар",visualTrials],["Аспаппен жұмыс",APPARATUS_EXPERIMENTS],["Сақталған",all.filter(x=>saved.includes(x.id))],["Аяқталған",all.filter(x=>complete.has(x.id))]];
-  const items=tabs[tab][1].filter(e=>norm([e.title,e.goal,e.eq,apparatus[e.apparatus]?.title_kk,...(e.actions||[]).map(a=>a[0])].join(" ")).includes(norm(query)));
+  const recent=lastVisit();
+  const [topic,choose]=useState(catalogView.topic);
+  const tabs=[["Барлығы",all],["Құбылыстар",visualTrials],["Аспаптар",APPARATUS_EXPERIMENTS],["Сақталған",all.filter(x=>saved.includes(x.id))],["Аяқталған",all.filter(x=>complete.has(x.id))]];
+  const visible=tab===0&&topic>=0?topics[topic][1]:tabs[tab][1];
+  const items=visible.filter(e=>norm(keywords(e).join(" ")).includes(norm(query)));
   return <section className="qa-library">
     <div className="qa-heading"><h1>Тәжірибелер каталогы</h1>
-      <div><a href="#lab/free"><Box size={18}/>Еркін зертхана</a><a href="#lab/room">3D зал <ArrowUpRight size={18}/></a></div>
+      <div><a href="#lab/free"><Box size={18}/>Еркін зертхана</a><a href="#lab/classic">Конструктор</a><a href="#lab/room">3D зал <ArrowUpRight size={18}/></a></div>
+    </div>
+    <div className="qa-rail">
+      <div className="qa-metric"><span>Орындалды <b>{all.filter(e=>complete.has(e.id)).length} / {all.length}</b></span>
+        <progress value={all.filter(e=>complete.has(e.id)).length} max={all.length} aria-label="Орындалған тәжірибелер"/></div>
+      {recent&&<a href={"#"+recent[0]}>Соңғы жұмыс · {recent[1]} <ArrowUpRight size={16}/></a>}
+      <select aria-label="Тақырып бойынша сүзу" value={tab===0?topic:-1} onChange={e=>{setTab(0);choose(catalogView.topic=Number(e.target.value))}}>
+        <option value={-1}>Барлық тақырып</option>
+        {topics.map(([name,list],i)=><option value={i} key={name}>{name} · {list.length}</option>)}
+      </select>
     </div>
     <div className="qa-filter">
-      <div role="group" aria-label="Тәжірибе түрі">{tabs.map(([name,list],i)=><button key={name} aria-pressed={i===tab} onClick={()=>setTab(i)}>{name} <span>{list.length}</span></button>)}</div>
+      <div role="group" aria-label="Тәжірибе түрі">{tabs.map(([name,list],i)=><button key={name} aria-pressed={i===tab} onClick={()=>{setTab(i);choose(catalogView.topic=-1)}}>{name} <span>{list.length}</span></button>)}</div>
       <label><Search size={19}/><input type="search" placeholder="Атауы, формуласы, аспабы" aria-label="Тәжірибені іздеу" value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button aria-label="Тазарту" onClick={()=>setQuery("")}><X size={18}/></button>}</label>
     </div>
     <div className="qa-grid">
@@ -53,11 +66,11 @@ function Catalogue({saved,bookmark,finished,query,setQuery,tab,setTab}){
       })}
     </div>
     {!items.length&&<div className="qa-none"><FlaskConical/><h2>{query?"Тәжірибе табылмады":tab===3?"Сақталған тәжірибе жоқ":"Әлі бірде-бір тәжірибе аяқталмады"}</h2>
-      <button onClick={()=>{setTab(0);setQuery("");}}>Барлық тәжірибені көру</button></div>}
+      <button onClick={()=>{setTab(0);choose(catalogView.topic=-1);setQuery("");}}>Барлық тәжірибені көру</button></div>}
   </section>;
 }
 // Restore the last catalogue view on return from the bench, without persisting a stale search on reload.
-let catalogView={query:"",tab:0,scroll:0};
+let catalogView={topic:-1,query:"",tab:0,scroll:0};
 export default function LabPage({sub,param,...props}){
   const [query,setQuery]=useState(catalogView.query),[tab,setTab]=useState(catalogView.tab);
   useEffect(()=>{
@@ -71,6 +84,12 @@ export default function LabPage({sub,param,...props}){
   const [saved,setSaved]=useList("qazchem.bookmark.v1");
   const [finished,setFinished]=useList("qazchem.visual.v1");
   const exp=sub==="experiment"&&all.find(e=>e.id===param);
+  useEffect(()=>{
+    const live=sub==="free"&&(!param||modes[param]);
+    if(!live&&!exp)return;
+    try{localStorage.setItem("qazchem.lastLab",live?"lab/free/"+(param||"copper"):"lab/experiment/"+exp.id)}catch{/* private mode */}
+  },[exp,param,sub]);
+  if(sub==="free"&&!Object.hasOwn(presets,param))return <SolutionLab key={param} id={param}/>;
   if(sub&&sub!=="experiment")return <Bench key={sub} {...props} presetId={sub==="free"&&Object.hasOwn(presets,param)?presets[param]:null}/>;
   if(!exp)return <Catalogue {...{saved,finished,query,setQuery,tab,setTab}} bookmark={id=>setSaved(saved.includes(id)?saved.filter(x=>x!==id):[...saved,id])}/>;
   const next=all[(all.indexOf(exp)+1)%all.length];

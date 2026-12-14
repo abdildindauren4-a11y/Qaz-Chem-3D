@@ -276,3 +276,13 @@
  .study-shell .nb3d-quick-strip{gap:1px;justify-content:space-between}
  .study-shell .nb3d-quick-strip button{padding:8px 5px;font-size:.68rem}
 }
+.study-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.study-picks a{display:flex;align-items:center;gap:16px;padding:10px 14px 10px 10px;background:var(--study-white);border:1px solid var(--study-edge);border-radius:16px;color:var(--ink-secondary);transition:border-color .18s}
+.study-picks a:hover{border-color:var(--study-accent)}
+.study-picks span{width:35%;aspect-ratio:1.38;flex-shrink:0;background-image:url(/bench.webp);background-size:300% 600%;border-radius:10px}
+.study-picks h3{font-size:clamp(16px,1.29vw,20px);font-weight:600}
+.study-picks small{display:block;color:var(--study-accent);font-size:13px;font-weight:500;margin-bottom:5px}
+.study-picks svg{margin-left:auto;align-self:flex-start;flex-shrink:0}
+.study-last{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--study-accent);margin-top:16px;font-weight:500}
+@media(max-width:1100px){.study-picks{gap:10px}.study-picks a{gap:10px}.study-picks svg{display:none}.study-picks span{aspect-ratio:1.1}}
+@media(max-width:800px){.study-picks{grid-template-columns:1fr}.study-picks span{width:106px;aspect-ratio:1.57}.study-picks svg{display:block;align-self:center}}
