@@ -374,7 +374,7 @@ const sepRun = ({ id, title, level, goal, eq, orgName, orgDensity, orgOnTop, K, 
     goal,
     eq,
     params: [{ key: "vOrg", label: `${orgName} көлемі`, min: 10, max: 50, step: 5, def: defOrg, unit: "мл" }],
-    chart: { x: "Шайқалу, %", y: `${solute} орг. фазада, %`, sortX: true, sample: (M, v) => [Math.round(Math.min(1, v.s || 0) * 100), Math.round(eff(v) * 1000) / 10] },
+    chart: id==="sep_oil" ? null : { x: "Шайқалу, %", y: `${solute} орг. фазада, %`, sortX: true, sample: (M, v) => [Math.round(Math.min(1, v.s || 0) * 100), Math.round(eff(v) * 1000) / 10] },
     setup(M, h, v) {
       M.sepShaken = false;
       M.sepOpen = false;
@@ -385,10 +385,10 @@ const sepRun = ({ id, title, level, goal, eq, orgName, orgDensity, orgOnTop, K, 
       h.color(M.refs.sepFunnel?.sepOut, orgOnTop ? before.aq : after.org);
     },
     steps: [
-      { dur: 4, text: (v) => `Воронкаға ${vAq} мл ${solute} ерітіндісі мен ${v.P.vOrg} мл ${orgName} (ρ = ${orgDensity} г/мл) құйылды. Екі сұйық араласпайды.` },
+      { dur: 4, text: (v) => `Воронкаға ${vAq} мл ${id==="sep_oil"?"су":solute+" ерітіндісі"} мен ${v.P.vOrg} мл ${orgName} (ρ = ${orgDensity} г/мл) құйылды. Екі сұйық араласпайды.` },
       {
         dur: 5,
-        text: (v) => `Шайқау: ${solute} органикалық қабатқа өтуде (${f(eff(v) * 100, 0)} %).`,
+        text: (v) => id==="sep_oil"?"Шайқағанда май ұсақ тамшыларға бөлінеді. Тыныштықта май мен су қайта қабаттанады.":`Шайқау: ${solute} органикалық қабатқа өтуде (${f(eff(v) * 100, 0)} %).`,
         do: { type: "shake", target: T.sepBody, hint: "Воронканы ұстап, оңға-солға жылдам сүйреп шайқаңыз", max: 1.5 },
         tick: (M, h, v, p) => {
           v.s = Math.min(1.5, p);
@@ -398,7 +398,7 @@ const sepRun = ({ id, title, level, goal, eq, orgName, orgDensity, orgOnTop, K, 
         },
         finish: (M, h, v) => {
           h.tilt(M.refs.sepFunnel?.sepBody, 0);
-          if (v.s < 0.6) h.warn(v, "Аз шайқалды — зат органикалық қабатқа толық өтпеді.");
+          if (id!=="sep_oil" && v.s < 0.6) h.warn(v, "Аз шайқалды — зат органикалық қабатқа толық өтпеді.");
         },
       },
       { dur: 4, text: `Тұндыру: ${orgOnTop ? `жеңіл ${orgName} ҮСТІНДЕ` : `ауыр ${orgName} АСТЫНДА`} жиналды, шекара анық көрінеді.` },
@@ -424,7 +424,7 @@ const sepRun = ({ id, title, level, goal, eq, orgName, orgDensity, orgOnTop, K, 
         ["Үстіңгі қабат", orgOnTop ? orgName : "су"],
         ["Астыңғы қабат", orgOnTop ? "су" : orgName],
         ["Шайқалу", `${f(Math.min(1, v.s) * 100, 0)} %`],
-        [`${solute} органикалық фазада`, `${f(eff(v) * 100, 1)} %`],
+        id==="sep_oil"?["Май көлемі",v.P.vOrg+" мл"]:[`${solute} органикалық фазада`, `${f(eff(v) * 100, 1)} %`],
         ["Ағызылған", `${f(v.drain * 100, 0)} %`],
       ];
     },
@@ -433,7 +433,7 @@ const sepRun = ({ id, title, level, goal, eq, orgName, orgDensity, orgOnTop, K, 
       const E2 = 1 - (1 - E) * (1 - E);
       const purity = v.drain > 1.06 ? "ластанған (екінші қабат араласты)" : v.drain < 0.9 ? `${f(v.drain * 100, 0)} % ғана бөлінді` : "таза бөлінді";
       return {
-        rows: [
+        rows: id==="sep_oil"?[["Су",vAq+" мл"],["Май",v.P.vOrg+" мл"],["Төменгі қабат",purity]]:[
           ["Бөліну коэффициенті", `K = c(орг) / c(су) ≈ ${K}`],
           ["Бір экстракция (толық шайқалса)", `E = K·V(орг) / (K·V(орг) + V(су)) = ${f(E * 100, 1)} %`],
           ["Сіздің нәтижеңіз", `${f(eff(v) * 100, 1)} % (шайқалу ${f(Math.min(1, v.s) * 100, 0)} %)`],

@@ -22,6 +22,7 @@ const copyText = async (text) => {
   }
 };
 
+import {watch} from "../../data/lab/watch.js";
 const DO_HINT = {
   click: { icon: MousePointerClick, label: "3D-де жыпылықтаған бөлікті басыңыз" },
   until: { icon: MousePointerClick, label: "Жүріп жатыр — өзіңіз тоқтатасыз" },
@@ -32,17 +33,17 @@ const DO_HINT = {
 /* «Аспаптар» режимі: аспап → дайын тәжірибе → 3D-де қадамдар, тірі өлшемдер, нәтиже кестесі.
  * «Өзім істеймін» — әр қадамды оқушы 3D-де өзі орындайды; «Көрсетілім» — өзі жүреді.
  * onCommand(cmd, exp, opts): start {manual, params} · param {key, val} · skip · pause · resume · stop */
-export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, expId, onExp, snap, onCommand, focused=false }) {
+export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, expId, onExp, snap, onCommand, launch, focused=false }) {
   const list = useMemo(() => experimentsFor(apparatusId), [apparatusId]);
   const exp = list.find((e) => e.id === expId) || list[0];
   const running = snap && snap.id === exp?.id;
-  const [manual, setManual] = useState(true);
+  const [manual, setManual] = useState(!focused);
   const stepRef = useRef(null);
   // жаңа қадам басталғанда — нұсқау көрінетіндей панельді жылжытамыз
   const stepKey = running ? `${snap.id}:${snap.stepIdx}:${snap.done}` : "";
   useEffect(() => {
-    if (stepKey) stepRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [stepKey]);
+    if (stepKey && !focused) stepRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [stepKey,focused]);
   // параметрлер тәжірибеге байланады: тәжірибе ауысқанда бастапқы мәндер алынады
   const [saved, setSaved] = useState({ id: null, vals: {} });
   const params = useMemo(() => {
@@ -56,6 +57,7 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
     if (running && pr.live && !snap.done) onCommand("param", exp, { key: pr.key, val });
   };
   const start = () => onCommand("start", exp, { manual, params });
+  React.useImperativeHandle(launch,()=>()=>onCommand("start",exp,{manual,params}),[onCommand,exp,manual,params]);
   const hint = running && !snap.done && snap.manual && snap.doType ? DO_HINT[snap.doType] : null;
   // 3D-де басу қиын болса (кішкентай экран т.б.) — қадамды батырмамен орындауға болады
   const canFallback = Boolean(hint && (snap.waiting || ((snap.doType === "hold" || snap.doType === "shake") && !snap.canFinish)));
@@ -127,6 +129,7 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
       </>}
       {exp && (
         <div className="appx-card">
+          {focused&&running&&<div className="appx-watch"><strong>Назар аударыңыз</strong><p>{watch[exp.id]}</p></div>}
           <div className="appx-goal">
             <strong>Мақсаты:</strong> {exp.goal}
           </div>
@@ -223,7 +226,7 @@ export default function ApparatusExperimentsPanel({ apparatusId, onApparatus, ex
                     )}
                     {canFallback && (
                       <button type="button" className="appx-link" onClick={() => onCommand("skip", exp)}>
-                        3D-сіз орындау
+                        Әрекетті батырмамен орындау
                       </button>
                     )}
                   </div>

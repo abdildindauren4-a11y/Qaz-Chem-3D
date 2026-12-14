@@ -157,20 +157,29 @@ function bottle(g,label,color,index){
 }
 function clouds(g,color,n,r,style){
   const solid=style==="solid";
-  const mat=coat(color,style==="gas"?.15:0,.19,{transparent:true,depthWrite:false,opacity:solid?.96:.66});
+  const mat=coat(color,style==="gas"?.15:0,solid?.84:.19,{transparent:true,depthWrite:false,opacity:solid?.71:.66});
   const p=new T.InstancedMesh(solid?new T.IcosahedronGeometry(1,1):new T.SphereGeometry(1,10,8),mat,n);
   g.add(p);p.userData.ignoreBounds=true;p.frustumCulled=false;p.renderOrder=2;
   const obj=new T.Object3D();
+  // Independent seeded coordinates prevent a diagonal band in the suspension.
+  let seed=821;
+  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  const specs=Array.from({length:n},()=>[rand(),rand()*tau,Math.sqrt(rand()),rand(),rand(),rand()]);
   return (t,amt,h,settled=0,y=.008)=>{
     p.visible=amt>.001;if(!p.visible)return;
     p.count=Math.ceil(n*clamp(amt));
     for(let i=0;i<p.count;i++){
-      const u=(i*.61803)%1,a=i*2.39996+.3*Math.sin(t+i),q=solid?u:(u+t*(.58+.16*Math.sin(i)))%1;
-      const rad=r*Math.sqrt((i*.4197)%1);
-      const size=(solid?.0028:.0018)*(1.2+.57*Math.cos(i*3.52));
-      obj.scale.set(size,solid?size*.7:size,size);
-      obj.position.set(rad*Math.cos(a),y+q*h*(1-.94*settled),rad*Math.sin(a));
-      obj.rotation.set(i,t*.2,i*.7);obj.updateMatrix();p.setMatrixAt(i,obj.matrix);
+      const [u,angle,dist,speed,grain,jitter]=specs[i];
+      const drift=1-settled;
+      const a=angle+drift*.21*Math.sin(t*1.4+speed*8+u*4);
+      const rad=r*dist;
+      const settling=ease(settled*(1+.33*grain));
+      const q=solid?u*(1-settling)+settling*(.008+.05*jitter):(u+t*(.27+.37*speed))%1;
+      const size=(solid?.00235:.00165)*(.38+1.27*grain);
+      obj.scale.set(size,solid?size*(.18+.35*speed):size,solid?size*.61:size);
+      obj.position.set(rad*Math.cos(a),y+q*h,rad*Math.sin(a));
+      obj.rotation.set(solid?drift*Math.sin(t+angle)*1.2:i,angle,solid?drift*(jitter-.5)*3:i*.7);
+      obj.updateMatrix();p.setMatrixAt(i,obj.matrix);
     }
     p.instanceMatrix.needsUpdate=true;
   };
@@ -281,7 +290,7 @@ function liquids(e,place,fx){
     cyl(rod,.006,.105,metal,0,.06,0);cyl(rod,.011,.005,metal,0,.114,0);
     cyl(rod,.019,.007,coat(0x324152),0,.003,0);
   }
-  const cloud=clouds(target,kind==="gas"?0xf5ffff:c,kind==="solid"?360:110,.041,kind);
+  const cloud=clouds(target,kind==="gas"?0xf5ffff:c,kind==="solid"?1350:160,.041,kind);
   const tint=new T.Color();
   const actors=[...holders,target];
   return {actors,receiver:target,dose:kind==="dilution",update(t,phase,homes,dose){
@@ -312,8 +321,8 @@ function liquids(e,place,fx){
     const solid=kind==="solid",oil=kind==="layers",d=kind==="diffusion";
     const amount=d?(.08*mixed+.92*r):kind==="dilution"?mixed*dose:oil?0:mixed;
     tint.set(a).lerp(new T.Color(c),amount);
-    if(solid)tint.lerp(new T.Color(0xc4e6f7),r);
-    main(oil?first:h,tint,solid?.48+.24*mixed-.35*r:kind==="gas"||oil?.42:.77,.005,.018*Math.sin(t*12)*mixed*(1-r));
+    if(solid)tint.lerp(new T.Color(0xc4e6f7),ease(r));
+    main(oil?first:h,tint,solid?.44+.08*mixed-.29*r:kind==="gas"||oil?.42:.77,.005,.018*Math.sin(t*12)*mixed*(1-r));
     second(oil?more:0,c,.87,.005+first);
     cloud(t,solid?mixed:kind==="gas"?mixed*(1-r*r):d||oil?mixed*(1-r):0,Math.max(.001,h-.012),solid?r:0);
   }};

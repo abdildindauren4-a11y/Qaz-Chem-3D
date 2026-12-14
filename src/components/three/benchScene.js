@@ -88,7 +88,7 @@ export function mountBench(container,exp,notify){
   scene.add(fx);
   let dead=false,stage=null,runner=null,mechanics=null,selected=null,drag=null,job=null;
   let phase=0,seconds=0,last=performance.now(),report=0,raf,paused=false,ready=false,dose=.8,mode="use";
-  let adding=false,autoplay=false,wait=0,dirty=true;
+  let rate=1,adding=false,autoplay=false,wait=0,dirty=true;
   const invalidate=()=>{dirty=true;};
   controls.addEventListener("change",invalidate);
   const ray=new T.Raycaster(),table=new T.Plane(V(0,1,0),0);
@@ -161,7 +161,7 @@ export function mountBench(container,exp,notify){
       o.rotation.y=0;
     }
     job={i,time:0,duration:exp.demo?3.1:phase===2?2.6:2.3};
-    notify({busy:true,paused:false,autoplay,note:""});
+    notify({busy:true,fraction:0,paused:false,autoplay,note:""});
   }
   function down(e){
     if(!ready||job||mode==="orbit"||e.button!==0)return;
@@ -274,24 +274,26 @@ export function mountBench(container,exp,notify){
     runner?.stop();
     stage?.update(0,0,homes,dose);
     choose(actor()||items[0]);frame();
-    notify({busy:false,step:0,autoplay:false,paused:false,snap:null,note:""});
+    notify({busy:false,fraction:0,step:0,autoplay:false,paused:false,snap:null,note:""});
   }
   function tick(now){
     if(dead)return;
     raf=requestAnimationFrame(tick);
-    const dt=Math.min(.35,Math.max(0,(now-last)/1000));last=now;
+    const dt=rate*Math.min(.25,Math.max(0,(now-last)/1000));last=now;
     if(!ready||document.hidden)return;
     controls.update();
-    const dynamic=job||autoplay||runner?.active||items.some(o=>o.userData.extra)||
+    const current=runner?.active?runner.snapshot():null;
+    const dynamic=job||autoplay||(current&&!current.paused&&!current.done)||items.some(o=>o.userData.extra)||
       (stage&&phase>0&&["fuel","ethene","thermite","flame"].includes(exp.id))||
       (phase===2&&exp.kind&&exp.kind!=="metal");
     if(!dirty&&(!dynamic||paused))return;
     dirty=false;
-    if(!paused){
+    if(!paused&&!current?.paused){
       seconds+=dt;
       if(job){
         job.time+=dt;
         const u=clamp(job.time/job.duration,0,1);
+        if(now-report>85&&u<1){report=now;notify({fraction:u});}
         if(u>=1){
           if(stage.receiver&&job.i<2&&!(exp.kind==="metal"&&job.i===1)){
             const obj=stage.actors[job.i];obj.rotation.z=0;obj.position.copy(homes.get(obj));
@@ -300,12 +302,12 @@ export function mountBench(container,exp,notify){
           wait=2.6;
           if(phase===3)autoplay=false;
           choose(actor()||null);
-          notify({step:phase,busy:false,autoplay,note:""});
+          notify({step:phase,fraction:0,busy:false,autoplay,note:""});
         }
       }else if(autoplay&&!drag&&(wait-=dt)<=0)run(phase,true);
-      const snap=runner?.active?runner.snapshot():null;
+      const snap=current;
       if(snap&&!snap.paused&&!snap.done){
-        const n=Math.ceil(dt/.04);
+        const n=Math.max(1,Math.ceil(dt/.04));
         for(let i=0;i<n;i++){runner.update(dt/n);updateApparatusMechanics(mechanics,dt/n,seconds);}
         if(now-report>110||runner.snapshot().done){report=now;notify({snap:runner.snapshot()});}
       }
@@ -330,6 +332,17 @@ export function mountBench(container,exp,notify){
   start().catch(err=>{if(!dead)notify({error:err.message||"3D модель ашылмады"});});
   return {
     run,reset,frame,
+    speed(n){rate=clamp(n,.25,1.5);},
+    detail(){if(stage?.receiver)frame(stage.receiver);},
+    repeat(i){
+      if(!stage||job||autoplay||i<0||i>=phase)return;
+      cancel();
+      phase=i;wait=0;paused=false;
+      for(const o of items){o.position.copy(homes.get(o));o.rotation.z=0;}
+      stage.update(seconds,i,homes,dose);
+      notify({step:i,fraction:0,paused:false,note:""});
+      run(i);
+    },
     mode(m){cancel();mode=m;notify({mode:m,note:""});},
     zoom(r){camera.position.sub(controls.target).multiplyScalar(r).add(controls.target);controls.update();},
     focus(){frame(selected);},

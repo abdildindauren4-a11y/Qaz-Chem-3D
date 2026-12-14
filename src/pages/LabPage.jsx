@@ -4,6 +4,7 @@ import {APPARATUS_EXPERIMENTS} from "../data/lab/apparatusExperiments.js";
 import {journalStore} from "../data/lab/apparatusJournal.js";
 import {visualTrials} from "../data/lab/visualTrials.js";
 const SolutionLab=lazy(()=>import("../components/lab/SolutionLab.jsx"));
+import {watch} from "../data/lab/watch.js";
 const ExperimentBench=lazy(()=>import("../components/lab/ExperimentBench.jsx"));
 import "../styles/labGallery.css";
 
@@ -28,7 +29,7 @@ function Catalogue({saved,bookmark,finished,query,setQuery,tab,setTab}){
   const [topic,choose]=useState(catalogView.topic);
   const tabs=[["Барлығы",all],["Құбылыстар",visualTrials],["Аспаптар",APPARATUS_EXPERIMENTS],["Сақталған",all.filter(x=>saved.includes(x.id))],["Аяқталған",all.filter(x=>complete.has(x.id))]];
   const visible=tab===0&&topic>=0?topics[topic][1]:tabs[tab][1];
-  const items=visible.filter(e=>norm(keywords(e).join(" ")).includes(norm(query)));
+  const items=visible.filter(e=>norm([...keywords(e),watch[e.id]].join(" ")).includes(norm(query)));
   return <section className="qa-library">
     <div className="qa-heading"><h1>Тәжірибелер каталогы</h1>
       <div><a href="#lab/free"><Box size={18}/>Еркін зертхана</a><a href="#lab/classic">Конструктор</a><a href="#lab/room">3D зал <ArrowUpRight size={18}/></a></div>
@@ -44,7 +45,7 @@ function Catalogue({saved,bookmark,finished,query,setQuery,tab,setTab}){
     </div>
     <div className="qa-filter">
       <div role="group" aria-label="Тәжірибе түрі">{tabs.map(([name,list],i)=><button key={name} aria-pressed={i===tab} onClick={()=>{setTab(i);choose(catalogView.topic=-1)}}>{name} <span>{list.length}</span></button>)}</div>
-      <label><Search size={19}/><input type="search" placeholder="Атауы, формуласы, аспабы" aria-label="Тәжірибені іздеу" value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button aria-label="Тазарту" onClick={()=>setQuery("")}><X size={18}/></button>}</label>
+      <label><Search size={19}/><input type="search" placeholder="Атауы, формуласы, құбылыс" aria-label="Тәжірибені іздеу" value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button aria-label="Тазарту" onClick={()=>setQuery("")}><X size={18}/></button>}</label>
     </div>
     <div className="qa-grid">
       {items.map(e=>{
