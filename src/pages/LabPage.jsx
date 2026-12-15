@@ -32,7 +32,7 @@ function Catalogue({saved,bookmark,finished,query,setQuery,tab,setTab}){
   const items=visible.filter(e=>norm([...keywords(e),watch[e.id]].join(" ")).includes(norm(query)));
   return <section className="qa-library">
     <div className="qa-heading"><h1>Тәжірибелер каталогы</h1>
-      <div><a href="#lab/free"><Box size={18}/>Еркін зертхана</a><a href="#lab/classic">Конструктор</a><a href="#lab/room">3D зал <ArrowUpRight size={18}/></a></div>
+      <div style={{flexWrap:"wrap"}}><a href="/research.html" target="_blank" rel="noopener">3D зерттеу дәптері · 279 <ArrowUpRight size={18}/></a><a href="#lab/free"><Box size={18}/>Еркін зертхана</a><a href="#lab/classic">Конструктор</a><a href="#lab/room">3D зал <ArrowUpRight size={18}/></a></div>
     </div>
     <div className="qa-rail">
       <div className="qa-metric"><span>Орындалды <b>{all.filter(e=>complete.has(e.id)).length} / {all.length}</b></span>

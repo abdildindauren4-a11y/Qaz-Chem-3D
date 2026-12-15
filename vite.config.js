@@ -1,9 +1,34 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import { createHash } from 'node:crypto'
+
+function workbook() {
+  const parts = [0, 1, 2].map(i => readFileSync(new URL('./study/workbook.gz.' + i, import.meta.url)))
+  const source = gunzipSync(Buffer.concat(parts))
+  if (createHash('sha1').update(source).digest('hex') !== '715a8698e7b9d555ab4bf5cc11d76f1545085db0') {
+    throw new Error('Unexpected QazChem workbook checksum')
+  }
+  return source
+}
+
+const studyPlugin = {
+  name: 'qazchem-study',
+  generateBundle() {
+    this.emitFile({type: 'asset', fileName: 'research.html', source: workbook()})
+  },
+  configureServer(server) {
+    server.middlewares.use('/research.html', (_req, res) => {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8')
+      res.end(workbook())
+    })
+  }
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), studyPlugin],
   server: {
     allowedHosts: true,
   },
