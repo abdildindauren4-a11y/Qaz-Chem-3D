@@ -32,7 +32,7 @@ function Catalogue({saved,bookmark,finished,query,setQuery,tab,setTab}){
   const items=visible.filter(e=>norm([...keywords(e),watch[e.id]].join(" ")).includes(norm(query)));
   return <section className="qa-library">
     <div className="qa-heading"><h1>Тәжірибелер каталогы</h1>
-      <div style={{flexWrap:"wrap"}}><a href="/research.html" target="_blank" rel="noopener">3D зерттеу дәптері · 279 <ArrowUpRight size={18}/></a><a href="#lab/free"><Box size={18}/>Еркін зертхана</a><a href="#lab/classic">Конструктор</a><a href="#lab/room">3D зал <ArrowUpRight size={18}/></a></div>
+      <div style={{flexWrap:"wrap"}}><a style={{background:"#006e60",color:"white",padding:"14px 18px",borderRadius:14}} href="#q3">III тоқсан · 3D</a><a href="/research.html" target="_blank" rel="noopener">3D зерттеу дәптері · 279 <ArrowUpRight size={18}/></a><a href="#lab/free"><Box size={18}/>Еркін зертхана</a><a href="#lab/classic">Конструктор</a><a href="#lab/room">3D зал <ArrowUpRight size={18}/></a></div>
     </div>
     <div className="qa-rail">
       <div className="qa-metric"><span>Орындалды <b>{all.filter(e=>complete.has(e.id)).length} / {all.length}</b></span>
@@ -91,7 +91,7 @@ export default function LabPage({sub,param,...props}){
     try{localStorage.setItem("qazchem.lastLab",live?"lab/free/"+(param||"copper"):"lab/experiment/"+exp.id)}catch{/* private mode */}
   },[exp,param,sub]);
   if(sub==="free"&&!Object.hasOwn(presets,param))return <SolutionLab key={param} id={param}/>;
-  if(sub&&sub!=="experiment")return <Bench key={sub} {...props} presetId={sub==="free"&&Object.hasOwn(presets,param)?presets[param]:null}/>;
+  if(sub&&sub!=="library"&&sub!=="experiment")return <Bench key={sub} {...props} presetId={sub==="free"&&Object.hasOwn(presets,param)?presets[param]:null}/>;
   if(!exp)return <Catalogue {...{saved,finished,query,setQuery,tab,setTab}} bookmark={id=>setSaved(saved.includes(id)?saved.filter(x=>x!==id):[...saved,id])}/>;
   const next=all[(all.indexOf(exp)+1)%all.length];
   return <section className="qa-work" key={exp.id}>

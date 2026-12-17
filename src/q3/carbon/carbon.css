@@ -1,0 +1,132 @@
+.carbon .socket {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  padding: 0;
+  width: 49px;
+  height: 49px;
+  font-size: 21px;
+  box-shadow: 0 0 0 5px #00897b36;
+  border: 2px dashed #007b72;
+  user-select: none;
+  touch-action: none;
+}
+.carbon .socket:disabled {
+  visibility: hidden;
+}
+.carbon .window {
+  height: clamp(370px, 49vh, 640px);
+}
+.carbon .vessels {
+  display: flex;
+  justify-content: space-around;
+  font-size: 15px;
+  padding: 9px;
+  background: #12374a;
+  color: white;
+  font-weight: bold;
+}
+.carbon .wire {
+  height: 6px;
+  transform-origin: left center;
+  position: absolute;
+  background: #008470;
+  pointer-events: none;
+  border-radius: 6px;
+}
+.carbon .load {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #edf5f7;
+}
+.carbon .pred {
+  margin-top: 7px;
+}
+.carbon button.primary:disabled {
+  background: #617884;
+}
+.carbon .work aside {
+  gap: 12px;
+}
+.carbon .diagram {
+  position: relative;
+}
+.carbon .diagram svg {
+  display: block;
+  width: 100%;
+}
+.carbon .diagram button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  min-height: 48px;
+  border-radius: 50%;
+  font-weight: 800;
+  color: white;
+  background: #aa440f;
+  border: 2px solid white;
+  padding: 0;
+}
+.carbon .diagram .fixed {
+  background: #007265;
+}
+.carbon .fault {
+  align-items: start;
+  text-align: left;
+  flex-direction: column;
+}
+.carbon .fault span {
+  font-weight: 400;
+  line-height: 1.35;
+}
+.carbon .sequence {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.carbon .sequence button {
+  flex: 1;
+}
+.carbon .sequence button:disabled {
+  background: #e1f5ef;
+  color: #006151;
+}
+@media (max-width: 620px) {
+  .carbon .window {
+    height: clamp(253px, 34vh, 320px);
+  }
+  .carbon .vessels {
+    font-size: 13px;
+  }
+  .carbon .sequence button {
+    font-size: 14px;
+    padding: 7px;
+  }
+  .carbon .pair button {
+    font-size: 13px;
+  }
+  .carbon .socket {
+    width: 49px;
+    height: 49px;
+    min-height: 49px;
+  }
+  .carbon h1 {
+    font-size: 21px;
+  }
+}
+.carbon .fixChoices {
+  display: grid;
+  gap: 8px;
+}
+.carbon .fixChoices button {
+  text-align: left;
+  justify-content: start;
+}
+.carbon .diagram .focus {
+  outline: 4px solid #e6a736;
+}
+.carbon .diagram .fixed:disabled {
+  opacity: 1;
+}

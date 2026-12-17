@@ -1,0 +1,420 @@
+.arena {
+  min-height: 100vh;
+  background: #eef5f6;
+  color: #102f42;
+  padding: 0 4vw 32px;
+  line-height: 1.35;
+  font-size: clamp(17px, 1.5vw, 24px);
+  --teal: #006e61;
+}
+.arena main {
+  max-width: 1280px;
+  margin: auto;
+}
+.arena header,
+.arena header > div,
+.arena a,
+.arena button,
+.arena .status,
+.arena .status b,
+.arena .waiting h2,
+.arena form,
+.arena .times {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.arena header,
+.arena .status {
+  justify-content: space-between;
+}
+.arena header {
+  height: 92px;
+  font-size: 24px;
+  font-weight: 800;
+}
+.arena h1,
+.arena h2,
+.arena h3,
+.arena p,
+.arena button,
+.arena a {
+  color: inherit;
+  margin: 0;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.arena small {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--teal);
+}
+.arena header small {
+  background: #caf0e1;
+  padding: 4px 9px;
+  border-radius: 7px;
+}
+.arena button,
+.arena input,
+.arena header a {
+  border: 0;
+  border-radius: 14px;
+  background: white;
+  min-height: 52px;
+  padding: 12px 18px;
+  font: inherit;
+  font-weight: 700;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s;
+}
+.arena button:enabled:active {
+  transform: scale(0.97);
+}
+.arena button:enabled:hover {
+  box-shadow: 0 0 0 3px #159b84;
+}
+.arena :focus-visible {
+  outline: 4px solid #e09414;
+  outline-offset: 4px;
+}
+.arena header button,
+.arena header a,
+.arena header b {
+  font-size: 16px;
+}
+.arena section {
+  background: white;
+  border-radius: 30px;
+  padding: clamp(22px, 3vw, 56px);
+  box-shadow: 0 10px 36px #10304508;
+}
+.arena .intro,
+.arena .scan {
+  background: linear-gradient(120deg, #e1fbef, #b4ebe7);
+}
+.arena .intro {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  padding: 4vw 6vw;
+  gap: 4%;
+}
+.arena h1 {
+  font-size: clamp(42px, 5vw, 80px);
+  letter-spacing: -0.05em;
+  line-height: 1.03;
+  margin: 16px 0;
+}
+.arena h2 {
+  font-size: clamp(26px, 2.2vw, 40px);
+  letter-spacing: -0.025em;
+}
+.arena h3 {
+  font-size: 18px;
+  margin: 30px 0 14px;
+}
+.arena p {
+  color: #39586a;
+  line-height: 1.45;
+  margin: 12px 0;
+}
+.arena .orb {
+  width: 100%;
+  filter: drop-shadow(0 22px 18px #00566228);
+}
+.arena .times button {
+  flex: 1;
+  white-space: nowrap;
+  padding: 10px;
+}
+.arena .times [aria-pressed="true"] {
+  background: #123649;
+  color: white;
+}
+.arena .go {
+  color: white;
+  background: var(--teal);
+  font-size: 1.1em;
+  padding: 18px 26px;
+  margin-top: 20px;
+  min-height: 62px;
+  width: 100%;
+}
+.arena .go:disabled {
+  background: #587578;
+  cursor: default;
+}
+.arena form {
+  margin-top: 24px;
+}
+.arena input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #adc7cb;
+  color: #123649;
+  cursor: text;
+}
+.arena .waiting {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  gap: 24px;
+}
+.arena .scan,
+.arena .end {
+  text-align: center;
+}
+.arena .scan h2,
+.arena .scan a {
+  justify-content: center;
+}
+.arena .scan img {
+  width: min(100%, 40vh);
+  border-radius: 22px;
+  margin-top: 22px;
+}
+.arena .scan strong {
+  font-size: clamp(36px, 4.5vw, 74px);
+  letter-spacing: 0.09em;
+  line-height: 1.15;
+}
+.arena .roster {
+  display: flex;
+  flex-direction: column;
+}
+.arena .people {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-content: start;
+  margin: 24px 0;
+  max-height: 44vh;
+  overflow: auto;
+}
+.arena .people b {
+  background: #e8f3ff;
+  color: #214879;
+  border-radius: 14px;
+  padding: 12px 22px;
+  overflow-wrap: anywhere;
+}
+.arena .people b:nth-child(even) {
+  background: #fff0d7;
+  color: #854108;
+}
+.arena .track {
+  margin: 18px 0;
+  height: 8px;
+  background: #ebf0f3;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.arena .track div {
+  background: #009b82;
+  height: 100%;
+  transition: width 0.35s;
+}
+.arena .round h2 {
+  font-size: clamp(32px, 3.3vw, 54px);
+  margin: 3vh 0;
+  text-align: center;
+}
+.arena .choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.arena .opt {
+  background: var(--tone);
+  color: white;
+  min-height: clamp(104px, 14vh, 180px);
+  font-size: clamp(21px, 2.1vw, 40px);
+  justify-content: start;
+  text-align: left;
+  padding: 20px;
+  gap: 18px;
+  opacity: 1;
+  border-radius: 20px;
+}
+.arena .opt:disabled {
+  cursor: default;
+}
+.arena .opt strong {
+  background: white;
+  color: var(--tone);
+  padding: 8px 14px;
+  border-radius: 12px;
+}
+.arena .opt em {
+  font-style: normal;
+  font-size: 0.72em;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.arena .opt svg {
+  flex: none;
+}
+.arena .o0 {
+  --tone: #215acc;
+}
+.arena .o1 {
+  --tone: #a9385d;
+}
+.arena .o2 {
+  --tone: #975109;
+}
+.arena .o3 {
+  --tone: #007568;
+}
+.arena .opt.fade {
+  --tone: #e9eef2;
+  color: #405364;
+}
+.arena .fade strong {
+  color: #405364;
+}
+.arena .right,
+.arena .chosen {
+  outline: 4px solid #102f42;
+  outline-offset: 2px;
+}
+.arena .explain {
+  margin-top: 24px;
+  padding: 16px 22px;
+  border-radius: 16px;
+  background: #e2faf1;
+}
+.arena .explain p {
+  margin: 5px 0;
+}
+.arena .round .go {
+  width: auto;
+  margin-left: auto;
+}
+.arena .end {
+  max-width: 800px;
+  margin: auto;
+}
+.arena .end > svg {
+  color: #bb6b09;
+}
+.arena .rank {
+  display: grid;
+  grid-template-columns: 38px 1fr auto auto;
+  align-items: center;
+  text-align: left;
+  gap: 18px;
+  border-bottom: 1px solid #dae6ec;
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+.arena .rank:first-of-type {
+  margin-top: 24px;
+  background: #fff4cf;
+  border-radius: 16px;
+}
+.arena .rank b:last-child {
+  min-width: 4ch;
+  text-align: right;
+}
+.arena [role="alert"] {
+  padding: 12px;
+  background: #ffe3e0;
+  color: #931231;
+}
+.arena.phone main {
+  max-width: 580px;
+}
+.arena.phone .choices {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.arena.phone .opt {
+  font-size: 19px;
+  min-height: 70px;
+  padding: 12px;
+  gap: 10px;
+}
+.arena.phone .round h2 {
+  font-size: 24px;
+  text-align: left;
+  margin: 20px 0;
+}
+.arena.phone form {
+  display: block;
+}
+.arena.phone .orb {
+  max-height: 26vh;
+}
+.arena.phone header {
+  height: 72px;
+  font-size: 19px;
+}
+.arena.phone header b {
+  max-width: 36%;
+  overflow-wrap: anywhere;
+}
+.arena.phone .rank {
+  padding: 14px 5px;
+  gap: 10px;
+  grid-template-columns: 24px 1fr auto auto;
+}
+@media (max-width: 840px) {
+  .arena header {
+    height: auto;
+    padding: 14px 0;
+    flex-wrap: wrap;
+    font-size: 19px;
+  }
+  .arena .intro,
+  .arena .waiting,
+  .arena .choices {
+    grid-template-columns: 1fr;
+  }
+  .arena .intro {
+    padding: 28px 20px;
+  }
+  .arena .intro .orb {
+    display: none;
+  }
+  .arena .status {
+    font-size: 15px;
+    gap: 5px;
+  }
+  .arena .status b {
+    gap: 4px;
+  }
+  .arena .opt {
+    min-height: 70px;
+    font-size: 18px;
+    padding: 12px;
+    gap: 10px;
+  }
+  .arena .round h2 {
+    font-size: 25px;
+  }
+  .arena .round .go {
+    width: 100%;
+  }
+  .arena header > div {
+    gap: 6px;
+  }
+  .arena header button,
+  .arena header a {
+    padding: 8px;
+  }
+}
+.arena .opt.right{--tone:#006750;outline-color:#74d8ac}
+.arena .opt:enabled:hover{box-shadow:none;transform:translateY(-2px)}
+@media(max-height:800px) and (min-width:841px){
+.arena.board header{height:74px}
+.arena.board section.round{padding:24px 32px}
+.arena.board .round h2{margin:16px 0;font-size:clamp(28px,2.7vw,42px)}
+.arena.board .opt{min-height:92px;padding:14px 18px;font-size:clamp(20px,1.85vw,30px)}
+.arena .explain{margin-top:16px;padding:10px 16px}
+.arena .round .go{margin-top:14px;min-height:54px;padding:12px 24px}
+}
+.arena form button{white-space:nowrap;flex-shrink:0}

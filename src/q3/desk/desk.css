@@ -1,0 +1,211 @@
+.studyQ {
+  background: #edf4f5;
+  color: #122f43;
+  min-height: 100dvh;
+  font:
+    16px/1.48 system-ui,
+    sans-serif;
+  padding: 14px clamp(10px, 3vw, 44px);
+  overflow-wrap: anywhere;
+}
+.studyQ *,
+.studyQ {
+  box-sizing: border-box;
+}
+.studyQ .innerQ {
+  max-width: 1210px;
+  margin: auto;
+}
+.studyQ :is(header, nav, .row) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.studyQ header {
+  border-bottom: 1px solid #ccdfe3;
+  padding-bottom: 10px;
+}
+.studyQ header b {
+  color: #007367;
+  font-size: 21px;
+}
+.studyQ header small {
+  margin-right: auto;
+}
+.studyQ :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 15px;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid #bdd2d7;
+  color: #123343;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.studyQ button:hover {
+  border-color: #007367;
+}
+.studyQ :is(.go, [aria-pressed="true"]) {
+  background: #006e61;
+  color: white;
+  border-color: #006e61;
+}
+.studyQ button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+.studyQ :focus-visible {
+  outline: 3px solid #e89823;
+  outline-offset: 2px;
+}
+.studyQ h1 {
+  font-size: clamp(23px, 3vw, 36px);
+  margin: 16px 0;
+  line-height: 1.17;
+}
+.studyQ h2 {
+  font-size: 22px;
+  margin: 0 0 10px;
+}
+.studyQ h3,
+.studyQ p {
+  margin: 10px 0;
+}
+.studyQ .cols {
+  display: grid;
+  grid-template-columns: 1.23fr 1fr;
+  gap: 16px;
+  align-items: start;
+  margin-top: 16px;
+}
+.studyQ :is(section, article, dialog) {
+  background: white;
+  color: inherit;
+  border: 1px solid #d2e1e3;
+  border-radius: 18px;
+  padding: clamp(13px, 2vw, 23px);
+  min-width: 0;
+}
+.studyQ dialog {
+  width: min(570px, 94vw);
+  max-height: 85dvh;
+  margin: auto;
+}
+.studyQ dialog::backdrop {
+  background: #081e31aa;
+}
+.studyQ dialog button {
+  float: right;
+}
+.studyQ :is(.hint, [role="status"]) {
+  padding: 13px;
+  background: #e1f4f0;
+  border-radius: 10px;
+  margin: 12px 0;
+  color: #124944;
+}
+.studyQ [role="status"].bad {
+  background: #fff0db;
+  color: #793907;
+}
+.studyQ .qview {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #245371, #091e34);
+  color: #ecfeff;
+}
+.studyQ .qview div {
+  height: clamp(285px, 40vh, 420px);
+}
+.studyQ .qview strong,
+.studyQ .qview span {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  pointer-events: none;
+}
+.studyQ .qview span {
+  top: auto;
+  bottom: 10px;
+  right: 10px;
+  font-size: 12px;
+}
+.studyQ .qview button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 22px;
+  background: #ffffff1c;
+  color: white;
+}
+.studyQ footer {
+  margin: 16px 0;
+  color: #476372;
+  font-size: 14px;
+}
+.studyQ .row > * {
+  flex: 1 auto;
+}
+.studyQ .tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0;
+}
+.studyQ .score {
+  font-size: 32px;
+  font-weight: 800;
+  color: #006e61;
+}
+.studyQ input[type="range"] {
+  width: 100%;
+  height: 44px;
+  accent-color: #007367;
+}
+@media (max-width: 800px) {
+  .studyQ .cols {
+    grid-template-columns: 1fr;
+  }
+  .studyQ header small {
+    order: 5;
+    width: 100%;
+  }
+  .studyQ header button {
+    margin-left: auto;
+  }
+  .studyQ :is(button, a) {
+    padding: 7px 10px;
+    font-size: 14px;
+  }
+  .studyQ nav > * {
+    flex: auto;
+  }
+  .studyQ .qview div {
+    height: 280px;
+  }
+}
+.studyQ .qview > div {
+  display: block;
+  min-height: 0;
+  position: relative;
+}
+.studyQ .qview canvas {
+  position: static;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.studyQ .qview {
+  height: auto;
+  min-height: 0;
+  display: block;
+  aspect-ratio: auto;
+}

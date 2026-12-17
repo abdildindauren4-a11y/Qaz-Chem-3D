@@ -1,3 +1,5 @@
+import live from './api/live.js'
+function rooms(server){server.middlewares.use('/api/live',live)}
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
@@ -28,7 +30,7 @@ const studyPlugin = {
 }
 
 export default defineConfig({
-  plugins: [react(), studyPlugin],
+  plugins: [{name:'classroom',configureServer:rooms,configurePreviewServer:rooms},react(), studyPlugin],
   server: {
     allowedHosts: true,
   },

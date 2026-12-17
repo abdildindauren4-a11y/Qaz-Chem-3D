@@ -194,9 +194,9 @@ export default function CurriculumAndOlympiadPage({
               {activePathway && (
                 <div>
                   <img
-                    src={activePathway.banner}
+                    src={activePathway.banner} width="764" height="338"
                     alt={activePathway.title_kk}
-                    style={{ width: "100%", height: "96px", objectFit: "cover", display: "block" }}
+                    style={{ width: "100%", height: "auto", display: "block" }}
                   />
                   <div style={{ padding: "14px 16px 12px", borderBottom: "1px solid var(--border-subtle)" }}>
                     <div style={{ fontWeight: 800, fontSize: "1rem", fontFamily: "var(--font-display)" }}>

@@ -239,7 +239,7 @@ export function mountBench(container,exp,notify){
   const events={keydown,pointerdown:down,pointermove:move,pointerup:up,pointercancel:cancel,lostpointercapture:cancel};
   for(const [type,fn] of Object.entries(events))canvas.addEventListener(type,fn,true);
   async function loadModel(meta,extra=false){
-    const {scene:model}=await loader.loadAsync(meta.glb);
+    const {scene:model}=await loader.loadAsync(window.studioFiles?.[meta.glb] || meta.glb.replace("/models/apparatus/","/studio/"));
     if(dead){dispose(model);return;}
     upgradeGlbGlassMaterials(model);
     const b=bounds(model),c=b.getCenter(V());

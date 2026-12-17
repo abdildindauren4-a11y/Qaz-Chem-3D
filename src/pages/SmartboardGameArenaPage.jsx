@@ -153,6 +153,7 @@ export default function SmartboardGameArenaPage({
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
         <h1 style={{ fontSize: "1.45rem" }}>Тақта ойындары</h1>
+        <a className="room-entry" href="#live"><img src="/study/game.webp" alt=""/><div><strong>Сынып викторинасы</strong><div>QR арқылы қосылу · 5 сұрақ</div></div><span>Ойынды ашу →</span></a>
 
         {/* Step 1: Clean Single-Row Grade + Topic Picker */}
         <section

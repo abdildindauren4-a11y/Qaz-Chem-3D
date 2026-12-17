@@ -1,3 +1,6 @@
+const Studio=lazy(()=>import("./studio/Studio.jsx"));
+const Quarter=lazy(()=>import("./q3/Quarter.jsx"));
+const Live = lazy(()=>import("./pages/Live.jsx"));
 import React, {Suspense, lazy, useEffect, useRef, useState} from "react";
 import {Atom, BookOpen, Calculator, FlaskConical, Gamepad2, Home, Menu, Moon, Search, Sun, Table2, X} from "lucide-react";
 import PlatformOverviewPage from "./pages/PlatformOverviewPage.jsx";
@@ -86,6 +89,9 @@ export default function App(){
     trigger.current=e.currentTarget;
     setLayer(layer===next?"":next);
   }
+  if(name==="lab" && (!sub||sub==="studio"))return <Suspense fallback={<p>QazChem…</p>}><Studio id={param||"48"}/></Suspense>;
+  if(name==="q3")return <Suspense fallback={<p>Жүктелуде…</p>}><Quarter id={sub}/></Suspense>;
+  if(name==="live")return <Suspense fallback={<p>Жүктелуде…</p>}><Live key={sub} code={sub}/></Suspense>;
   return <div className="study-shell">
     <header className="study-top" ref={header}>
       <div className="study-width top-line">

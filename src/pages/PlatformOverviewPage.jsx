@@ -9,7 +9,13 @@ const tools=[
   ["game","games","Ойындар","Сыныппен бірге ойна"],
   ["calc","reference","Есептер","Калькуляторлар мен кестелер"]
 ];
-const grades=["Заттар мен қоспалар","Атом және байланыс","Химиялық реакциялар","Термодинамика","Органикалық химия"];
+const grades = [
+  [7, "Қоспалар мен ерітінділер"],
+  [8, "Химиялық байланыс және кристалдық тор"],
+  [9, "Иондар және сапалық талдау"],
+  [10, "Атомдық орбитальдар"],
+  [11, "Органикалық химия және биомолекулалар"],
+];
 export default function PlatformOverviewPage({progress}){
   const recent=lastVisit();
   return <div className="study-width dashboard">
@@ -53,8 +59,12 @@ export default function PlatformOverviewPage({progress}){
       <div className="dashboard-line"><h2 id="grades-title">Сыныбыңды таңда</h2>
         {progress.completedLessons.length>0&&<span><CheckCircle2 size={17}/>Аяқталған сабақтар · {progress.completedLessons.length}</span>}
       </div>
-      <div className="grade-links">{grades.map((g,i)=>
-        <a key={g} href={"#curriculum/"+(i+7)}><b>{i+7}-сынып</b><ArrowRight size={17}/><p>{g}</p></a>
+      <div className="grade-links">{grades.map(([grade, topic]) =>
+        <a key={grade} href={`#curriculum/${grade}`}>
+          <img src={`/study/grade-${grade}.webp`} alt="" width="764" height="338" />
+          <b>{grade}-сынып<ArrowRight size={17} aria-hidden="true" /></b>
+          <p>{topic}</p>
+        </a>
       )}</div>
     </section>
     <footer className="study-foot"><b>QazChem 3D</b><a href="#lab/room">Зертхана залы</a><a href="#lab/beaker">BEAKER 3D</a></footer>

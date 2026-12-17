@@ -82,10 +82,11 @@
 .tool-link:hover,.grade-links a:hover{transform:translateY(-3px);box-shadow:0 10px 20px #13324a10}
 .tool-link:hover img{transform:translateY(-3px) rotate(-4deg)}
 .grade-links{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-.grade-links a{padding:20px;border:1px solid var(--study-edge);background:var(--study-card);color:var(--study-accent);border-radius:16px}
-.grade-links a b{font-size:1.14rem}
-.grade-links svg{position:absolute;right:15px;top:25px}
-.grade-links p{font-size:.88rem}
+.grade-links a{overflow:hidden;padding:0 0 16px;border:1px solid var(--study-edge);background:var(--study-card);color:var(--study-accent);border-radius:16px}
+.grade-links img{display:block;width:100%;height:auto}
+.grade-links a b{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:14px 16px 0;font-size:1.14rem}
+.grade-links a:focus-visible{outline:3px solid var(--study-accent);outline-offset:3px}
+.grade-links p{padding:0 16px;font-size:.88rem}
 .study-foot{gap:24px;border-top:1px solid var(--study-edge);padding:24px 0 38px;font-size:.91rem;flex-wrap:wrap}
 .study-foot b{margin-right:auto}
 .study-foot a{color:var(--study-accent)}
@@ -116,7 +117,7 @@
  .study-shell .sf-right-inspector{height:auto}
  .welcome-actions a{padding:0 17px;font-size:.94rem}
  .tool-link{padding:20px}
- .grade-links a{padding:16px}
+ .grade-links a b,.grade-links p{padding-inline:10px}
 }
 @media(max-width:1050px){
  :root{--top:68px}
@@ -149,7 +150,9 @@
  .tools-grid,.grade-links{grid-template-columns:repeat(2,minmax(0,1fr))}
  .tool-link{padding:20px}
  .tool-link img{width:96px}
- .grade-links a:last-child{grid-column:span 2}
+ .grade-links a:last-child{grid-column:span 2;display:grid;grid-template-columns:calc(50% - 7px) 1fr;align-content:center;padding:0}
+ .grade-links a:last-child img{grid-row:1/3;height:100%;object-fit:cover}
+ .grade-links a:last-child p{padding-bottom:12px}
 }
 @media(max-width:580px){
  .study-width{width:92%}
@@ -292,3 +295,7 @@
 .room-guide svg{vertical-align:middle}
 .room-guide ol{padding-left:20px;margin:10px 0}
 .room-guide button.btn-secondary{font-size:13px;padding:7px 10px;margin:4px 6px 4px 0}
+.room-entry{background:#dcf5ee;color:#103b41;padding:14px 4%;display:flex;align-items:center;gap:3%;border-radius:22px;flex-wrap:wrap}
+.room-entry img{width:min(18%,132px)}
+.room-entry strong{font-size:clamp(18px,2vw,28px)}
+.room-entry span{margin:8px 0 8px auto;background:#006658;color:white;border-radius:14px;padding:14px 22px;font-weight:bold}

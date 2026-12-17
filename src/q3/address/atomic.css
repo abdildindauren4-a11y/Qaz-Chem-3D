@@ -1,0 +1,226 @@
+.atomic .space {
+  height: clamp(335px, 49vh, 620px);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    #194c62,
+    #0d2a42 60%,
+    #0a1d32
+  );
+  position: relative;
+  color: white;
+}
+.atomic .space canvas {
+  display: block;
+  height: 100%;
+  width: 100%;
+  touch-action: none;
+}
+.atomic .badge,
+.atomic .lens {
+  position: absolute;
+  top: 16px;
+  display: grid;
+  gap: 7px;
+}
+.atomic .badge {
+  left: 18px;
+  pointer-events: none;
+  font-size: 14px;
+}
+.atomic .badge b {
+  font: 700 38px/1 Arial;
+  color: #82efdf;
+}
+.atomic .lens {
+  right: 12px;
+}
+.atomic .lens button {
+  min-width: 48px;
+  padding: 9px;
+}
+.atomic .legendA {
+  background: #102e43;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 12px 0;
+  color: white;
+  font-size: 15px;
+}
+.atomic .legendA span:before {
+  display: inline-block;
+  content: "";
+  border-radius: 50%;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  background: #ff6755;
+}
+.atomic .legendA span:nth-child(2):before {
+  background: #94b3e2;
+}
+.atomic .legendA span:last-child:before {
+  background: linear-gradient(90deg, #6fffe3 50%, #ffca59 50%);
+}
+.atomic .changeA,
+.atomic .levels,
+.atomic .statsA,
+.atomic .rowA,
+.atomic .codeA {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.atomic .changeA {
+  padding: 14px 18px 0;
+}
+.atomic .changeA div {
+  text-align: center;
+  flex: 1;
+}
+.atomic input {
+  width: 100%;
+  height: 40px;
+  display: block;
+  accent-color: #008572;
+  cursor: pointer;
+}
+.atomic .changeA button {
+  font-size: 24px;
+  width: 54px;
+}
+.atomic .pt {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+.atomic .pt button {
+  padding: 12px 0 0;
+  position: relative;
+  font-size: 18px;
+}
+.atomic sup {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-size: 11px;
+}
+.atomic .pt button:not([aria-pressed="true"]) {
+  background: #edf5f6;
+}
+.atomic .pt small {
+  letter-spacing: 0;
+}
+.atomic .statsA div,
+.atomic .codeA b {
+  flex: 1;
+  background: #e6f3f2;
+  text-align: center;
+  font-size: 14px;
+  padding: 10px 3px;
+  border-radius: 10px;
+  color: #14564e;
+}
+.atomic .statsA b,
+.atomic .codeA b {
+  display: block;
+  font-size: 24px;
+}
+.atomic .fillA {
+  padding: 0 16px;
+}
+.atomic .levels {
+  margin: 10px 0;
+}
+.atomic .levels button {
+  flex: 1;
+  flex-direction: column;
+  padding: 8px 2px;
+  gap: 3px;
+}
+.atomic .levels b {
+  font-size: 22px;
+  color: #007365;
+}
+.atomic .fillA > button {
+  display: inline-flex;
+  margin: 10px 7px 0 0;
+}
+.atomic .fillA [role] {
+  color: #185e59;
+  font-weight: bold;
+}
+.atomic .noteA {
+  font-size: 14px;
+}
+.atomic table {
+  width: 100%;
+  text-align: center;
+  border-collapse: collapse;
+}
+.atomic td,
+.atomic th {
+  padding: 6px 2px;
+  border-bottom: 1px solid #cee3e5;
+}
+.atomic button:disabled {
+  opacity: 0.63;
+}
+@media (max-width: 620px) {
+  .atomic .space {
+    height: 275px;
+  }
+  .atomic .badge {
+    font-size: 11px;
+    top: 10px;
+    left: 10px;
+  }
+  .atomic .badge b {
+    font-size: 27px;
+  }
+  .atomic .lens {
+    top: 8px;
+    right: 7px;
+  }
+  .atomic .pt {
+    gap: 2px;
+  }
+  .atomic .pt button {
+    font-size: 15px;
+    padding: 11px 0 0;
+    min-height: 48px;
+  }
+  .atomic .legendA {
+    font-size: 12px;
+  }
+  .atomic .legendA span:before {
+    width: 8px;
+    height: 8px;
+    margin-right: 3px;
+  }
+  .atomic .levels {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .atomic .fillA {
+    padding: 0 10px;
+  }
+  .atomic .changeA {
+    padding: 8px;
+  }
+  .atomic .fillA > button {
+    font-size: 14px;
+    padding: 8px;
+  }
+  .atomic table {
+    font-size: 12px;
+  }
+  .atomic .work aside {
+    padding: 10px;
+  }
+  .atomic .statsA div {
+    font-size: 12px;
+  }
+}
